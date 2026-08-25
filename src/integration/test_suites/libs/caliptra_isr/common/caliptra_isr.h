@@ -65,6 +65,8 @@ typedef struct {
     uint32_t axi_dma_notif;
     uint32_t aes_error;
     uint32_t aes_notif;
+    uint32_t hmac256_error;
+    uint32_t hmac256_notif;
 } caliptra_intr_received_s;
 extern volatile caliptra_intr_received_s cptra_intr_rcv;
 
@@ -119,6 +121,9 @@ inline void service_ecc_notif_intr()        { CALIPTRA_SERVICE_INTR(ecc_notif,  
 
 inline void service_hmac_error_intr()       { CALIPTRA_SERVICE_INTR(hmac_error,       CLP_HMAC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R); }
 inline void service_hmac_notif_intr()       { CALIPTRA_SERVICE_INTR(hmac_notif,       CLP_HMAC_REG_INTR_BLOCK_RF_NOTIF_INTERNAL_INTR_R); }
+
+inline void service_hmac256_error_intr()    { CALIPTRA_SERVICE_INTR(hmac256_error,    CLP_HMAC256_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R); }
+inline void service_hmac256_notif_intr()    { CALIPTRA_SERVICE_INTR(hmac256_notif,    CLP_HMAC256_REG_INTR_BLOCK_RF_NOTIF_INTERNAL_INTR_R); }
 
 // Key Vault has no INTR_BLOCK_RF; its interrupts are unused, so the handlers
 // are stubs.
