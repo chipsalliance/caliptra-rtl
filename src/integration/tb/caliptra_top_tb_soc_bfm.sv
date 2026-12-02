@@ -1070,6 +1070,8 @@ task automatic write_stash_bank();
     logic [31:0] write_user;
     axi_resp_e   local_wresp;
     logic [`CALIPTRA_AXI_USER_WIDTH-1:0] local_buser;
+    logic [31:0] local_rdata;
+    axi_resp_e   local_rresp;
 
     $display("[stash_bank] BFM: starting stash bank write sequence");
 
@@ -1105,6 +1107,31 @@ task automatic write_stash_bank();
     // Passive mode: exercise every slot supported by the RTL (8 total).
     num_slots = 8;
 `endif
+
+    // Exercise both data polarities before restoring the firmware's final payload.
+    // Finish at zero so the final default-PAUSER write remains independently checked.
+    for (int pattern_idx = 0; pattern_idx < 3; pattern_idx++) begin
+        data_val = (pattern_idx == 1) ? 32'hFFFF_FFFF : 32'h0000_0000;
+        for (slot_idx = 0; slot_idx < num_slots; slot_idx++) begin
+            $display("[stash_bank] BFM: checking unlocked slot %0d with pattern 0x%08x", slot_idx, data_val);
+            for (dword_idx = 0; dword_idx < SOC_IFC_STASH_DWORDS_PER_SLOT; dword_idx++) begin
+                m_axi_bfm_if.axi_write_single(
+                    .addr(`CLP_SOC_IFC_REG_STASH_BANK_SLOT_DATA_0 + 4*(slot_idx*SOC_IFC_STASH_DWORDS_PER_SLOT + dword_idx)),
+                    .user(STASH_PAUSER), .data(data_val),
+                    .resp(local_wresp), .resp_user(local_buser));
+                if (local_wresp !== AXI_RESP_OKAY)
+                    $fatal(1, "[stash_bank] BFM: slot %0d dword %0d pattern write returned %p",
+                           slot_idx, dword_idx, local_wresp);
+                m_axi_bfm_if.axi_read_single(
+                    .addr(`CLP_SOC_IFC_REG_STASH_BANK_SLOT_DATA_0 + 4*(slot_idx*SOC_IFC_STASH_DWORDS_PER_SLOT + dword_idx)),
+                    .user(STASH_PAUSER), .data(local_rdata),
+                    .resp(local_rresp), .resp_user(local_buser));
+                if ((local_rresp !== AXI_RESP_OKAY) || (local_rdata !== data_val))
+                    $fatal(1, "[stash_bank] BFM: slot %0d dword %0d readback 0x%08x expected 0x%08x, response %p",
+                           slot_idx, dword_idx, local_rdata, data_val, local_rresp);
+            end
+        end
+    end
 
     // 2. Populate slots 0..num_slots-1 with deterministic patterns. Slot 0's
     //    STASH_DEFAULT_USER_DWORD goes in under the default AXI USER, covering
