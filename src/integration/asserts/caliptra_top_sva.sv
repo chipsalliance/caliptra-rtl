@@ -1796,10 +1796,11 @@ module caliptra_top_sva
 
 `ifdef RV_LOCKSTEP_ENABLE
   `define DCLS_ASSERT_PATH `CPTRA_TOP_PATH.rvtop.lockstep
-  // Check the registered value one RDC edge after an actual strap capture.
+  // disable iff is unsampled; require sampled reset high before checking capture.
   DCLS_enable_sampled: assert property (
       @(posedge `SVA_RDC_CLK) disable iff (!`SOC_IFC_TOP_PATH.cptra_noncore_rst_b)
-      `SOC_IFC_TOP_PATH.strap_we |=> `SOC_IFC_TOP_PATH.soc_ifc_reg_hwif_out.CPTRA_HW_CONFIG.DCLS_en.value ==
+      (`SOC_IFC_TOP_PATH.cptra_noncore_rst_b && `SOC_IFC_TOP_PATH.strap_we) |=>
+        `SOC_IFC_TOP_PATH.soc_ifc_reg_hwif_out.CPTRA_HW_CONFIG.DCLS_en.value ==
                  $past(`CPTRA_TOP_PATH.dcls_en))
     else $error("SVA ERROR: DCLS input was not sampled into read-only HW_CONFIG");
 
