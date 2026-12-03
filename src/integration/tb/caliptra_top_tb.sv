@@ -66,11 +66,7 @@ module caliptra_top_tb (
 
     logic [`CLP_OBF_UDS_DWORDS-1:0][31:0]          cptra_obf_uds_seed;
     logic [`CLP_OBF_FE_DWORDS-1:0][31:0]           cptra_obf_field_entropy;
-`ifdef CALIPTRA_MODE_SUBSYSTEM
-    logic                                          cptra_obf_uds_fe_vld = 1'b1;
-`else
-    logic                                          cptra_obf_uds_fe_vld = 1'b0;
-`endif
+    logic                                          cptra_obf_uds_fe_vld;
 
     logic [0:`CLP_OBF_UDS_DWORDS-1][31:0]          cptra_uds_rand;
     logic [0:`CLP_OBF_FE_DWORDS-1][31:0]           cptra_fe_rand;
@@ -127,6 +123,7 @@ module caliptra_top_tb (
 
     ras_test_ctrl_t ras_test_ctrl;
     stash_test_ctrl_t stash_test_ctrl;
+    provisioning_test_ctrl_t provisioning_test_ctrl;
     generic_input_wire_ctrl_t generic_input_wire_ctrl;
     axi_complex_ctrl_t axi_complex_ctrl;
     logic [63:0] generic_input_wires;      // muxed net fed to the core
@@ -183,6 +180,7 @@ caliptra_top_tb_soc_bfm soc_bfm_inst (
     .cptra_csr_hmac_key (cptra_csr_hmac_key),
     .cptra_obf_uds_seed      (cptra_obf_uds_seed     ),
     .cptra_obf_field_entropy (cptra_obf_field_entropy),
+    .cptra_obf_uds_fe_vld,
 
     .strap_ss_key_release_key_size,
     .strap_ss_key_release_base_addr,
@@ -209,6 +207,7 @@ caliptra_top_tb_soc_bfm soc_bfm_inst (
 
     .ras_test_ctrl(ras_test_ctrl),
     .stash_test_ctrl(stash_test_ctrl),
+    .provisioning_test_ctrl,
     .dcls_test_start(dcls_test_start),
 
     .generic_input_wires(generic_input_wires_bfm),
@@ -463,6 +462,7 @@ caliptra_top_tb_services #(
     // TB Controls
     .ras_test_ctrl(ras_test_ctrl),
     .stash_test_ctrl(stash_test_ctrl),
+    .provisioning_test_ctrl,
     .dcls_test_start(dcls_test_start),
     .generic_input_wire_ctrl(generic_input_wire_ctrl),
     .cycleCnt(cycleCnt),

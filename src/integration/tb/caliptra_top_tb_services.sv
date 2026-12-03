@@ -75,6 +75,7 @@ module caliptra_top_tb_services
     // TB Controls
     output var   ras_test_ctrl_t   ras_test_ctrl,
     output var   stash_test_ctrl_t stash_test_ctrl,
+    output var   provisioning_test_ctrl_t provisioning_test_ctrl,
     output logic dcls_test_start,
     output int   cycleCnt,
     output var   axi_complex_ctrl_t axi_complex_ctrl,
@@ -412,7 +413,8 @@ module caliptra_top_tb_services
     //         8'hc4        - Start directed DCLS (+CALIPTRA_TEST_DCLS only)
     //         8'hc5        - Re-run the DCCM preload for the range dccm.hex covers (first record to RV_DCCM_EADR);
     //                        DCCM below the image is left intact. Sent by the validation ROM crt0 on every boot.
-    //         8'hc6: 8'hc7 - Unused
+    //         8'hc6        - Provisioning-input BFM command: token[23:16], operation[15:8]
+    //         8'hc7        - Unused
     //         8'hc8        - Inject key 0x0 into slot 16 for AES
     //         8'hc9        - Inject key smaller than key_release_size into KV23
     //         8'hca        - Inject key larger than key_release_size into KV23
@@ -470,6 +472,21 @@ module caliptra_top_tb_services
     assign mailbox_write = `CPTRA_TOP_PATH.soc_ifc_top1.i_soc_ifc_reg.field_combo.CPTRA_GENERIC_OUTPUT_WIRES[0].generic_wires.load_next;
     assign WriteData = `CPTRA_TOP_PATH.soc_ifc_top1.i_soc_ifc_reg.field_combo.CPTRA_GENERIC_OUTPUT_WIRES[0].generic_wires.next;
     assign mailbox_data_val = WriteData[7:0] > 8'h5 && WriteData[7:0] < 8'h7f;
+
+    always @(negedge clk or negedge cptra_rst_b) begin
+        if (!cptra_rst_b)
+            provisioning_test_ctrl <= '0;
+        else if (mailbox_write && WriteData[7:0] == 8'hc6) begin
+            if (!$test$plusargs("CALIPTRA_TEST_DOE_INPUTS") &&
+                !$test$plusargs("CALIPTRA_TEST_CSR_KEY_INPUTS"))
+                $fatal(1, "Provisioning-input command requires its test plusarg");
+            if (WriteData[31:24] !== 8'h00)
+                $fatal(1, "Invalid provisioning-input command encoding");
+            provisioning_test_ctrl <= '{request: 1'b1, token: WriteData[23:16],
+                                        operation: WriteData[15:8]};
+        end
+        else provisioning_test_ctrl.request <= 1'b0;
+    end
 
     integer fd, tp, el, sm, i;
     integer ifu_p, lsu_p, sl_p[`CALIPTRA_AHB_SLAVES_NUM];
