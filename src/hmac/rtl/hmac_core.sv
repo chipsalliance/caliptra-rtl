@@ -32,6 +32,8 @@
 //
 //======================================================================
 
+`include "caliptra_prim_assert.sv"
+
 module hmac_core
   import hmac_param_pkg::*;
 (
@@ -113,6 +115,8 @@ module hmac_core
   logic             sha_next;
   logic             sha_restore;
   logic [BLOCK_SIZE-1 : 0] sha_block;
+  logic             sha_block_en;
+  logic             sha_block_load;
   logic             sha_ready;
   logic [TAG_SIZE-1 : 0] sha_digest;
   logic             sha_digest_valid;
@@ -151,6 +155,7 @@ module hmac_core
 
                      .block_msg(sha_block),
                      .restore_digest(restore_digest),
+                     .block_load(sha_block_load),
 
                      .ready(sha_ready),
                      .digest(sha_digest),
@@ -266,20 +271,43 @@ module hmac_core
   always_comb entropy_block = {entropy_digest, lfsr_seed, counter_reg, ENTROPY_PAD};
 
   //----------------------------------------------------------------
+  // sha_block_en
+  //
+  // The SHA core samples block_msg only when it loads the message
+  // schedule (sha_block_load). Drive the block from the cycle after a
+  // SHA command until that load and hold it at zero otherwise.
+  //----------------------------------------------------------------
+  always_ff @(posedge clk or negedge reset_n)
+    begin : sha_block_en_reg
+      if (!reset_n)
+        sha_block_en <= 1'b0;
+      else if (zeroize)
+        sha_block_en <= 1'b0;
+      else if (sha_init | sha_next | sha_restore)
+        sha_block_en <= 1'b1;
+      else if (sha_block_load)
+        sha_block_en <= 1'b0;
+    end
+
+  //----------------------------------------------------------------
   // sha_block_fsm
   //
   // Logic to select the appropriate SHA input block based on the current state of the HMAC control FSM.
   //----------------------------------------------------------------
   always_comb
     begin : sha_block_fsm
-      unique case (hmac_ctrl_reg)
-        CTRL_ENTROPY: sha_block = entropy_block;
-        CTRL_IPAD:    sha_block = key_ipadded;
-        CTRL_MSG:     sha_block = block_msg;
-        CTRL_OPAD:    sha_block = key_opadded;
-        CTRL_HMAC:    sha_block = HMAC_padded;
-        default:      sha_block = '0;
-      endcase
+      sha_block = '0;
+      if (sha_block_en)
+        begin
+          unique case (hmac_ctrl_reg)
+            CTRL_ENTROPY: sha_block = entropy_block;
+            CTRL_IPAD:    sha_block = key_ipadded;
+            CTRL_MSG:     sha_block = block_msg;
+            CTRL_OPAD:    sha_block = key_opadded;
+            CTRL_HMAC:    sha_block = HMAC_padded;
+            default:      sha_block = '0;
+          endcase
+        end
     end
 
   //----------------------------------------------------------------
@@ -453,6 +481,11 @@ module hmac_core
 
       endcase // case (hmac_ctrl_reg)
     end // hmac_ctrl_fsm
+
+  // The SHA core must see the selected block when it loads it.
+  `CALIPTRA_ASSERT(HmacBlockDrivenAtLoad_A, sha_block_load |-> sha_block_en, clk, !reset_n)
+  // Every SHA command starts from an idle (all-zero) block input.
+  `CALIPTRA_ASSERT(HmacBlockIdleAtCmd_A, (sha_init | sha_next | sha_restore) |-> (sha_block == '0), clk, !reset_n)
 
 endmodule // hmac_core
 
