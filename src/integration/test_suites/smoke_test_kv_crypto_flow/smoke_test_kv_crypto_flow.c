@@ -326,9 +326,24 @@ volatile caliptra_intr_received_s cptra_intr_rcv = {0};
 //******************************************************************
 // DOE(IV_OBF, IV_FE)
 //****************************************************************** 
+static void check_kv_metadata(uint32_t entry, uint32_t last_dword, uint32_t destinations) {
+    uint32_t expected = (last_dword << KV_REG_KEY_CTRL_0_LAST_DWORD_LOW) |
+                        (destinations << KV_REG_KEY_CTRL_0_DEST_VALID_LOW);
+    uint32_t mask = KV_REG_KEY_CTRL_0_LAST_DWORD_MASK | KV_REG_KEY_CTRL_0_DEST_VALID_MASK;
+    uint32_t actual = lsu_read_32(CLP_KV_REG_KEY_CTRL_0 + entry * sizeof(uint32_t));
+    if ((actual & mask) != expected) {
+        VPRINTF(FATAL, "KV metadata mismatch entry=%u got=%x expected=%x\n",
+                entry, actual & mask, expected);
+        SEND_STDOUT_CTRL(0x1);
+        while (1);
+    }
+}
+
 void kv_doe(uint8_t doe_uds_dest_id, uint8_t doe_fe_dest_id, uint8_t doe_hek_dest_id){
 
     doe_init(iv_data_uds, iv_data_fe, iv_data_hek, doe_uds_dest_id, doe_fe_dest_id, doe_hek_dest_id);
+    check_kv_metadata(doe_uds_dest_id, 15, 0x3);
+    check_kv_metadata(doe_fe_dest_id, 7, 0x3);
 
     VPRINTF(LOW,"doe_fe kv id = %x\n", doe_fe_dest_id);
 
@@ -365,6 +380,7 @@ void kv_hmac512(uint8_t key_id, uint8_t block_id, uint8_t tag_id){
     VPRINTF(LOW,"hmac tag kv id = %x\n", hmac512_tag.kv_id);
 
     hmac512_flow(hmac512_key, hmac512_block, hmac512_lfsr_seed, hmac512_tag, TRUE, TRUE);
+    check_kv_metadata(tag_id, 15, 0x17f);
 }
 
 //******************************************************************
@@ -634,8 +650,11 @@ void main(){
     kv_hmac512(doe_uds_dest_id, doe_fe_dest_id, cdi_idevid_id);
 
     domain_separation(cdi_idevid_id, idevid_ecc_seed_id, idevid_mldsa_seed_id);
+    check_kv_metadata(idevid_ecc_seed_id, 15, 0x17f);
+    check_kv_metadata(idevid_mldsa_seed_id, 15, 0x17f);
 
     kv_ecc(idevid_ecc_seed_id, idevid_ecc_privkey_id);
+    check_kv_metadata(idevid_ecc_privkey_id, 11, 0x8);
 
     kv_mldsa(idevid_mldsa_seed_id);
 

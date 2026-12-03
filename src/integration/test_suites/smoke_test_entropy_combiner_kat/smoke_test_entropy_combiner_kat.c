@@ -30,6 +30,12 @@
 //   same vectors checked behaviorally in entropy_combiner_tb.sv). Word 0 is the
 //   least-significant 32 bits of each 384-bit field.
 //
+// Additional KATs check 8/48/88-byte prefixes of the byte-ramp vector and
+// complementary patterns in all 24 write-only message words. Full-width RW
+// KAT_MSG_LEN storage is swept without START, then restored to a valid length.
+// Explicit zeroize is checked through status/length/digest scrub, a KAT over
+// the cleared message window, and a successful nonzero recovery KAT.
+//
 // Part 2 - AHB_LOCK: after the KATs, set the W1S MuBi4 AHB_LOCK and verify
 //   post-lock enforcement: KAT digest/status scrubbed to 0, KAT cannot run,
 //   COMBINER_CTRL FIPS policy frozen, and the lock is sticky (cleared only by
@@ -124,6 +130,29 @@ static const uint32_t kat_digest[NUM_KAT_VECTORS][12] = {
     0xbb715e99, 0x2a3a98ee, 0x313871c3, 0x47db4a26, 0xe0d16bfb, 0x04f0d558 },
 };
 
+// Independent offline goldens: hashlib.sha3_384(message).digest(), checked
+// against OpenSSL dgst -sha3-384. Each group of four digest bytes is packed
+// little-endian into one KAT_DIGEST word, as in the original vectors above.
+// The partial messages are bytes 0..(length-1) from original vector D.
+static const uint32_t kat_partial_len_bytes[] = { 8, 48, 88 };
+static const uint32_t kat_partial_digest[3][12] = {
+  { 0x25d33f4e, 0xe299a384, 0xb7175a63, 0xddd33a4b, 0xb07f825b, 0x882233d6,
+    0x3d1009be, 0xbcee91c6, 0x7c3c08cf, 0xe1feeb6f, 0x6750290f, 0xc5a18db8 },
+  { 0x955e86eb, 0x5fbd4735, 0x53158bc6, 0x3f1dcecb, 0x1161c746, 0xea81e86e,
+    0x09e9621a, 0xb3ca3ba7, 0xc98e892a, 0x8e12d13f, 0x4103c68f, 0x5f2d2d9c },
+  { 0xa6e9cbd4, 0x9fac7e0c, 0x13acb9bd, 0x8d0f2a44, 0x111b1449, 0x9e23f9d3,
+    0x4a021823, 0xd2721c50, 0x54ca9edd, 0x7af9e701, 0x05f96975, 0xf0a814f4 },
+};
+// 96 bytes of 0xaa, then 96 bytes of 0x55: every bit in every message word
+// toggles both ways across these KATs and the subsequent explicit zeroize.
+static const uint32_t kat_msg_patterns[] = { 0xaaaaaaaa, 0x55555555 };
+static const uint32_t kat_pattern_digest[2][12] = {
+  { 0x4a067054, 0x9d5026e9, 0xc580c489, 0x6f96f608, 0xd65a9b04, 0x3952f451,
+    0xed04e69e, 0x729b8816, 0xa0511ac5, 0x0e99397e, 0xe1e2666f, 0x60d1c837 },
+  { 0x1a8c5e4f, 0xcc5e2adc, 0x87aa5cb5, 0x625b8d56, 0x62b47c7b, 0x59cb6154,
+    0x0f6fffd7, 0xfd006c1c, 0x7ff61312, 0x0150a07f, 0xa9609af2, 0x55005834 },
+};
+
 // read data and compare against expected value. If there is no error, return 0
 int read_and_compare(uint32_t addr, uint32_t exp_data) {
   uint32_t act_data;
@@ -168,23 +197,38 @@ void end_sim_if_itrng_disabled() {
   }
 }
 
-// Program one KAT vector, run it, and check the digest. msg_len is the KAT
-// message length in bytes (96 for a full block, 0 for an empty message). Returns
-// error count.
-int run_kat(const uint32_t es0[12], const uint32_t es1[12],
-            const uint32_t exp_digest[12], uint32_t msg_len) {
+// Exercise all 32 storage bits, not just the controller's captured bits [6:0].
+// Run only while IDLE, before the first KAT. These are storage tests, not
+// supported hash lengths: never issue START until a legal length is restored.
+int run_kat_msg_len_storage_test() {
   int error = 0;
   int i;
+  static const uint32_t vals[] = {
+    0xffffffff, 0x00000000, 0xaaaaaaaa, 0x55555555
+  };
 
-  // KAT_MSG[0..11] = ES0 low-word-first, KAT_MSG[12..23] = ES1 low-word-first,
-  // matching the operational ES0||ES1 SHA3 feed.
-  for (i = 0; i < 12; i++) {
-    lsu_write_32(CLP_ENTROPY_COMBINER_REG_KAT_MSG_0 + (uint32_t)(4 * i), es0[i]);
+  VPRINTF(LOW, "\nSweeping full-width KAT_MSG_LEN storage without START\n");
+  if (read_and_compare(CLP_ENTROPY_COMBINER_REG_KAT_STATUS, 0x0)) {
+    return 1;
   }
-  for (i = 0; i < 12; i++) {
-    lsu_write_32(CLP_ENTROPY_COMBINER_REG_KAT_MSG_0 + (uint32_t)(4 * (12 + i)),
-                 es1[i]);
+  for (i = 0; i < (int)(sizeof(vals) / sizeof(vals[0])); i++) {
+    lsu_write_32(CLP_ENTROPY_COMBINER_REG_KAT_MSG_LEN, vals[i]);
+    error += read_and_compare(CLP_ENTROPY_COMBINER_REG_KAT_MSG_LEN, vals[i]);
+    error += read_and_compare(CLP_ENTROPY_COMBINER_REG_KAT_STATUS, 0x0);
   }
+  lsu_write_32(CLP_ENTROPY_COMBINER_REG_KAT_MSG_LEN, KAT_MSG_LEN_BYTES);
+  error += read_and_compare(CLP_ENTROPY_COMBINER_REG_KAT_MSG_LEN,
+                            KAT_MSG_LEN_BYTES);
+  error += read_and_compare(CLP_ENTROPY_COMBINER_REG_KAT_STATUS, 0x0);
+  return error;
+}
+
+// Hash the already-programmed write-only message window. msg_len must be a
+// multiple of eight in 0..96. Also used to check the window after zeroize
+// without overwriting it first. Returns error count.
+int start_kat_and_check(const uint32_t exp_digest[12], uint32_t msg_len) {
+  int error = 0;
+  int i;
 
   lsu_write_32(CLP_ENTROPY_COMBINER_REG_KAT_MSG_LEN, msg_len);
   // KAT_MSG_LEN is SW-readable (sw=rw): confirm the (differing) length took.
@@ -207,15 +251,78 @@ int run_kat(const uint32_t es0[12], const uint32_t es1[12],
   return error;
 }
 
+// Program one KAT vector, run it, and check the digest. KAT_MSG is write-only:
+// validate its contents through the real SHA3 digest, never message readback.
+int run_kat(const uint32_t es0[12], const uint32_t es1[12],
+            const uint32_t exp_digest[12], uint32_t msg_len) {
+  int i;
+
+  // KAT_MSG[0..11] = ES0 low-word-first, KAT_MSG[12..23] = ES1 low-word-first,
+  // matching the operational ES0||ES1 SHA3 feed.
+  for (i = 0; i < 12; i++) {
+    lsu_write_32(CLP_ENTROPY_COMBINER_REG_KAT_MSG_0 + (uint32_t)(4 * i), es0[i]);
+  }
+  for (i = 0; i < 12; i++) {
+    lsu_write_32(CLP_ENTROPY_COMBINER_REG_KAT_MSG_0 + (uint32_t)(4 * (12 + i)),
+                 es1[i]);
+  }
+  return start_kat_and_check(exp_digest, msg_len);
+}
+
 int run_kat_tests() {
   int error = 0;
-  int v;
+  int v, i;
+  uint32_t pattern_msg[12];
 
   VPRINTF(LOW, "\nEntropy Combiner SHA3-384 KAT\n");
   for (v = 0; v < NUM_KAT_VECTORS; v++) {
     VPRINTF(LOW, "  - KAT vector %d (msg_len=%d)\n", v, kat_msg_len_bytes[v]);
     error += run_kat(kat_es0[v], kat_es1[v], kat_digest[v], kat_msg_len_bytes[v]);
   }
+  for (v = 0; v < (int)(sizeof(kat_partial_len_bytes) /
+                         sizeof(kat_partial_len_bytes[0])); v++) {
+    VPRINTF(LOW, "  - Byte-ramp KAT (msg_len=%d)\n", kat_partial_len_bytes[v]);
+    error += run_kat(kat_es0[3], kat_es1[3], kat_partial_digest[v],
+                     kat_partial_len_bytes[v]);
+  }
+  for (v = 0; v < (int)(sizeof(kat_msg_patterns) /
+                         sizeof(kat_msg_patterns[0])); v++) {
+    VPRINTF(LOW, "  - Full-window KAT pattern %x\n", kat_msg_patterns[v]);
+    for (i = 0; i < 12; i++) {
+      pattern_msg[i] = kat_msg_patterns[v];
+    }
+    error += run_kat(pattern_msg, pattern_msg, kat_pattern_digest[v],
+                     KAT_MSG_LEN_BYTES);
+  }
+  return error;
+}
+
+int run_kat_zeroize_test() {
+  int error = 0;
+  int i;
+  uint32_t ctrl;
+
+  VPRINTF(LOW, "\nZeroizing KAT state and checking recovery\n");
+  error += read_and_compare(CLP_ENTROPY_COMBINER_REG_KAT_STATUS,
+                            ENTROPY_COMBINER_REG_KAT_STATUS_VALID_MASK);
+  ctrl = lsu_read_32(CLP_ENTROPY_COMBINER_REG_COMBINER_CTRL);
+  lsu_write_32(CLP_ENTROPY_COMBINER_REG_COMBINER_CTRL,
+               ctrl | ENTROPY_COMBINER_REG_COMBINER_CTRL_ZEROIZE_MASK);
+  poll_reg(CLP_ENTROPY_COMBINER_REG_KAT_STATUS, 0x0);
+  error += read_and_compare(CLP_ENTROPY_COMBINER_REG_KAT_MSG_LEN, 0x0);
+  for (i = 0; i < 12; i++) {
+    error += read_and_compare(
+        CLP_ENTROPY_COMBINER_REG_KAT_DIGEST_0 + (uint32_t)(4 * i), 0x0);
+  }
+  // ZEROIZE is a single pulse; the policy and unlocked state must survive it.
+  error += read_and_compare(CLP_ENTROPY_COMBINER_REG_COMBINER_CTRL, ctrl);
+  error += read_and_compare(CLP_ENTROPY_COMBINER_REG_AHB_LOCK, AHB_LOCK_UNLOCKED);
+
+  // Do not rewrite KAT_MSG: a full-window zero-message digest proves all 24
+  // write-only words were scrubbed, not just the internal digest/status.
+  error += start_kat_and_check(kat_digest[0], KAT_MSG_LEN_BYTES);
+  // Then prove a freshly programmed nonzero message still hashes correctly.
+  error += run_kat(kat_es0[3], kat_es1[3], kat_digest[3], KAT_MSG_LEN_BYTES);
   return error;
 }
 
@@ -359,16 +466,19 @@ void main() {
   VPRINTF(LOW, "----------------------------------------\n");
 
   // Read the combiner identity + FIPS-flag registers first (before the KAT
-  // programs COMBINER_CTRL in the lock test), then the KAT functional test, then
-  // sweep the COMBINER_CTRL policy values (all while unlocked). The AHB lock is
-  // sticky until reset, so the lock enforcement test must run last.
+  // programs COMBINER_CTRL in the lock test), then sweep length storage without
+  // START, run the KATs and zeroize/recovery, and sweep COMBINER_CTRL policy
+  // values (all while unlocked). The AHB lock is sticky until reset, so the
+  // lock enforcement test must run last.
   //
   // Must run before any combiner register access: in a non-internal-TRNG build
   // the combiner is absent and its AHB window never completes a transfer.
   end_sim_if_itrng_disabled();
 
   error += check_combiner_identity_and_fips();
+  error += run_kat_msg_len_storage_test();
   error += run_kat_tests();
+  error += run_kat_zeroize_test();
   error += run_combiner_ctrl_policy_test();
   error += run_ahb_lock_test();
 

@@ -33,10 +33,30 @@ enum printf_verbosity verbosity_g = LOW;
 
 volatile caliptra_intr_received_s cptra_intr_rcv = {0};
 
+static const uint32_t csrng_seed[] = {
+  0x73BEC010, 0x9262474c, 0x16a30f76, 0x531b51de,
+  0x2ee494e5, 0xdfec9db3, 0xcb7a879d, 0x5600419c,
+  0xca79b0b0, 0xdda33b5c, 0xa468649e, 0xdf5d73fa,
+};
+static const uint32_t csrng_first_block[] = {
+  0x378FCA1E, 0xcf763d08, 0x17166e90, 0x0b165308,
+};
+#define CSRNG_CTRL_ENABLED 0x9666u
+#define CSRNG_CTRL_DISABLED 0x9999u
+#define CSRNG_CMD_DONE (CSRNG_REG_SW_CMD_STS_CMD_RDY_MASK | CSRNG_REG_SW_CMD_STS_CMD_ACK_MASK)
+
+static uint32_t read_reg(uint32_t addr) {
+  // Volatile alone allows consecutive nonblocking loads, violating rePulse.
+  __asm__ volatile ("fence iorw,iorw" ::: "memory");
+  uint32_t data = lsu_read_32(addr);
+  __asm__ volatile ("fence iorw,iorw" ::: "memory");
+  return data;
+}
+
 // read data and compare against expected value. If there is no error, return 0
 int read_and_compare(uint32_t addr, uint32_t exp_data) {
   uint32_t act_data;
-  act_data = lsu_read_32(addr);
+  act_data = read_reg(addr);
   if (act_data != exp_data) {
     VPRINTF(ERROR, "Got:%x Want: %x", act_data, exp_data);
     return 1;
@@ -50,14 +70,19 @@ void poll_reg(uint32_t addr, uint32_t expected_data) {
 
   VPRINTF(LOW, "  - Polling addr=%x until it reads back %x...\n", addr,
          expected_data);
-  do {
-    read_data = lsu_read_32(addr);
-  } while (read_data != expected_data);
+  for (uint32_t attempt = 0; attempt < 100000; attempt++) {
+    read_data = read_reg(addr);
+    if (read_data == expected_data)
+      return;
+  }
+  VPRINTF(FATAL, "Timeout addr=%x got=%x expected=%x\n", addr, read_data, expected_data);
+  SEND_STDOUT_CTRL(0x1);
+  while (1);
 }
 
 void end_sim_if_itrng_disabled() {
   uint32_t hw_cfg;
-  hw_cfg = lsu_read_32(CLP_SOC_IFC_REG_CPTRA_HW_CONFIG);
+  hw_cfg = read_reg(CLP_SOC_IFC_REG_CPTRA_HW_CONFIG);
   if (hw_cfg & SOC_IFC_REG_CPTRA_HW_CONFIG_ITRNG_EN_MASK) {
     VPRINTF(LOW, "Internal TRNG is enabled, running TRNG smoke test\n");
   } else {
@@ -75,7 +100,7 @@ void enable_csrng() {
   lsu_write_32(CLP_ENTROPY_SRC_REG_MODULE_ENABLE, 0x6);
 
   VPRINTF(LOW, "Enabling csrng\n");
-  lsu_write_32(CLP_CSRNG_REG_CTRL, 0x666);
+  lsu_write_32(CLP_CSRNG_REG_CTRL, CSRNG_CTRL_ENABLED);
   lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x901);
 
   VPRINTF(LOW, "  - Waiting for boot done...\n");
@@ -86,7 +111,7 @@ void enable_csrng() {
 
 int run_entropy_source_seed_test() {
   uint32_t read_data;
-  int error;
+  int error = 0;
 
   VPRINTF(LOW, "\nEntropy Source Seed Test\n");
 
@@ -105,7 +130,7 @@ int run_entropy_source_seed_test() {
 }
 
 int run_smoke_test() {
-  int error;
+  int error = 0;
 
   VPRINTF(LOW, "\nTRNG Smoke Test\n");
 
@@ -116,18 +141,8 @@ int run_smoke_test() {
 
   VPRINTF(LOW, "Initiate Command - Writing 48B of seed\n");
   lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x06C1);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x73BEC010);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x9262474c);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x16a30f76);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x531b51de);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x2ee494e5);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0xdfec9db3);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0xcb7a879d);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x5600419c);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0xca79b0b0);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0xdda33b5c);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0xa468649e);
-  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0xdf5d73fa);
+  for (uint32_t index = 0; index < sizeof(csrng_seed) / sizeof(csrng_seed[0]); index++)
+    lsu_write_32(CLP_CSRNG_REG_CMD_REQ, csrng_seed[index]);
 
   poll_reg(CLP_CSRNG_REG_SW_CMD_STS, CSRNG_REG_SW_CMD_STS_CMD_RDY_MASK | CSRNG_REG_SW_CMD_STS_CMD_ACK_MASK);
 
@@ -135,10 +150,8 @@ int run_smoke_test() {
   lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x4903);
   poll_reg(CLP_CSRNG_REG_GENBITS_VLD, CSRNG_REG_GENBITS_VLD_GENBITS_VLD_MASK);
 
-  error += read_and_compare(CLP_CSRNG_REG_GENBITS, 0x378FCA1E);
-  error += read_and_compare(CLP_CSRNG_REG_GENBITS, 0xcf763d08);
-  error += read_and_compare(CLP_CSRNG_REG_GENBITS, 0x17166e90);
-  error += read_and_compare(CLP_CSRNG_REG_GENBITS, 0x0b165308);
+  for (uint32_t index = 0; index < 4; index++)
+    error += read_and_compare(CLP_CSRNG_REG_GENBITS, csrng_first_block[index]);
 
   poll_reg(CLP_CSRNG_REG_GENBITS_VLD, CSRNG_REG_GENBITS_VLD_GENBITS_VLD_MASK);
   error += read_and_compare(CLP_CSRNG_REG_GENBITS, 0x359fbe3e);
@@ -193,8 +206,134 @@ int run_smoke_test() {
   return error;
 }
 
+static int select_state(uint32_t instance) {
+  lsu_write_32(CLP_CSRNG_REG_INT_STATE_NUM, instance);
+  return read_and_compare(CLP_CSRNG_REG_INT_STATE_NUM, instance);
+}
+
+static int check_internal_state(uint32_t expected_flags) {
+  uint32_t snapshot[14];
+  uint32_t read_enable = read_reg(CLP_CSRNG_REG_INT_STATE_READ_ENABLE);
+  int error = select_state(2);
+  for (uint32_t index = 0; index < 14; index++)
+    snapshot[index] = read_reg(CLP_CSRNG_REG_INT_STATE_VAL);
+  error += read_and_compare(CLP_CSRNG_REG_RESEED_COUNTER_2, snapshot[0]);
+  if (snapshot[0] == 0 || snapshot[13] != expected_flags) {
+    VPRINTF(ERROR, "Invalid CSRNG software state counter=%x flags=%x\n",
+            snapshot[0], snapshot[13]);
+    error++;
+  }
+  error += select_state(2);
+  for (uint32_t index = 0; index < 14; index++)
+    error += read_and_compare(CLP_CSRNG_REG_INT_STATE_VAL, snapshot[index]);
+  lsu_write_32(CLP_CSRNG_REG_INT_STATE_READ_ENABLE, 0);
+  error += read_and_compare(CLP_CSRNG_REG_INT_STATE_READ_ENABLE, 0);
+  error += select_state(2);
+  for (uint32_t index = 0; index < 14; index++)
+    error += read_and_compare(CLP_CSRNG_REG_INT_STATE_VAL, 0);
+  lsu_write_32(CLP_CSRNG_REG_INT_STATE_READ_ENABLE, read_enable);
+  error += read_and_compare(CLP_CSRNG_REG_INT_STATE_READ_ENABLE, read_enable);
+  error += select_state(2);
+  for (uint32_t index = 0; index < 14; index++)
+    error += read_and_compare(CLP_CSRNG_REG_INT_STATE_VAL, snapshot[index]);
+  error += select_state(15);
+  for (uint32_t index = 0; index < 14; index++)
+    error += read_and_compare(CLP_CSRNG_REG_INT_STATE_VAL, 0);
+  return error;
+}
+
+static int run_register_contract_test(void) {
+  uint32_t ctrl = read_reg(CLP_CSRNG_REG_CTRL);
+  uint32_t interval = read_reg(CLP_CSRNG_REG_RESEED_INTERVAL);
+  uint32_t intr_enable = read_reg(CLP_CSRNG_REG_INTERRUPT_ENABLE);
+  uint32_t selector = read_reg(CLP_CSRNG_REG_INT_STATE_NUM);
+  uint32_t fips_force = read_reg(CLP_CSRNG_REG_FIPS_FORCE);
+  int error = 0;
+
+  VPRINTF(LOW, "CSRNG register, state-read and FIPS contracts\n");
+  lsu_write_32(CLP_CSRNG_REG_RESEED_INTERVAL, 0xa55a3cc3);
+  error += read_and_compare(CLP_CSRNG_REG_RESEED_INTERVAL, 0xa55a3cc3);
+  lsu_write_32(CLP_CSRNG_REG_RESEED_INTERVAL, 0x5aa5c33c);
+  error += read_and_compare(CLP_CSRNG_REG_RESEED_INTERVAL, 0x5aa5c33c);
+  lsu_write_32(CLP_CSRNG_REG_RESEED_INTERVAL, interval);
+  error += read_and_compare(CLP_CSRNG_REG_RESEED_INTERVAL, interval);
+  error += check_internal_state(1);
+
+  lsu_write_32(CLP_CSRNG_REG_INTERRUPT_ENABLE, 0x5);
+  error += read_and_compare(CLP_CSRNG_REG_INTERRUPT_ENABLE, 0x5);
+  lsu_write_32(CLP_CSRNG_REG_INTERRUPT_ENABLE, 0xa);
+  error += read_and_compare(CLP_CSRNG_REG_INTERRUPT_ENABLE, 0xa);
+  lsu_write_32(CLP_CSRNG_REG_INTERRUPT_STATE, 0xf);
+  poll_reg(CLP_CSRNG_REG_INTERRUPT_STATE, 0);
+  for (uint32_t mask = 1; mask <= 8; mask <<= 1) {
+    lsu_write_32(CLP_CSRNG_REG_INTERRUPT_TEST, mask);
+    poll_reg(CLP_CSRNG_REG_INTERRUPT_STATE, mask);
+    lsu_write_32(CLP_CSRNG_REG_INTERRUPT_STATE, mask);
+    poll_reg(CLP_CSRNG_REG_INTERRUPT_STATE, 0);
+  }
+
+  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x905);
+  poll_reg(CLP_CSRNG_REG_SW_CMD_STS, CSRNG_CMD_DONE);
+  error += read_and_compare(CLP_CSRNG_REG_RESEED_COUNTER_2, 0);
+  lsu_write_32(CLP_CSRNG_REG_CTRL, CSRNG_CTRL_DISABLED);
+  poll_reg(CLP_CSRNG_REG_GENBITS_VLD, 0);
+  lsu_write_32(CLP_CSRNG_REG_FIPS_FORCE, 0x4);
+  error += read_and_compare(CLP_CSRNG_REG_FIPS_FORCE, 0x4);
+  lsu_write_32(CLP_CSRNG_REG_CTRL, 0x6666);
+  error += read_and_compare(CLP_CSRNG_REG_CTRL, 0x6666);
+  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x6c1);
+  for (uint32_t index = 0; index < sizeof(csrng_seed) / sizeof(csrng_seed[0]); index++)
+    lsu_write_32(CLP_CSRNG_REG_CMD_REQ, csrng_seed[index]);
+  poll_reg(CLP_CSRNG_REG_SW_CMD_STS, CSRNG_CMD_DONE);
+  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x1903);
+  poll_reg(CLP_CSRNG_REG_GENBITS_VLD,
+           CSRNG_REG_GENBITS_VLD_GENBITS_VLD_MASK | CSRNG_REG_GENBITS_VLD_GENBITS_FIPS_MASK);
+  for (uint32_t index = 0; index < 4; index++)
+    error += read_and_compare(CLP_CSRNG_REG_GENBITS, csrng_first_block[index]);
+  poll_reg(CLP_CSRNG_REG_SW_CMD_STS, CSRNG_CMD_DONE);
+  poll_reg(CLP_CSRNG_REG_GENBITS_VLD, CSRNG_REG_GENBITS_VLD_GENBITS_FIPS_MASK);
+  error += check_internal_state(3);
+  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, 0x905);
+  poll_reg(CLP_CSRNG_REG_SW_CMD_STS, CSRNG_CMD_DONE);
+  lsu_write_32(CLP_CSRNG_REG_CTRL, CSRNG_CTRL_DISABLED);
+  poll_reg(CLP_CSRNG_REG_GENBITS_VLD, 0);
+  lsu_write_32(CLP_CSRNG_REG_FIPS_FORCE, fips_force);
+  error += read_and_compare(CLP_CSRNG_REG_FIPS_FORCE, fips_force);
+  error += select_state(selector);
+  lsu_write_32(CLP_CSRNG_REG_INTERRUPT_ENABLE, intr_enable);
+  error += read_and_compare(CLP_CSRNG_REG_INTERRUPT_ENABLE, intr_enable);
+  lsu_write_32(CLP_CSRNG_REG_CTRL, ctrl);
+  error += read_and_compare(CLP_CSRNG_REG_CTRL, ctrl);
+  return error;
+}
+
+static int run_error_notification_test(void) {
+  static const uint32_t selectors[] = {
+    2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 28, 29, 30, 2,
+  };
+  uint32_t expected = 0;
+  int error = read_and_compare(CLP_CSRNG_REG_ERR_CODE, 0);
+  VPRINTF(LOW, "CSRNG FIFO notification checks (after all crypto)\n");
+  lsu_write_32(CLP_CSRNG_REG_INTERRUPT_STATE, 0xf);
+  poll_reg(CLP_CSRNG_REG_INTERRUPT_STATE, 0);
+  // These public FIFO error pulses do not assert the local FSM escalation input.
+  for (uint32_t index = 0; index < sizeof(selectors) / sizeof(selectors[0]); index++) {
+    uint32_t selector = selectors[index];
+    lsu_write_32(CLP_CSRNG_REG_ERR_CODE_TEST, selector);
+    error += read_and_compare(CLP_CSRNG_REG_ERR_CODE_TEST, selector);
+    expected |= 1u << selector;
+    poll_reg(CLP_CSRNG_REG_ERR_CODE, expected);
+    poll_reg(CLP_CSRNG_REG_INTERRUPT_STATE,
+             CSRNG_REG_INTERRUPT_STATE_CS_FATAL_ERR_MASK);
+    lsu_write_32(CLP_CSRNG_REG_INTERRUPT_STATE,
+                 CSRNG_REG_INTERRUPT_STATE_CS_FATAL_ERR_MASK);
+    poll_reg(CLP_CSRNG_REG_INTERRUPT_STATE, 0);
+  }
+  return error;
+}
+
 void main() {
-  int error;
+  int error = 0;
 
   VPRINTF(LOW, "---------------------------\n");
   VPRINTF(LOW, " TRNG Smoke Test \n");
@@ -206,6 +345,8 @@ void main() {
   if (error > 0) VPRINTF(ERROR, "Error: %d\n", error);
   error += run_smoke_test();
   if (error > 0) VPRINTF(ERROR, "Error: %d\n", error);
+  error += run_register_contract_test();
+  error += run_error_notification_test();
 
   // End the sim in failure
   if (error > 0) SEND_STDOUT_CTRL(0x1);
