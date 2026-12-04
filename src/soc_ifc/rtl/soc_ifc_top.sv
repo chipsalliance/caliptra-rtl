@@ -138,7 +138,7 @@ module soc_ifc_top
     output kv_read_t    kv_read,
     input  kv_rd_resp_t kv_rd_resp,
 
-    // DCLS enable in both profiles; synchronous to clk.
+    // DCLS enable strap, captured after each noncore reset
     input  logic         dcls_en,
 
     // Subsystem mode straps
@@ -583,7 +583,9 @@ always_comb soc_ifc_reg_hwif_in.CPTRA_HW_CONFIG.LMS_acc_en.next = 1'b1;
     always_comb soc_ifc_reg_hwif_in.CPTRA_HW_CONFIG.OCP_LOCK_MODE_en.next = 1'b0;
     always_comb soc_ifc_reg_hwif_in.CPTRA_HW_CONFIG.dual_iTRNG_en.next = 1'b0;
 `endif
-always_comb soc_ifc_reg_hwif_in.CPTRA_HW_CONFIG.DCLS_en.next = dcls_en;
+// Capture on every noncore reset
+always_comb soc_ifc_reg_hwif_in.CPTRA_HW_CONFIG.DCLS_en.next =
+    strap_we ? dcls_en : soc_ifc_reg_hwif_out.CPTRA_HW_CONFIG.DCLS_en.value;
 // dual_iTRNG_en stored value exported to drive the entropy combiner's combine_en
 // (0 unless subsystem mode + internal TRNG).
 always_comb dual_itrng_en_o = soc_ifc_reg_hwif_out.CPTRA_HW_CONFIG.dual_iTRNG_en.value;
