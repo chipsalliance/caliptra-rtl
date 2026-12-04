@@ -107,7 +107,7 @@ module caliptra_top
     input  logic             itrng1_valid,
     input  logic             itrng1_en,
 
-    // DCLS enable in both profiles; synchronous to clk.
+    // DCLS enable strap, captured after each noncore reset
     input logic        dcls_en,
 
     // Subsystem mode straps
