@@ -391,6 +391,274 @@ module sha512_masked_core_tb
     end
   endtask // double_block_test
 
+  //----------------------------------------------------------------
+  // pad_pt()
+  //
+  // SHA-2 (384/512) padding of an ASCII-hex message string.
+  // pt_len is the string length in hex chars (4 bits each).
+  // Output is a hex string whose length is a multiple of 256 chars
+  // (1024-bit blocks).
+  //----------------------------------------------------------------
+  task pad_pt(input string pt,
+              input int pt_len,
+              output string pad_out
+            );
+  begin
+    int pad_len;
+    string padding, len_str;
+    pad_len = 256 - ((pt_len + 32) % 256);
+    padding = "8";
+    for (int i = 1; i < pad_len; i++)
+    begin
+      padding = {padding, "0"};
+    end
+    len_str = $sformatf("%032h", pt_len*4);
+    pad_out = {pt,padding,len_str};
+  end
+  endtask // pad_pt
+
+  //----------------------------------------------------------------
+  // vect_test()
+  // Process one 1024-bit block. ctrl_val 1: init, 2: next.
+  //----------------------------------------------------------------
+  task vect_test(input [1:0]    mode,
+                 input [1:0]    ctrl_val,
+                 input [1023:0] block,
+                 output [511:0] digest
+                );
+  begin
+    $display("vect block hex in: %0h",block);
+    block_tb   = block;
+    entropy_tb = random_gen();
+
+    $display("vect mode: %0h, ctrl_val: %0h",mode, ctrl_val);
+    #CLK_PERIOD;
+    mode_tb = mode;
+    init_tb = ctrl_val[0];
+    next_tb = ctrl_val[1];
+
+    #CLK_PERIOD;
+    init_tb = '0;
+    next_tb = '0;
+
+    wait_ready();
+    digest = digest_tb;
+    $display("digest_int: %0h", digest);
+  end
+  endtask // vect_test
+
+  //----------------------------------------------------------------
+  // zeroize_core()
+  //----------------------------------------------------------------
+  task zeroize_core;
+  begin
+    #CLK_PERIOD;
+    zeroize_tb = 1'b1;
+    #CLK_PERIOD;
+    zeroize_tb = 1'b0;
+  end
+  endtask // zeroize_core
+
+  //----------------------------------------------------------------
+  // acvp_test()
+  // Input lab vectors to IP
+  //----------------------------------------------------------------
+  task acvp_test();
+  begin : acvp_test_block
+    int fin, fout, result, pt_len;
+    string pt, sha_in, sha_blk_str, sha_blk_str_slice;
+    reg [1023:0] sha_blk_hex;
+    reg [31:0] sha_blk_hex_slice;
+    reg [1:0] ctrl_val; //1: init val, 2: next val
+    reg [511:0] digest;
+    int tcid;
+    string test_type;//AFT or MCT
+    reg [1:0] test_mode;
+
+    string seed, a, b, c, msg;
+    int msg_len;
+    string acvp_mode_str, acvp_in_file, acvp_out_file;
+
+    $display("   -- Testbench for sha512 started --");
+
+    if (!$value$plusargs("SHA512_ACVP_MODE=%s", acvp_mode_str))
+      acvp_mode_str = "384";
+
+    case (acvp_mode_str)
+      "384": begin
+        test_mode    = MODE_SHA_384;
+        acvp_in_file  = "../stimulus/acvp/SHA2-384.txt";
+        acvp_out_file = "../stimulus/acvp/SHA2-384_digest.txt";
+      end
+      "512": begin
+        test_mode    = MODE_SHA_512;
+        acvp_in_file  = "../stimulus/acvp/SHA2-512.txt";
+        acvp_out_file = "../stimulus/acvp/SHA2-512_digest.txt";
+      end
+      default: begin
+        $display("ERROR: unknown SHA512_ACVP_MODE '%s' (valid: 384, 512)", acvp_mode_str);
+        disable acvp_test_block;
+      end
+    endcase
+
+    // Allow explicit path override regardless of mode, e.g.
+    // +SHA512_ACVP_FILE=${CALIPTRA_ROOT}/src/sha512_masked/stimulus/acvp/SHA2-512.txt
+    void'($value$plusargs("SHA512_ACVP_FILE=%s", acvp_in_file));
+    void'($value$plusargs("SHA512_ACVP_RESP_FILE=%s", acvp_out_file));
+
+    fin  = $fopen(acvp_in_file,"r");
+    if (fin == 0)
+    begin
+      $display("ERROR: ACVP input file not found — skipping acvp_test()");
+      disable acvp_test_block;
+    end
+    fout = $fopen(acvp_out_file,"w");
+    if (fout == 0)
+    begin
+      $display("ERROR: ACVP output file could not be opened — skipping acvp_test()");
+      disable acvp_test_block;
+    end
+
+    while(1)
+    begin
+      result = $fscanf(fin, "%s %*d %d %*d %s", test_type, tcid, pt);
+      if (result != 3)
+      begin
+        $display("End of file");
+        break;
+      end
+      else
+      begin
+        if (test_type == "AFT")//AFT
+        begin
+          $display("MSG: Running AFT vector %4d", tcid);
+          pt_len = pt.len();
+          pad_pt(pt, pt_len, sha_in);
+          //convert string to hex and feed it to IP
+          for (int j = 0; j < (sha_in.len())/256; j++)
+          begin
+            sha_blk_str = sha_in.substr(j*256,(j*256)+255);
+            //in vcs, atohex works only on 32 bits.
+            //so slicing the 1024 bit string and performing
+            //the conversion
+            for (int k=0; k < 32; k++)
+            begin
+               sha_blk_str_slice = sha_blk_str.substr(k*8, (k*8)+7);
+               sha_blk_hex_slice = sha_blk_str_slice.atohex();
+               sha_blk_hex = {sha_blk_hex[991:0], sha_blk_hex_slice};
+            end
+            if (j == 0)
+            begin
+              ctrl_val = 2'd1;
+            end
+            else
+            begin
+              ctrl_val = 2'd2;
+            end
+            vect_test(test_mode, ctrl_val, sha_blk_hex, digest);
+          end//processed 1 pt input
+          $display("digest: %0h",digest);
+          //write digest to file
+          case (test_mode)
+              MODE_SHA_512:
+              begin
+                   $fwrite(fout, "%s %0d %0128h\n", test_type, tcid, digest[511:0]);
+              end
+              MODE_SHA_384:
+              begin
+                   $fwrite(fout, "%s %0d %096h\n", test_type, tcid, digest[511:128]);
+              end
+          endcase
+          zeroize_core();
+        end
+        else//MCT
+        begin
+          //Standard MCT Pseudo code
+          //For j = 0 to 99
+          //A = B = C = SEED
+          //For i = 0 to 999
+          //    MSG = A || B || C
+          //    MD = SHA(MSG)
+          //    A = B
+          //    B = C
+          //    C = MD
+          //Output MD
+          //SEED = MD
+          $display("MSG: Running MCT vector");
+          seed = pt;//from text file
+          for (int ol = 0; ol < 100; ol++)
+          begin
+            a = seed;
+            b = seed;
+            c = seed;
+            for (int il = 0; il < 1000; il++)
+            begin
+              msg = {a,b,c};
+              if (il%100 == 0)
+                  $display("ol count: %3d il count: %3d", ol, il);
+
+              //perform HASHING
+              msg_len = msg.len();
+              pad_pt(msg, msg_len, sha_in);
+              //convert string to hex and feed it to IP
+              for (int j = 0; j < (sha_in.len())/256; j++)
+              begin
+                sha_blk_str = sha_in.substr(j*256, (j*256)+255);
+                //in vcs, atohex is working on 32 bits only.
+                //so slicing the 1024 bit string and performing
+                //the conversion
+                for (int k=0; k < 32; k++)
+                begin
+                   sha_blk_str_slice = sha_blk_str.substr(k*8, (k*8)+7);
+                   sha_blk_hex_slice = sha_blk_str_slice.atohex();
+                   sha_blk_hex = {sha_blk_hex[991:0], sha_blk_hex_slice};
+                end
+                if (j == 0)
+                begin
+                  ctrl_val = 2'd1;
+                end
+                else
+                begin
+                  ctrl_val = 2'd2;
+                end
+                vect_test(test_mode, ctrl_val, sha_blk_hex, digest);
+              end//processed 1 pt input
+              a = b;
+              b = c;
+              case (test_mode)
+                  MODE_SHA_512:
+                begin
+                    c = $sformatf("%0128h", digest[511:0]);
+                end
+                  MODE_SHA_384:
+                  begin
+                    c = $sformatf("%096h", digest[511:128]);
+                end
+              endcase
+              zeroize_core();
+            end//end inner loop
+            case (test_mode)
+              MODE_SHA_512:
+              begin
+                  $fwrite(fout, "%s %0d %0128h\n", test_type, tcid, digest[511:0]);
+                  $display("writing ol: %0d to file",ol);
+                  seed = $sformatf("%0128h", digest[511:0]);
+              end
+              MODE_SHA_384:
+              begin
+                  $fwrite(fout, "%s %0d %096h\n", test_type, tcid, digest[511:128]);
+                  $display("writing ol: %0d to file",ol);
+                  seed = $sformatf("%096h", digest[511:128]);
+              end
+            endcase
+          end//end outer loop
+        end
+      end//processed 1 line from file
+    end //end while
+    $fclose(fin);
+    $fclose(fout);
+  end
+  endtask //acvp_test
 
   //----------------------------------------------------------------
   // sha512_test
@@ -468,8 +736,10 @@ module sha512_masked_core_tb
       tc12_expected = {384'h09330C33F71147E83D192FC782CD1B4753111B173B3B05D22FA08086E3B0F712FCC7C71A557E2DB966C3E9FA91746039, {4{32'h00000000}}};
       double_block_test(8'h08, MODE_SHA_384, double_block_one, double_block_two, tc11_expected, tc12_expected);
 
+      acvp_test();
+
       display_test_result();
-      
+
       $display("   -- Testbench for sha512 done. --");
       $finish;
   end //sha512_test
