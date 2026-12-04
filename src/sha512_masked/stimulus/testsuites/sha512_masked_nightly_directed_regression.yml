@@ -1,0 +1,10 @@
+document:
+  schema: 1.0
+
+contents:
+  - tests:
+      tags: ["L0", "directed", "nightly", "SHA512_MASKED"]
+      paths:
+        - ${CALIPTRA_ROOT}/src/sha512_masked/stimulus/tests/directed/sha512_masked_normal_test.yml
+        - ${CALIPTRA_ROOT}/src/sha512_masked/stimulus/tests/directed/sha512_masked_acvp_384_test.yml
+        - ${CALIPTRA_ROOT}/src/sha512_masked/stimulus/tests/directed/sha512_masked_acvp_512_test.yml
