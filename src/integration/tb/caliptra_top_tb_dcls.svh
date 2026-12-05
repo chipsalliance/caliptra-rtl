@@ -88,7 +88,7 @@ endtask
 task automatic dcls_check_config(input bit enabled);
     logic [31:0] data;
     dcls_read(`CLP_SOC_IFC_REG_CPTRA_HW_CONFIG, data);
-    if (((data & `SOC_IFC_REG_CPTRA_HW_CONFIG_DCLS_EN_MASK) != 0) != enabled)
+    if (((data & `SOC_IFC_REG_CPTRA_HW_CONFIG_DCLS_EN_MASK) != 0) !== enabled)
         $fatal(1, "DCLS: enable readback mismatch: %h expected %0d", data, enabled);
 `ifdef CALIPTRA_MODE_SUBSYSTEM
     if (!(data & `SOC_IFC_REG_CPTRA_HW_CONFIG_SUBSYSTEM_MODE_EN_MASK))
@@ -99,12 +99,23 @@ task automatic dcls_check_config(input bit enabled);
 `endif
 endtask
 
-task automatic dcls_set_enable(input bit enabled);
+task automatic dcls_drive_enable(input bit enabled, input bit captured_enable);
     @(negedge core_clk);
     dcls_en = enabled;
     repeat (8) @(negedge core_clk);
+    dcls_check_config(captured_enable);
+endtask
+
+task automatic dcls_set_enable(input bit enabled);
+    logic [31:0] config_data;
+    dcls_read(`CLP_SOC_IFC_REG_CPTRA_HW_CONFIG, config_data);
+    dcls_drive_enable(enabled, (config_data & `SOC_IFC_REG_CPTRA_HW_CONFIG_DCLS_EN_MASK) != 0);
+    if (((config_data & `SOC_IFC_REG_CPTRA_HW_CONFIG_DCLS_EN_MASK) != 0) != enabled) begin
+        dcls_check_status(0, 0);
+        dcls_warm_reset(0);
+    end
     dcls_check_config(enabled);
-    $display("DCLS: reporting enable=%0d", enabled);
+    $display("DCLS: captured reporting enable=%0d", enabled);
 endtask
 
 task automatic dcls_check_status(input bit status, input bit fatal_output);
@@ -301,6 +312,8 @@ endtask
 task automatic dcls_core_reset(input bit status, input bit fatal_output);
     int unsigned previous_boot = dcls_boot_count;
     bit reset_seen = 0;
+    logic [31:0] config_data;
+    dcls_read(`CLP_SOC_IFC_REG_CPTRA_HW_CONFIG, config_data);
     dcls_release_faults();
     @(negedge core_clk);
     force `CPTRA_TOP_PATH.soc_ifc_top1.i_soc_ifc_boot_fsm.fw_update_rst = 1'b1;
@@ -313,6 +326,7 @@ task automatic dcls_core_reset(input bit status, input bit fatal_output);
     release `CPTRA_TOP_PATH.soc_ifc_top1.i_soc_ifc_boot_fsm.fw_update_rst;
     dcls_check_status(status, fatal_output);
     dcls_wait_boot(previous_boot);
+    dcls_check_config((config_data & `SOC_IFC_REG_CPTRA_HW_CONFIG_DCLS_EN_MASK) != 0);
     if (`DCLS_LS.dbg_detected !== el2_mubi_pkg::El2MuBiFalse)
         $fatal(1, "DCLS: core reset did not clear debug history");
     dcls_check_status(status, fatal_output);
@@ -383,8 +397,8 @@ endtask
 
 task automatic dcls_outputs_scenario;
     dcls_comparator_case(0);
-    dcls_set_enable(0);
-    dcls_check_status(1, 1); // Disable never clears a latched fatal.
+    dcls_drive_enable(0, 1);
+    dcls_check_status(1, 1); // A strap change cannot clear a latched fatal.
     dcls_core_reset(1, 1);
     dcls_warm_reset(1);
     dcls_clear_status(0);
@@ -413,16 +427,23 @@ task automatic dcls_control_scenario;
     dcls_observe_fault(0);
     dcls_quiet();
     dcls_release_faults();
+    dcls_drive_enable(1, 0);
+    dcls_core_reset(0, 0);
     dcls_set_enable(1);
     dcls_quiet();
+    dcls_drive_enable(0, 1);
+    dcls_core_reset(0, 0);
     dcls_set_enable(0);
     dcls_start_fault(0);
     dcls_observe_fault(0);
     dcls_quiet();
-    dcls_set_enable(1); // A mismatch still present when enabling must report.
+    dcls_release_faults();
+    dcls_set_enable(1);
+    dcls_start_fault(0);
+    dcls_observe_fault(0);
     dcls_wait_fatal();
     dcls_release_faults();
-    dcls_set_enable(0);
+    dcls_drive_enable(0, 1);
     dcls_check_status(1, 1);
     dcls_clear_status(1);
     dcls_power_reset();
@@ -439,7 +460,7 @@ task automatic dcls_qualifications_scenario;
     dcls_start_fault(0); dcls_observe_fault(0); dcls_quiet(); dcls_release_faults();
     dcls_debug_exit();
     dcls_start_fault(0); dcls_observe_fault(0); dcls_quiet(); dcls_release_faults();
-    dcls_set_enable(0); dcls_set_enable(1);
+    dcls_drive_enable(0, 1); dcls_drive_enable(1, 1);
     dcls_start_fault(0); dcls_observe_fault(0); dcls_quiet(); dcls_release_faults();
     dcls_core_reset(0, 0);
     dcls_start_fault(0); dcls_observe_fault(0); dcls_wait_fatal();
@@ -448,9 +469,8 @@ task automatic dcls_qualifications_scenario;
     // Invalid MuBi bypasses enable and debug suppression.
     dcls_set_enable(0);
     dcls_invalid_disable(); dcls_wait_fatal(); dcls_power_reset();
-    dcls_set_enable(1);
-    dcls_debug_enter(); dcls_debug_exit();
     dcls_set_enable(0);
+    dcls_debug_enter(); dcls_debug_exit();
     dcls_invalid_disable(); dcls_wait_fatal(); dcls_power_reset();
 
     // Keep reporting enabled to isolate reset qualification.
