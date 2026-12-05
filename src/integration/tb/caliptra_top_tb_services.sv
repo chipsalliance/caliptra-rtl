@@ -2892,6 +2892,48 @@ endgenerate //IV_NO
         end
     end
 
+    bit jtag_host_completion_mode;
+    bit jtag_host_pass = 0;
+    bit jtag_host_fail = 0;
+    string jtag_host_token;
+
+    initial begin : jtag_host_setup
+        integer ready_file;
+        jtag_host_completion_mode = $test$plusargs("CLP_JTAG_HOST_COMPLETION");
+        if (jtag_host_completion_mode) begin
+            if (UVM_TB || !$value$plusargs("CLP_JTAG_HOST_TOKEN=%s", jtag_host_token) ||
+                jtag_host_token.len() == 0)
+                $fatal(1, "JTAG host completion requires a token and the non-UVM completion monitor");
+            ready_file = $fopen("jtag_host_ready.txt", "w");
+            if (ready_file == 0)
+                $fatal(1, "Cannot create JTAG host readiness file");
+            $fwrite(ready_file, "CLP_JTAG_HOST_V1 %s\n", jtag_host_token);
+            $fclose(ready_file);
+        end
+    end
+
+    // The host acknowledges only after OpenOCD exits with all semantic checks passed.
+    // Poll on the ungated service clock, without changing DUT state through debug access.
+    always @(negedge clk) begin : jtag_host_completion
+        integer result_file;
+        integer fields;
+        string verdict;
+        string token;
+        string extra;
+        if (jtag_host_completion_mode && !jtag_host_pass && !jtag_host_fail &&
+            cycleCnt[11:0] == 0) begin
+            result_file = $fopen("jtag_host_result.txt", "r");
+            if (result_file != 0) begin
+                fields = $fscanf(result_file, "%s %s %s", verdict, token, extra);
+                $fclose(result_file);
+                if (fields == 2 && token == jtag_host_token && verdict == "PASS")
+                    jtag_host_pass <= 1;
+                else
+                    jtag_host_fail <= 1;
+            end
+        end
+    end
+
     initial cycleCnt = 0;
     initial cycleCntKillReq = 0;
     always @(negedge clk) begin
@@ -2923,7 +2965,10 @@ endgenerate //IV_NO
         // Disable this for UVM simulations since control is delegated to
         // uvm tests/sequences
         // End Of test monitor
-        if(mailbox_write && WriteData[7:0] == 8'hff) begin
+        // A host acknowledgement must not override a simultaneous FW/DCLS failure.
+        if ((!jtag_host_completion_mode && mailbox_write && WriteData[7:0] == 8'hff) ||
+            (jtag_host_pass && !jtag_host_fail && !dcls_mismatch_detected &&
+             !(mailbox_write && (WriteData[7:0] inside {8'h1, 8'hff})))) begin
             if (UVM_TB) $info("INFO: Detected FW write to manually end the test with SUCCESS; ignoring since the UVM environment will handle this.");
             else if (|cycleCntKillReq) begin
                 $error("ERROR! FW attempted to end the simulation with SUCCESS after previously requesting to end the sim with FAILURE!");
@@ -2938,7 +2983,9 @@ endgenerate //IV_NO
                 $finish;
             end
         end
-        else if(mailbox_write && WriteData[7:0] == 8'h1) begin
+        else if ((mailbox_write && WriteData[7:0] == 8'h1) ||
+                 (jtag_host_fail && !(|cycleCntKillReq)) ||
+                 (jtag_host_completion_mode && mailbox_write && WriteData[7:0] == 8'hff)) begin
             if (UVM_TB) $info("INFO: Detected FW write to manually end the test with FAIL; ignoring since the UVM environment will handle this.");
             else begin
                 cycleCntKillReq <= cycleCnt;
