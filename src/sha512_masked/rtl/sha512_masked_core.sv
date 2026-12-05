@@ -73,6 +73,9 @@ module sha512_masked_core
 
                    input wire [1023 : 0] block_msg,
                    input wire [511  : 0] restore_digest,
+                   // Asserted in the cycle block_msg is captured into the
+                   // masked message schedule; block_msg is unused otherwise.
+                   output wire           block_load,
 
                    output wire           ready,
                    output wire [511 : 0] digest,
@@ -243,6 +246,7 @@ module sha512_masked_core
   // Concurrent connectivity for ports etc.
   //----------------------------------------------------------------
   assign ready = ready_reg;
+  assign block_load = w_init;
 
   assign digest = {H0_reg, H1_reg, H2_reg, H3_reg,
                    H4_reg, H5_reg, H6_reg, H7_reg};

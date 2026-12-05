@@ -76,6 +76,7 @@ module sha256_masked_core_tb
 
                      .block_msg(block_tb),
                      .restore_digest(restore_digest_tb),
+                     .block_load(),
 
                      .ready(ready_tb),
                      .digest(digest_tb),

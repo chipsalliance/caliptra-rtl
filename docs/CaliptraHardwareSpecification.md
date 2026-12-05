@@ -1287,6 +1287,8 @@ The embedded countermeasures are based on "Differential Power Analysis of HMAC B
 
 Each round of SHA512 execution needs 6,432 random bits, while one HMAC operation needs at least 4 rounds of SHA512 operations. However, the proposed architecture requires only 384-bit LFSR seed and provides first-order DPA attack protection at the cost of 10% latency overhead with negligible hardware resource overhead.
 
+The HMAC core drives the SHA512 block input only from the cycle after each SHA512 command until the SHA512 core loads the block into its message schedule, and holds it at zero otherwise.
+
 ### Performance
 
 The HMAC core performance is reported considering two different architectures: pure hardware architecture, and hardware/software architecture. These are described next.
@@ -1389,6 +1391,8 @@ The HMAC256 address map is shown here: [hmac256\_reg -- clp Reference (chipsalli
 ### SCA countermeasure
 
 HMAC256 uses the same masking countermeasure as HMAC512, scaled to SHA-256. Random values from a lightweight LFSR mask the intermediate variables so that side-channel signals do not reveal information about them. The LFSR is seeded from a 192-bit `LFSR_SEED` input provided by software, and is reseeded each INIT by hashing the seed together with the previous entropy digest through the internal SHA-256 primitive. This produces a per-session masking stream that depends on both the software seed and prior hardware state.
+
+As in HMAC512, the HMAC256 core drives the SHA256 block input only from the cycle after each SHA256 command until the SHA256 core loads the block into its message schedule, and holds it at zero otherwise.
 
 ### Performance
 
