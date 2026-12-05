@@ -1392,6 +1392,99 @@ module sha512_ctrl_tb
     end
   endtask
 
+
+  task automatic zeroize_kv_wr_and_restore_lock_test(
+      input [1023:0] blk_two, input [511:0] exp_one, input [511:0] exp_two,
+      input [1023:0] blk_single, input [511:0] exp_single);
+    begin
+      $display("*** TC%01d - KV_WR_CTRL zeroize clear and standalone RESTORE lock test started.", tc_ctr);
+
+      // 1. Arm SHA512_KV_WR_CTRL.write_en, pulse ZEROIZE, then run a normal SW hash:
+      //    write_en must clear on ZEROIZE so SHA512_DIGEST updates normally.
+      zeroize_dut();
+      write_single_word(`SHA512_REG_SHA512_KV_WR_CTRL, `SHA512_REG_SHA512_KV_WR_CTRL_WRITE_EN_MASK);
+      idle_cycles(2);
+      zeroize_dut();
+      write_block(blk_single);
+      write_single_word(`SHA512_REG_SHA512_CTRL, INIT_CMD | `SHA512_REG_SHA512_CTRL_LAST_MASK | mode_cmd(MODE_SHA_512));
+      idle_cycles(2);
+      wait_ready();
+      read_digest();
+      if (digest_data != exp_single) begin
+        $display("TC%01d kv_wr zeroize clear: ERROR digest 0x%0128x", tc_ctr, digest_data);
+        error_ctr = error_ctr + 1;
+      end
+
+      // 2. Post-LAST NEXT without ZEROIZE must be ignored (digest stays exp_single).
+      write_block(blk_two);
+      write_single_word(`SHA512_REG_SHA512_CTRL, NEXT_CMD | `SHA512_REG_SHA512_CTRL_LAST_MASK | mode_cmd(MODE_SHA_512));
+      idle_cycles(4);
+      wait_ready();
+      read_digest();
+      if (digest_data != exp_single) begin
+        $display("TC%01d post-LAST NEXT not blocked: ERROR digest 0x%0128x", tc_ctr, digest_data);
+        error_ctr = error_ctr + 1;
+      end
+
+      // 3. Standalone RESTORE (without NEXT) sets init_lock, locking out subsequent INIT, NEXT, and GEN_PCR_HASH until ZEROIZE,
+      //    whereas RESTORE | NEXT after ZEROIZE runs multi-block continuation cleanly.
+      zeroize_dut();
+      write_digest(exp_one);
+      write_single_word(`SHA512_REG_SHA512_CTRL, RESTORE_CMD | mode_cmd(MODE_SHA_512));
+      idle_cycles(2);
+      if (!dut.sha512_inst.init_lock) begin
+        $display("TC%01d standalone RESTORE did not set init_lock", tc_ctr);
+        error_ctr = error_ctr + 1;
+      end
+      write_block(blk_single);
+      write_single_word(`SHA512_REG_SHA512_CTRL, INIT_CMD | `SHA512_REG_SHA512_CTRL_LAST_MASK | mode_cmd(MODE_SHA_512));
+      idle_cycles(4);
+      wait_ready();
+      check_init_rejected("standalone restore then init");
+
+      zeroize_dut();
+      write_digest(exp_one);
+      write_block(blk_two);
+      write_single_word(`SHA512_REG_SHA512_CTRL, RESTORE_CMD | NEXT_CMD | `SHA512_REG_SHA512_CTRL_LAST_MASK | mode_cmd(MODE_SHA_512));
+      idle_cycles(2);
+      wait_ready();
+      read_digest();
+      if (digest_data != exp_two) begin
+        $display("TC%01d RESTORE|NEXT|LAST: ERROR digest 0x%0128x", tc_ctr, digest_data);
+        error_ctr = error_ctr + 1;
+      end
+
+      // 4. Post-GEN_PCR_HASH NEXT must be ignored (digest stays equal to run_gen_hash's output, not exp_single),
+      //    and post-GEN_PCR_HASH RESTORE|NEXT must trigger init_req_rejected (clearing digest and VALID).
+      begin : post_gen_pcr_check
+        reg [511:0] gen_digest;
+        zeroize_dut();
+        run_gen_hash();
+        read_digest();
+        gen_digest = digest_data;
+        write_block(blk_single);
+        write_single_word(`SHA512_REG_SHA512_CTRL, NEXT_CMD | `SHA512_REG_SHA512_CTRL_LAST_MASK | mode_cmd(MODE_SHA_512));
+        idle_cycles(100);
+        wait_ready();
+        read_digest();
+        if (digest_data != gen_digest) begin
+          $display("TC%01d post-GEN_PCR_HASH NEXT updated digest without ZEROIZE: 0x%0128x", tc_ctr, digest_data);
+          error_ctr = error_ctr + 1;
+        end
+        write_digest(exp_one);
+        write_block(blk_two);
+        write_single_word(`SHA512_REG_SHA512_CTRL, RESTORE_CMD | NEXT_CMD | `SHA512_REG_SHA512_CTRL_LAST_MASK | mode_cmd(MODE_SHA_512));
+        idle_cycles(100);
+        wait_ready();
+        check_init_rejected("post-gen-pcr restore|next");
+      end
+
+      zeroize_dut();
+      $display("*** TC%01d - KV_WR_CTRL zeroize clear and standalone RESTORE lock test done.", tc_ctr);
+      tc_ctr = tc_ctr + 1;
+    end
+  endtask
+
   //----------------------------------------------------------------
   // sha512_test
   // The main test functionality.
@@ -1505,6 +1598,8 @@ module sha512_ctrl_tb
       gen_hash_valid_test(double_block_one);
 
       next_start_lock_test(double_block_one, double_block_two, tc5_expected, tc6_expected, single_block, tc1_expected);
+
+      zeroize_kv_wr_and_restore_lock_test(double_block_two, tc5_expected, tc6_expected, single_block, tc1_expected);
       
       display_test_result();
       

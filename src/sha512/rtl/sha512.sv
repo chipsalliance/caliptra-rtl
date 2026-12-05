@@ -148,6 +148,7 @@ module sha512
   logic pcr_hash_extend_init_done;
   logic pcr_hash_extend_last_done;
   logic init_lock;
+  logic sw_msg_ip;
   logic init_rejected;
   logic init_req_rejected;
   logic dest_data_avail; 
@@ -234,6 +235,7 @@ module sha512
       pcr_hash_extend_init_done <= '0;
       pcr_hash_extend_last_done <= '0;
       init_lock            <= '0;
+      sw_msg_ip            <= '0;
       init_rejected        <= '0;
       hash_extend_entry    <= '0;
       kv_read_data_present <= '0;
@@ -252,6 +254,7 @@ module sha512
       pcr_hash_extend_init_done <= '0;
       pcr_hash_extend_last_done <= '0;
       init_lock            <= '0;
+      sw_msg_ip            <= '0;
       init_rejected        <= '0;
     end
     else begin
@@ -276,7 +279,10 @@ module sha512
                                    (pcr_hash_extend_ip & init_reg) ? '1 : pcr_hash_extend_init_done;
       pcr_hash_extend_last_done <= (pcr_hash_extend_set | pcr_hash_extend_reset) ? '0 :
                                    (pcr_hash_extend_ip & (init_reg | next_reg) & last_reg) ? '1 : pcr_hash_extend_last_done;
-      init_lock <= init_lock | ((init_reg | next_reg) & ~gen_hash_ip) | gen_hash_start;
+      init_lock <= init_lock | ((init_reg | next_reg | restore_reg) & ~gen_hash_ip) | gen_hash_start;
+      sw_msg_ip <= gen_hash_start ? 1'b0 :
+                   ((init_reg | next_reg) & ~gen_hash_ip & ~pcr_hash_extend_ip) ? ~last_reg :
+                   sw_msg_ip;
       init_rejected <= init_rejected | init_req_rejected;
       hash_extend_entry <= pcr_hash_extend_set ? kv_read_ctrl_reg.read_entry : hash_extend_entry;
       kv_read_data_present <= kv_read_data_present_set ? '1 :
@@ -303,12 +309,13 @@ module sha512
     //ZEROIZE commands; later INIT or PCR hash generation START needs a ZEROIZE first. A rejected INIT
     //clears the digest, holds VALID low and blocks NEXT and RESTORE until ZEROIZE.
     //During PCR hash extend, INIT must precede NEXT and no NEXT is accepted after LAST.
-    init_req_rejected = hwif_out.SHA512_CTRL.INIT.value & init_lock;
+    init_req_rejected = (hwif_out.SHA512_CTRL.INIT.value | hwif_out.SHA512_CTRL.RESTORE.value) & init_lock;
     init_reg = gen_hash_ip ? gen_hash_init_reg :
                (hwif_out.SHA512_CTRL.INIT.value & kv_src_ready & ~init_lock);
+    restore_reg = gen_hash_ip ? '0 : (hwif_out.SHA512_CTRL.RESTORE.value & kv_src_ready & ~init_lock & ~init_rejected & ~pcr_hash_extend_ip);
     next_reg = gen_hash_ip ? gen_hash_next_reg :
-               (hwif_out.SHA512_CTRL.NEXT.value & kv_src_ready & ~(init_rejected | init_req_rejected) & ~(pcr_hash_extend_ip & (~pcr_hash_extend_init_done | pcr_hash_extend_last_done)));
-    restore_reg = gen_hash_ip ? '0 : (hwif_out.SHA512_CTRL.RESTORE.value & kv_src_ready & ~(init_rejected | init_req_rejected) & ~pcr_hash_extend_ip);
+               (hwif_out.SHA512_CTRL.NEXT.value & kv_src_ready & ~(init_rejected | init_req_rejected) &
+                (pcr_hash_extend_ip ? (pcr_hash_extend_init_done & ~pcr_hash_extend_last_done) : (~init_lock | sw_msg_ip)));
     mode_reg = gen_hash_ip ? MODE_SHA_512 : hwif_out.SHA512_CTRL.MODE.value;
     zeroize_reg = hwif_out.SHA512_CTRL.ZEROIZE.value || debugUnlock_or_scan_mode_switch;
     last_reg = gen_hash_ip ? gen_hash_last_reg : hwif_out.SHA512_CTRL.LAST.value;
@@ -354,7 +361,7 @@ module sha512
     hwif_in.SHA512_KV_WR_STATUS.VALID.hwclr = kv_write_ctrl_reg.write_en;
     //clear en when busy
     hwif_in.SHA512_VAULT_RD_CTRL.read_en.hwclr = ~kv_src_ready;
-    hwif_in.SHA512_KV_WR_CTRL.write_en.hwclr = ~kv_dest_ready;
+    hwif_in.SHA512_KV_WR_CTRL.write_en.hwclr = ~kv_dest_ready | zeroize_reg;
 
     gen_hash_start = hwif_out.SHA512_GEN_PCR_HASH_CTRL.START.value & ~pcr_hash_extend_ip & ~init_lock;
     hwif_in.SHA512_GEN_PCR_HASH_STATUS.READY.next = ~pcr_hash_extend_ip & ready_reg;
