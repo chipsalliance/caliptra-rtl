@@ -275,6 +275,7 @@ initial begin : provisioning_input_commands
                 if (pending_csr_input_profile >= 0) $fatal(1, "[provisioning] CSR profile already pending");
                 pending_csr_input_profile = int'(command.operation[3:0]);
             end
+            default: $fatal(1, "[provisioning] Unknown operation %02x", command.operation);
         endcase
         if (provisioning_command_interrupted || cptra_rst_b !== 1'b1 ||
             cptra_error_fatal !== 1'b0 || cptra_error_non_fatal !== 1'b0)
