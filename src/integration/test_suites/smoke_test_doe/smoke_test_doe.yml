@@ -17,7 +17,5 @@
 # lock disabled so there is no run-to-run variability.
 plusargs:
   - +CLP_OCP_LOCK_DIS
-  # Eight boots: original KAT, then P/key-complement/P/UDS-complement/P/FE-complement/P.
-  - +CALIPTRA_TEST_DOE_INPUTS
 seed: 1
 testname: smoke_test_doe

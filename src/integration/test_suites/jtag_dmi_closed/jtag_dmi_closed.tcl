@@ -49,6 +49,12 @@ if {[catch {
     transport select jtag
     jtag newtap riscv tap -irlen 5
     init
+    irscan riscv.tap 0x01
+    set idcode [tap_scan 32 0]
+    if {$idcode != 0x6a5c39d1} {
+        error [format "IDCODE mismatch: actual=0x%08x expected=0x6a5c39d1" $idcode]
+    }
+    puts [format "JTAG IDCODE verified: 0x%08x" $idcode]
     irscan riscv.tap 0x10
     # This proves a functioning transport without requiring core examination.
     if {[tap_scan 32 0] != 0x71} {

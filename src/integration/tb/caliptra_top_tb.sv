@@ -244,7 +244,10 @@ jtagdpi #(
    //=========================================================================-
    // DUT instance
    //=========================================================================-
-caliptra_top caliptra_top_dut (
+localparam logic [31:0] TB_JTAG_IDCODE = 32'h6a5c39d1;
+caliptra_top #(
+    .JTAG_IDCODE(TB_JTAG_IDCODE[31:1])
+) caliptra_top_dut (
     .cptra_pwrgood              (cptra_pwrgood),
     .cptra_rst_b                (cptra_rst_b),
     .clk                        (core_clk),
