@@ -80,6 +80,12 @@ typedef struct packed {
     logic do_stash_post_cptra_lock_writes;
 } stash_test_ctrl_t;
 
+typedef struct packed {
+    logic request;
+    logic [7:0] token;
+    logic [7:0] operation;
+} provisioning_test_ctrl_t;
+
 // FW-directed drive of generic_input_wires for toggle coverage (TB command
 // 8'h96). Kept separate from ras_test_ctrl_t so the RAS control struct is not
 // disturbed. Once 'override_en' is set, the top-level testbench mux forces

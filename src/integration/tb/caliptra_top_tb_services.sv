@@ -75,6 +75,7 @@ module caliptra_top_tb_services
     // TB Controls
     output var   ras_test_ctrl_t   ras_test_ctrl,
     output var   stash_test_ctrl_t stash_test_ctrl,
+    output var   provisioning_test_ctrl_t provisioning_test_ctrl,
     output logic dcls_test_start,
     output int   cycleCnt,
     output var   axi_complex_ctrl_t axi_complex_ctrl,
@@ -412,7 +413,8 @@ module caliptra_top_tb_services
     //         8'hc4        - Start directed DCLS (+CALIPTRA_TEST_DCLS only)
     //         8'hc5        - Re-run the DCCM preload for the range dccm.hex covers (first record to RV_DCCM_EADR);
     //                        DCCM below the image is left intact. Sent by the validation ROM crt0 on every boot.
-    //         8'hc6: 8'hc7 - Unused
+    //         8'hc6        - Provisioning-input BFM command: token[23:16], operation[15:8]
+    //         8'hc7        - Unused
     //         8'hc8        - Inject key 0x0 into slot 16 for AES
     //         8'hc9        - Inject key smaller than key_release_size into KV23
     //         8'hca        - Inject key larger than key_release_size into KV23
@@ -470,6 +472,21 @@ module caliptra_top_tb_services
     assign mailbox_write = `CPTRA_TOP_PATH.soc_ifc_top1.i_soc_ifc_reg.field_combo.CPTRA_GENERIC_OUTPUT_WIRES[0].generic_wires.load_next;
     assign WriteData = `CPTRA_TOP_PATH.soc_ifc_top1.i_soc_ifc_reg.field_combo.CPTRA_GENERIC_OUTPUT_WIRES[0].generic_wires.next;
     assign mailbox_data_val = WriteData[7:0] > 8'h5 && WriteData[7:0] < 8'h7f;
+
+    always @(negedge clk or negedge cptra_rst_b) begin
+        if (!cptra_rst_b)
+            provisioning_test_ctrl <= '0;
+        else if (mailbox_write && WriteData[7:0] == 8'hc6) begin
+            if (!$test$plusargs("CALIPTRA_TEST_DOE_INPUTS") &&
+                !$test$plusargs("CALIPTRA_TEST_CSR_KEY_INPUTS"))
+                $fatal(1, "Provisioning-input command requires its test plusarg");
+            if (WriteData[31:24] !== 8'h00)
+                $fatal(1, "Invalid provisioning-input command encoding");
+            provisioning_test_ctrl <= '{request: 1'b1, token: WriteData[23:16],
+                                        operation: WriteData[15:8]};
+        end
+        else provisioning_test_ctrl.request <= 1'b0;
+    end
 
     integer fd, tp, el, sm, i;
     integer ifu_p, lsu_p, sl_p[`CALIPTRA_AHB_SLAVES_NUM];
@@ -2875,6 +2892,48 @@ endgenerate //IV_NO
         end
     end
 
+    bit jtag_host_completion_mode;
+    bit jtag_host_pass = 0;
+    bit jtag_host_fail = 0;
+    string jtag_host_token;
+
+    initial begin : jtag_host_setup
+        integer ready_file;
+        jtag_host_completion_mode = $test$plusargs("CLP_JTAG_HOST_COMPLETION");
+        if (jtag_host_completion_mode) begin
+            if (UVM_TB || !$value$plusargs("CLP_JTAG_HOST_TOKEN=%s", jtag_host_token) ||
+                jtag_host_token.len() == 0)
+                $fatal(1, "JTAG host completion requires a token and the non-UVM completion monitor");
+            ready_file = $fopen("jtag_host_ready.txt", "w");
+            if (ready_file == 0)
+                $fatal(1, "Cannot create JTAG host readiness file");
+            $fwrite(ready_file, "CLP_JTAG_HOST_V1 %s\n", jtag_host_token);
+            $fclose(ready_file);
+        end
+    end
+
+    // The host acknowledges only after OpenOCD exits with all semantic checks passed.
+    // Poll on the ungated service clock, without changing DUT state through debug access.
+    always @(negedge clk) begin : jtag_host_completion
+        integer result_file;
+        integer fields;
+        string verdict;
+        string token;
+        string extra;
+        if (jtag_host_completion_mode && !jtag_host_pass && !jtag_host_fail &&
+            cycleCnt[11:0] == 0) begin
+            result_file = $fopen("jtag_host_result.txt", "r");
+            if (result_file != 0) begin
+                fields = $fscanf(result_file, "%s %s %s", verdict, token, extra);
+                $fclose(result_file);
+                if (fields == 2 && token == jtag_host_token && verdict == "PASS")
+                    jtag_host_pass <= 1;
+                else
+                    jtag_host_fail <= 1;
+            end
+        end
+    end
+
     initial cycleCnt = 0;
     initial cycleCntKillReq = 0;
     always @(negedge clk) begin
@@ -2906,7 +2965,10 @@ endgenerate //IV_NO
         // Disable this for UVM simulations since control is delegated to
         // uvm tests/sequences
         // End Of test monitor
-        if(mailbox_write && WriteData[7:0] == 8'hff) begin
+        // A host acknowledgement must not override a simultaneous FW/DCLS failure.
+        if ((!jtag_host_completion_mode && mailbox_write && WriteData[7:0] == 8'hff) ||
+            (jtag_host_pass && !jtag_host_fail && !dcls_mismatch_detected &&
+             !(mailbox_write && (WriteData[7:0] inside {8'h1, 8'hff})))) begin
             if (UVM_TB) $info("INFO: Detected FW write to manually end the test with SUCCESS; ignoring since the UVM environment will handle this.");
             else if (|cycleCntKillReq) begin
                 $error("ERROR! FW attempted to end the simulation with SUCCESS after previously requesting to end the sim with FAILURE!");
@@ -2921,7 +2983,9 @@ endgenerate //IV_NO
                 $finish;
             end
         end
-        else if(mailbox_write && WriteData[7:0] == 8'h1) begin
+        else if ((mailbox_write && WriteData[7:0] == 8'h1) ||
+                 (jtag_host_fail && !(|cycleCntKillReq)) ||
+                 (jtag_host_completion_mode && mailbox_write && WriteData[7:0] == 8'hff)) begin
             if (UVM_TB) $info("INFO: Detected FW write to manually end the test with FAIL; ignoring since the UVM environment will handle this.");
             else begin
                 cycleCntKillReq <= cycleCnt;

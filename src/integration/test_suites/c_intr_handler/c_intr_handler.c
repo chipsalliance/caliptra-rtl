@@ -39,9 +39,9 @@ volatile caliptra_intr_received_s cptra_intr_rcv = {0};
 // ---------------------------------------------------------------------------
 // INTR_BLOCK_RF register-file sweep (coverage helper)
 // ---------------------------------------------------------------------------
-// Every peripheral instantiates the identical interrupt register-file
-// (see src/libs/rtl/interrupt_regs.rdl). Offsets from the GLOBAL_INTR_EN_R
-// base address (== INTR_BLOCK_RF_START) are the same for all blocks:
+// Peripheral interrupt blocks share offsets from GLOBAL_INTR_EN_R
+// (INTR_BLOCK_RF_START), but their error/notification counter counts vary.
+// See src/libs/rtl/interrupt_regs.rdl.
 #define INTR_RF_GLOBAL_EN_OFF   0x000  // GLOBAL_INTR_EN_R      (sw=rw)
 #define INTR_RF_ERROR_EN_OFF    0x004  // ERROR_INTR_EN_R       (sw=rw)
 #define INTR_RF_NOTIF_EN_OFF    0x008  // NOTIF_INTR_EN_R       (sw=rw)
@@ -53,20 +53,26 @@ volatile caliptra_intr_received_s cptra_intr_rcv = {0};
 #define INTR_RF_NOTIF_CNT_OFF   0x180  // first NOTIF *_INTR_COUNT_R      (sw=rw counter)
 #define INTR_RF_ERROR_INCR_OFF  0x200  // first ERROR *_INTR_COUNT_INCR_R (sw=r read-only)
 
-// GLOBAL_INTR_EN_R (== INTR_BLOCK_RF_START) base address for all 12 blocks.
-static const uint32_t intr_rf_base[] = {
-    CLP_DOE_REG_INTR_BLOCK_RF_START,
-    CLP_ECC_REG_INTR_BLOCK_RF_START,
-    CLP_HMAC_REG_INTR_BLOCK_RF_START,
-    CLP_SHA512_REG_INTR_BLOCK_RF_START,
-    CLP_SHA256_REG_INTR_BLOCK_RF_START,
-    CLP_SHA512_ACC_CSR_INTR_BLOCK_RF_START,
-    CLP_SOC_IFC_REG_INTR_BLOCK_RF_START,
-    CLP_ABR_REG_INTR_BLOCK_RF_START,
-    CLP_AES_CLP_REG_INTR_BLOCK_RF_START,
-    CLP_AXI_DMA_REG_INTR_BLOCK_RF_START,
-    CLP_ENTROPY_COMBINER_REG_INTR_BLOCK_RF_START,
-    CLP_SHA3_INTR_BLOCK_RF_START
+typedef struct {
+    uint32_t base;
+    uint32_t error_counters;
+    uint32_t notif_counters;
+} intr_rf_block_t;
+
+// Use the interrupt-block bases, not peripheral base + 0x800.
+static const intr_rf_block_t intr_rf_blocks[] = {
+    {CLP_DOE_REG_INTR_BLOCK_RF_START,              4, 1},
+    {CLP_ECC_REG_INTR_BLOCK_RF_START,              1, 1},
+    {CLP_HMAC_REG_INTR_BLOCK_RF_START,             4, 1},
+    {CLP_SHA512_REG_INTR_BLOCK_RF_START,           4, 1},
+    {CLP_SHA256_REG_INTR_BLOCK_RF_START,           4, 1},
+    {CLP_SHA512_ACC_CSR_INTR_BLOCK_RF_START,       4, 1},
+    {CLP_SOC_IFC_REG_INTR_BLOCK_RF_START,          8, 6},
+    {CLP_ABR_REG_INTR_BLOCK_RF_START,              1, 1},
+    {CLP_AES_CLP_REG_INTR_BLOCK_RF_START,          4, 1},
+    {CLP_AXI_DMA_REG_INTR_BLOCK_RF_START,         10, 5},
+    {CLP_ENTROPY_COMBINER_REG_INTR_BLOCK_RF_START, 5, 1},
+    {CLP_SHA3_INTR_BLOCK_RF_START,                 4, 1}
 };
 
 // Varied patterns to drive both directions of every hwdata/hrdata bit line.
@@ -74,25 +80,64 @@ static const uint32_t intr_rf_patterns[] = {
     0x00000000, 0xFFFFFFFF, 0xAAAAAAAA, 0x55555555
 };
 
-// Sweep every peripheral INTR_BLOCK_RF for coverage: write varied patterns to
-// each RW register and read them back (toggling the AHB hwdata/hrdata buses in
-// both directions), and exercise the interrupt counters so the counter read
-// data varies. MUST be called with global interrupts disabled (mstatus.MIE=0)
-// so the ISR is not invoked by the status bits set via the trigger registers.
+static void intr_rf_check(uint32_t addr, uint32_t expected, uint32_t mask) {
+    uint32_t actual = lsu_read_32(addr) & mask;
+    if (actual != expected) {
+        VPRINTF(FATAL, "[FAIL] interrupt register 0x%08x: got=0x%08x expected=0x%08x mask=0x%08x\n",
+                addr, actual, expected, mask);
+        SEND_STDOUT_CTRL(0x1);
+        while (1);
+    }
+}
+
+static void intr_rf_check_event(uint32_t counter_addr, uint32_t trigger_addr,
+                               uint32_t status_addr, uint32_t bit, uint32_t expected) {
+    lsu_write_32(status_addr, bit);
+    intr_rf_check(status_addr, 0, bit);
+    lsu_write_32(trigger_addr, bit);
+
+    uint32_t status = 0;
+    for (uint32_t poll = 0; poll < 1024; poll++) {
+        status = lsu_read_32(status_addr);
+        if (status & bit)
+            break;
+    }
+    if ((status & bit) == 0) {
+        VPRINTF(FATAL, "[FAIL] interrupt trigger 0x%08x: status=0x%08x missing bit=0x%08x\n",
+                trigger_addr, status, bit);
+        SEND_STDOUT_CTRL(0x1);
+        while (1);
+    }
+    // Repeated reads also check that the increment pulse has returned to idle.
+    intr_rf_check(counter_addr, expected, UINT32_MAX);
+    intr_rf_check(counter_addr, expected, UINT32_MAX);
+    lsu_write_32(status_addr, bit);
+    intr_rf_check(status_addr, 0, bit);
+}
+
+// Run with IRQ delivery disabled and the generic-input override already latched.
+// Hardware event sources must be idle: masking IRQ delivery does not stop counting.
 static void intr_block_rf_sweep(void) {
     // RW registers to walk with every pattern (EN + TRIG registers).
     static const uint32_t rw_off[] = {
         INTR_RF_GLOBAL_EN_OFF, INTR_RF_ERROR_EN_OFF, INTR_RF_NOTIF_EN_OFF,
         INTR_RF_ERROR_TRIG_OFF, INTR_RF_NOTIF_TRIG_OFF
     };
-    const uint32_t nblk = sizeof(intr_rf_base) / sizeof(intr_rf_base[0]);
+    const uint32_t nblk = sizeof(intr_rf_blocks) / sizeof(intr_rf_blocks[0]);
     const uint32_t npat = sizeof(intr_rf_patterns) / sizeof(intr_rf_patterns[0]);
     const uint32_t nrw  = sizeof(rw_off) / sizeof(rw_off[0]);
+    const uint32_t hw_config = lsu_read_32(CLP_SOC_IFC_REG_CPTRA_HW_CONFIG);
+    uint32_t checked_counters = 0;
 
     VPRINTF(LOW, "INTR_BLOCK_RF register sweep start (%x blocks)\n", nblk);
 
     for (uint32_t b = 0; b < nblk; b++) {
-        uint32_t base = intr_rf_base[b];
+        uint32_t base = intr_rf_blocks[b].base;
+        if ((base == CLP_ENTROPY_COMBINER_REG_INTR_BLOCK_RF_START) &&
+            ((hw_config & SOC_IFC_REG_CPTRA_HW_CONFIG_ITRNG_EN_MASK) == 0)) {
+            VPRINTF(LOW, "INTR_BLOCK_RF: skipping absent entropy combiner (iTRNG disabled)\n");
+            continue;
+        }
         VPRINTF(MEDIUM, "INTR_BLOCK_RF sweep base=%x\n", base);
 
         // Drive every RW register with all patterns and read each back. This
@@ -105,20 +150,40 @@ static void intr_block_rf_sweep(void) {
             }
         }
 
-        // Exercise the counters. The COUNT_R registers are sw=rw, so write
-        // several varied values and read them back to vary the counter read
-        // data on the hrdata bus.
-        for (uint32_t p = 0; p < npat; p++) {
-            lsu_write_32(base + INTR_RF_ERROR_CNT_OFF, intr_rf_patterns[p]);
-            (void) lsu_read_32(base + INTR_RF_ERROR_CNT_OFF);
-            lsu_write_32(base + INTR_RF_NOTIF_CNT_OFF, ~intr_rf_patterns[p]);
-            (void) lsu_read_32(base + INTR_RF_NOTIF_CNT_OFF);
+        for (uint32_t type = 0; type < 2; type++) {
+            uint32_t count = type == 0 ? intr_rf_blocks[b].error_counters :
+                                         intr_rf_blocks[b].notif_counters;
+            uint32_t count_off = type == 0 ? INTR_RF_ERROR_CNT_OFF : INTR_RF_NOTIF_CNT_OFF;
+            uint32_t trigger_addr = base + (type == 0 ? INTR_RF_ERROR_TRIG_OFF : INTR_RF_NOTIF_TRIG_OFF);
+            uint32_t status_addr = base + (type == 0 ? INTR_RF_ERROR_STS_OFF : INTR_RF_NOTIF_STS_OFF);
+
+            for (uint32_t index = 0; index < count; index++) {
+                uint32_t addr = base + count_off + 4 * index;
+                uint32_t bit = 1u << index;
+                for (uint32_t p = 0; p <= npat; p++) {
+                    uint32_t expected = p < npat ? intr_rf_patterns[p] :
+                                        (type == 0 ? 0xDEADBEEF : 0x21524110);
+                    lsu_write_32(addr, expected);
+                    intr_rf_check(addr, expected, UINT32_MAX);
+                }
+
+                // Real events exercise the incrementor pulse/decrement threshold.
+                // Its guarded, read-only one-bit decrement cannot underflow.
+                lsu_write_32(addr, 0);
+                intr_rf_check(addr, 0, UINT32_MAX);
+                intr_rf_check_event(addr, trigger_addr, status_addr, bit, 1);
+                intr_rf_check_event(addr, trigger_addr, status_addr, bit, 2);
+
+                // Reach max, then prove another event saturates rather than wraps.
+                lsu_write_32(addr, UINT32_MAX - 1);
+                intr_rf_check(addr, UINT32_MAX - 1, UINT32_MAX);
+                intr_rf_check_event(addr, trigger_addr, status_addr, bit, UINT32_MAX);
+                intr_rf_check_event(addr, trigger_addr, status_addr, bit, UINT32_MAX);
+                lsu_write_32(addr, 0);
+                intr_rf_check(addr, 0, UINT32_MAX);
+                checked_counters++;
+            }
         }
-        // A walking pattern for good measure, then read back.
-        lsu_write_32(base + INTR_RF_ERROR_CNT_OFF, 0xDEADBEEF);
-        lsu_write_32(base + INTR_RF_NOTIF_CNT_OFF, 0x21524110);
-        (void) lsu_read_32(base + INTR_RF_ERROR_CNT_OFF);
-        (void) lsu_read_32(base + INTR_RF_NOTIF_CNT_OFF);
 
         // The *_INTR_COUNT_INCR_R registers are sw=r (read-only); the write is
         // a harmless no-op that still toggles the hwdata bus, and the read
@@ -128,19 +193,15 @@ static void intr_block_rf_sweep(void) {
             (void) lsu_read_32(base + INTR_RF_ERROR_INCR_OFF);
         }
 
-        // Clean up: W1C any status bits set via the trigger writes, zero the
-        // counters we scribbled on, and restore all enables to 0 so the
-        // machine is left in a clean state.
+        // Counters have been checked at zero; clear status and disable delivery.
         lsu_write_32(base + INTR_RF_ERROR_STS_OFF, 0xFFFFFFFF);
         lsu_write_32(base + INTR_RF_NOTIF_STS_OFF, 0xFFFFFFFF);
-        lsu_write_32(base + INTR_RF_ERROR_CNT_OFF, 0x00000000);
-        lsu_write_32(base + INTR_RF_NOTIF_CNT_OFF, 0x00000000);
         lsu_write_32(base + INTR_RF_ERROR_EN_OFF,  0x00000000);
         lsu_write_32(base + INTR_RF_NOTIF_EN_OFF,  0x00000000);
         lsu_write_32(base + INTR_RF_GLOBAL_EN_OFF, 0x00000000);
     }
 
-    VPRINTF(LOW, "INTR_BLOCK_RF register sweep done\n");
+    VPRINTF(LOW, "INTR_BLOCK_RF register sweep PASS (%u counters)\n", checked_counters);
 }
 
 // ---------------------------------------------------------------------------
@@ -494,20 +555,16 @@ void main(void) {
             SEND_STDOUT_CTRL(0x1); // Kill sim with ERROR
         }
 
-        // Coverage: sweep all 12 peripheral INTR_BLOCK_RF register files with
-        // varied patterns to toggle the AHB hwdata/hrdata buses in both
-        // directions and reach the interrupt register blocks that are not
-        // otherwise exercised above. Global interrupts are already disabled
-        // (mstatus.MIE cleared after the busy loop), so this does not fire the
-        // ISR. The sweep leaves all enables/status/counters in a clean state.
-        intr_block_rf_sweep();
-
         // Coverage: exercise generic_input_wires toggling in both directions
         // (0->1 and 1->0 on all 64 bits) via new TB command 0x96, with readback
         // verification. Interrupts are currently disabled (mstatus.MIE cleared
         // after the busy loop), so this only advances the NOTIF_GEN_IN_TOGGLE
         // hardware counter and does not enter the ISR.
         generic_input_wires_toggle_phase(soc_ifc_notif_gen_in_toggle_ctr);
+
+        // The input override above prevents background BFM changes while the
+        // full-width counter readbacks and boundary checks run.
+        intr_block_rf_sweep();
 
         // Now test timer interrupts
         mtime = (lsu_read_32(CLP_SOC_IFC_REG_INTERNAL_RV_MTIME_H) << 32) | lsu_read_32(CLP_SOC_IFC_REG_INTERNAL_RV_MTIME_L);
@@ -537,4 +594,3 @@ void main(void) {
 
         return;
 }
-
