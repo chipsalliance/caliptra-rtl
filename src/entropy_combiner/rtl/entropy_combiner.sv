@@ -212,7 +212,14 @@ module entropy_combiner
   // Entropy never appears in any register (it flows ES0/ES1->ot_sha3->CSRNG), so
   // forwarding writes leaks nothing. Reads stay serviced (status/error observable)
   // and every transfer completes OKAY (ahb_hold=0).
-  assign reg_req = ahb_dv;
+  // Suppress SW writes (including sub-word byte/halfword writes) to KAT_MSG_LEN (0x14..0x17)
+  // and KAT_MSG[0..23] (0x1C..0x7B) while locked.
+  logic kat_input_wr_blocked;
+  assign kat_input_wr_blocked = ahb_locked && ahb_write &&
+                                ((ahb_addr[AHB_ADDR_WIDTH-1:2] == (AHB_ADDR_WIDTH-2)'('h005)) ||
+                                 ((ahb_addr[AHB_ADDR_WIDTH-1:2] >= (AHB_ADDR_WIDTH-2)'('h007)) &&
+                                  (ahb_addr[AHB_ADDR_WIDTH-1:2] <= (AHB_ADDR_WIDTH-2)'('h01e))));
+  assign reg_req = ahb_dv && !kat_input_wr_blocked;
   assign ahb_err = reg_rd_err | reg_wr_err;
   assign ahb_rdata = reg_rdata;
 
@@ -350,6 +357,11 @@ module entropy_combiner
       combiner_st_sha_process: begin
         sha3_process = 1'b1;
       end
+      combiner_st_sha_wait: begin
+        if (sha3_state_valid && op_is_kat_q && ahb_locked) begin
+          sha3_done = MuBi4True;
+        end
+      end
       combiner_st_comb_ack: begin
         sha3_done = MuBi4True;
       end
@@ -476,9 +488,14 @@ module entropy_combiner
         // CSRNG-facing response register with the selected es_fips policy.
         if (sha3_state_valid) begin
           if (op_is_kat_q) begin
-            kat_digest_d = sha3_state[0][seed_width-1:0];
-            kat_digest_valid_d = 1'b1;
-            state_d = combiner_st_kat_done;
+            if (ahb_locked) begin
+              op_is_kat_d = 1'b0;
+              state_d = combiner_st_idle;
+            end else begin
+              kat_digest_d = sha3_state[0][seed_width-1:0];
+              kat_digest_valid_d = 1'b1;
+              state_d = combiner_st_kat_done;
+            end
           end else begin
             digest_d = sha3_state[0][seed_width-1:0];
             digest_fips_d = fips_combined;
@@ -737,9 +754,9 @@ module entropy_combiner
 
     // Zeroize clears the KAT input registers
     for (int word_idx = 0; word_idx < kat_msg_words32; word_idx++) begin
-      hwif_in.KAT_MSG[word_idx].data.hwclr = zeroize;
+      hwif_in.KAT_MSG[word_idx].data.hwclr = zeroize | ahb_locked;
     end
-    hwif_in.KAT_MSG_LEN.msg_len.hwclr = zeroize;
+    hwif_in.KAT_MSG_LEN.msg_len.hwclr = zeroize | ahb_locked;
   end
 
   ot_sha3 #(
