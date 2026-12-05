@@ -50,6 +50,22 @@ _start:
 
     // Simple infinite loop program with inner and outer loop
     li      t3,  0
+
+    // Signal readiness only after the fixture registers have been initialized.
+    // Keep x1-x8 and s1 intact for standalone GPR/clock-gating tests. STDOUT is
+    // a peripheral: emit each character with an aligned 32-bit store.
+    li      a0, STDOUT
+    la      a1, fixture_ready_message
+fixture_ready_next:
+    lbu     a2, 0(a1)
+    beq     a2, zero, fixture_ready_done
+    sw      a2, 0(a0)
+    addi    a1, a1, 1
+    j       fixture_ready_next
+fixture_ready_done:
+    // Preserve the standalone register-dump expectation for these scratch GPRs.
+    li      a0, 0
+    li      a1, 0
 outer:
     addi    t3, t3, 1
     li      t4, 123
@@ -71,6 +87,10 @@ halt_cpu:
     csrwi   mpmc, 0x03      // Initiate core halt with disable on mit0 interrupt
     li      s1, 0xFEEDABED  // Indicate halt init
     j       outer           // Return to infinite loop
+
+.section .rodata
+fixture_ready_message:
+    .asciz "JTAG infinite-loop fixture ready\n"
 
 .section .dccm
 .global stdout
