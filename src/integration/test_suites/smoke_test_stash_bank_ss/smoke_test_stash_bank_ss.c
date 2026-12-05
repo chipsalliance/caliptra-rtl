@@ -18,9 +18,10 @@
 // into -DCALIPTRA_HWCONFIG_SUBSYSTEM_MODE for C).
 //
 // Boot ordering:
-//   1. BFM populates slot 0 (only) with the standard pattern, locks
-//      slot 0, then - because CALIPTRA_MODE_SUBSYSTEM is defined - also
-//      attempts to write slot 1 dword 0 (with valid PAUSER) to prove the
+//   1. BFM checks zero/all-ones/zero writes and readback in unlocked slot 0,
+//      restores the standard pattern, then locks slot 0. Because
+//      CALIPTRA_MODE_SUBSYSTEM is defined, it also attempts to write
+//      slot 1 dword 0 (with valid PAUSER) to prove the
 //      RTL tie-off of slots 1..7 works. BFM then asserts STASH_END_STASH.
 //   2. BOOTFSM_GO is asserted, uC starts this firmware.
 //   3. FW verifies:

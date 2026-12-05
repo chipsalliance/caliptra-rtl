@@ -40,6 +40,7 @@ import caliptra_top_tb_pkg::*; #(
     output logic [`CLP_CSR_HMAC_KEY_DWORDS-1:0][31:0]     cptra_csr_hmac_key,
     output logic [`CLP_OBF_UDS_DWORDS-1:0][31:0]          cptra_obf_uds_seed,
     output logic [`CLP_OBF_FE_DWORDS-1:0][31:0]           cptra_obf_field_entropy,
+    output logic                                      cptra_obf_uds_fe_vld,
 
     input  logic [0:`CLP_OBF_UDS_DWORDS-1][31:0]          cptra_uds_rand,
     input  logic [0:`CLP_OBF_FE_DWORDS-1] [31:0]          cptra_fe_rand,
@@ -73,6 +74,7 @@ import caliptra_top_tb_pkg::*; #(
 
     input  var  ras_test_ctrl_t   ras_test_ctrl,
     input  var  stash_test_ctrl_t stash_test_ctrl,
+    input  var  provisioning_test_ctrl_t provisioning_test_ctrl,
     input logic dcls_test_start,
 
     output logic [63:0] generic_input_wires,
@@ -343,6 +345,11 @@ import caliptra_top_tb_pkg::*; #(
 
     initial begin
         cptra_pwrgood = 1'b0;
+`ifdef CALIPTRA_MODE_SUBSYSTEM
+        cptra_obf_uds_fe_vld = 1'b1;
+`else
+        cptra_obf_uds_fe_vld = 1'b0;
+`endif
         BootFSM_BrkPoint = $urandom_range(1,0); //Set before anything starts (drive like a const strap)
         cptra_rst_b = 1'b0;
         assert_rst_flag_from_fatal = 1'b0;
@@ -623,7 +630,10 @@ import caliptra_top_tb_pkg::*; #(
 
                         //Wait for Mailbox flow to be done before toggling generic_input_wires
                         @(negedge core_clk);
-                        generic_input_wires = {$urandom, $urandom}; //Toggle wires
+                        // Provisioning completions stay on the existing BFM output; RAS may still update it.
+                        if (!$test$plusargs("CALIPTRA_TEST_DOE_INPUTS") &&
+                            !$test$plusargs("CALIPTRA_TEST_CSR_KEY_INPUTS"))
+                            generic_input_wires = {$urandom, $urandom}; //Toggle wires
                     end
 
                     if (ras_test_ctrl.error_injection_seen) begin
@@ -850,6 +860,8 @@ import caliptra_top_tb_pkg::*; #(
         end
     end
 
+    `include "caliptra_top_tb_provisioning.svh"
+
 `ifndef VERILATOR
 `ifdef RV_LOCKSTEP_ENABLE
     `include "caliptra_top_tb_dcls.svh"
@@ -1070,6 +1082,8 @@ task automatic write_stash_bank();
     logic [31:0] write_user;
     axi_resp_e   local_wresp;
     logic [`CALIPTRA_AXI_USER_WIDTH-1:0] local_buser;
+    logic [31:0] local_rdata;
+    axi_resp_e   local_rresp;
 
     $display("[stash_bank] BFM: starting stash bank write sequence");
 
@@ -1105,6 +1119,31 @@ task automatic write_stash_bank();
     // Passive mode: exercise every slot supported by the RTL (8 total).
     num_slots = 8;
 `endif
+
+    // Exercise both data polarities before restoring the firmware's final payload.
+    // Finish at zero so the final default-PAUSER write remains independently checked.
+    for (int pattern_idx = 0; pattern_idx < 3; pattern_idx++) begin
+        data_val = (pattern_idx == 1) ? 32'hFFFF_FFFF : 32'h0000_0000;
+        for (slot_idx = 0; slot_idx < num_slots; slot_idx++) begin
+            $display("[stash_bank] BFM: checking unlocked slot %0d with pattern 0x%08x", slot_idx, data_val);
+            for (dword_idx = 0; dword_idx < SOC_IFC_STASH_DWORDS_PER_SLOT; dword_idx++) begin
+                m_axi_bfm_if.axi_write_single(
+                    .addr(`CLP_SOC_IFC_REG_STASH_BANK_SLOT_DATA_0 + 4*(slot_idx*SOC_IFC_STASH_DWORDS_PER_SLOT + dword_idx)),
+                    .user(STASH_PAUSER), .data(data_val),
+                    .resp(local_wresp), .resp_user(local_buser));
+                if (local_wresp !== AXI_RESP_OKAY)
+                    $fatal(1, "[stash_bank] BFM: slot %0d dword %0d pattern write returned %p",
+                           slot_idx, dword_idx, local_wresp);
+                m_axi_bfm_if.axi_read_single(
+                    .addr(`CLP_SOC_IFC_REG_STASH_BANK_SLOT_DATA_0 + 4*(slot_idx*SOC_IFC_STASH_DWORDS_PER_SLOT + dword_idx)),
+                    .user(STASH_PAUSER), .data(local_rdata),
+                    .resp(local_rresp), .resp_user(local_buser));
+                if ((local_rresp !== AXI_RESP_OKAY) || (local_rdata !== data_val))
+                    $fatal(1, "[stash_bank] BFM: slot %0d dword %0d readback 0x%08x expected 0x%08x, response %p",
+                           slot_idx, dword_idx, local_rdata, data_val, local_rresp);
+            end
+        end
+    end
 
     // 2. Populate slots 0..num_slots-1 with deterministic patterns. Slot 0's
     //    STASH_DEFAULT_USER_DWORD goes in under the default AXI USER, covering
