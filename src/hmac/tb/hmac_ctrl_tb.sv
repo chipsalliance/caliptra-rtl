@@ -115,6 +115,8 @@ module hmac_ctrl_tb
   //----------------------------------------------------------------
   // Device Under Test.
   //----------------------------------------------------------------
+  kv_defines_pkg::kv_rd_resp_t [1:0] kv_rd_resp_tb = '0;
+
   hmac_ctrl #(
              .AHB_DATA_WIDTH(AHB_DATA_WIDTH),
              .AHB_ADDR_WIDTH(AHB_ADDR_WIDTH)
@@ -140,7 +142,7 @@ module hmac_ctrl_tb
 
              .kv_read(),
              .kv_write(kv_write_tb),
-             .kv_rd_resp('0),
+             .kv_rd_resp(kv_rd_resp_tb),
              .kv_wr_resp('0),
              .busy_o(),
              .error_intr(),
@@ -1767,6 +1769,39 @@ module hmac_ctrl_tb
     end
   endtask // hmac_csr_tests
 
+
+  task hmac_kv_rd_err_hold_test;
+    reg [31:0] err_field;
+    begin
+      $display("\n\n*** TC%01d - KV read error_code hold test started.", tc_ctr);
+      kv_rd_resp_tb = '0;
+      kv_rd_resp_tb[0].error = 1'b1;
+      kv_rd_resp_tb[0].last  = 1'b1;
+      kv_rd_resp_tb[0].entry_last_dword = '0;
+
+      write_single_word(`HMAC_REG_HMAC512_KV_RD_KEY_CTRL, `HMAC_REG_HMAC512_KV_RD_KEY_CTRL_READ_EN_MASK);
+      #CLK_PERIOD;
+      hsel_i_tb = 0;
+      repeat (10) #(CLK_PERIOD);
+
+      read_single_word(`HMAC_REG_HMAC512_KV_RD_KEY_STATUS);
+      err_field = (read_data & `HMAC_REG_HMAC512_KV_RD_KEY_STATUS_ERROR_MASK) >> `HMAC_REG_HMAC512_KV_RD_KEY_STATUS_ERROR_LOW;
+      if (err_field !== 32'(kv_defines_pkg::KV_READ_FAIL)) begin
+        $display("TC%01d: ERROR - expected KV_READ_FAIL (0x%0h), got 0x%0h", tc_ctr, kv_defines_pkg::KV_READ_FAIL, err_field);
+        error_ctr = error_ctr + 1;
+      end else begin
+        $display("TC%01d: OK (KV_READ_FAIL preserved: 0x%0h).", tc_ctr, err_field);
+      end
+
+      kv_rd_resp_tb = '0;
+      write_single_word(`HMAC_REG_HMAC512_CTRL, CTRL_ZEROIZE);
+      #CLK_PERIOD;
+      hsel_i_tb = 0;
+      repeat (4) #(CLK_PERIOD);
+      tc_ctr = tc_ctr + 1;
+    end
+  endtask
+
   //----------------------------------------------------------------
   // The main test functionality.
   //----------------------------------------------------------------
@@ -1784,6 +1819,7 @@ module hmac_ctrl_tb
       hmac_csr_tests();
 
       hmac_kv_wr_ctrl_tests();
+      hmac_kv_rd_err_hold_test();
 
       display_test_result();
 
