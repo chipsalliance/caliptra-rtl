@@ -2864,9 +2864,22 @@ endgenerate //IV_NO
         end
     `endif
 
+    // Emit complete stdout lines so other monitors cannot split firmware messages.
+    string console_buffer = "";
+
+    function automatic void flush_console_buffer();
+        if (!UVM_TB && console_buffer.len() != 0) begin
+            $display("%s", console_buffer);
+            console_buffer = "";
+        end
+    endfunction
+
+    final flush_console_buffer();
+
     always @(negedge clk or negedge cptra_rst_b) begin
         if(!cptra_rst_b) begin
             prev_mailbox_data <= 'hA; // Initialize with newline character so timestamp is printed to console for the first line
+            flush_console_buffer();
         end
         else if(mailbox_data_val & mailbox_write) begin
             prev_mailbox_data <= WriteData;
@@ -2889,17 +2902,26 @@ endgenerate //IV_NO
         if( mailbox_data_val & mailbox_write) begin
             if (prev_mailbox_data[7:0] inside {8'h0A,8'h0D}) begin
                 $fwrite(fd,"%0t - ", $time);
-                if (!UVM_TB) $write("%0t - ", $time);
             end
             $fwrite(fd,"%c", WriteData[7:0]);
             // Prints get lost in sim.log amidst a flurry of UVM_INFO
             // messages....  best to just omit and send to console.log
             if (!UVM_TB) begin
-                $write("%c", WriteData[7:0]);
+                if (console_buffer.len() == 0) begin
+                    console_buffer = $sformatf("%0t - ", $time);
+                end
+                console_buffer = {console_buffer, string'(WriteData[7:0])};
+                if (WriteData[7:0] inside {8'h0A,8'h0D}) begin
+                    $write("%s", console_buffer);
+                    console_buffer = "";
+                end
             end
             if (WriteData[7:0] inside {8'h0A,8'h0D}) begin // CR/LF
                 $fflush(fd);
             end
+        end
+        if (mailbox_write && WriteData[7:0] inside {8'h01,8'hff}) begin
+            flush_console_buffer();
         end
         // Disable this for UVM simulations since control is delegated to
         // uvm tests/sequences
