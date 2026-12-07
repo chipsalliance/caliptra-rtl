@@ -52,6 +52,7 @@
 //                   reg_error -> tlul d_error -> ahb_err (aes_reg_top.sv, AW=8).
 //       - kmac/sha3 : access to an unmapped KMAC-core (TLUL) offset -> addrmiss
 //                   -> reg_error -> tlul d_error -> ahb_err (kmac_reg_top.sv).
+//                   Reads of its write-only message FIFO also return ERROR.
 //       - imem/ROM : a write to a mapped ROM word asserts sram_error in
 //                   caliptra_ahb_srom, producing its own two-cycle H_ERROR.
 //
@@ -111,6 +112,7 @@ volatile caliptra_intr_received_s cptra_intr_rcv = {0};
 // at 0x400. Offset 0x50 is unmapped -> addrmiss -> reg_error -> tlul d_error ->
 // ahb_err.
 #define FLT_ADDR_KMAC        (CLP_KMAC_BASE_ADDR + 0x50UL)           /* 0x10040050 */
+#define FLT_ADDR_KMAC_FIFO   (CLP_KMAC_MSG_FIFO_BASE_ADDR)
 // ROM occupies 0x00000000-0x00017FFF. Use a mapped, aligned, non-null word.
 #define FLT_ADDR_ROM         (0x00000004UL)
 
@@ -130,6 +132,7 @@ static const fault_op_t FAULT_OPS[] = {
     {"entropy  rd", FLT_ADDR_ENTROPY_SRC, 0}, {"entropy  wr", FLT_ADDR_ENTROPY_SRC, 1},
     {"aes      rd", FLT_ADDR_AES,         0}, {"aes      wr", FLT_ADDR_AES,         1},
     {"kmac     rd", FLT_ADDR_KMAC,        0}, {"kmac     wr", FLT_ADDR_KMAC,        1},
+    {"kmac fifo rd", FLT_ADDR_KMAC_FIFO,  0},
     {"rom      wr", FLT_ADDR_ROM,         1},
 };
 #define NUM_FAULT_OPS (sizeof(FAULT_OPS) / sizeof(FAULT_OPS[0]))
@@ -196,6 +199,12 @@ void __attribute__((interrupt("machine"), aligned(4))) nmi_handler(void) {
 // raises an imprecise D-bus NMI; the handler advances g_fault_idx and resumes
 // here, so the loop re-reads the updated index and continues.
 void run_faults(void) {
+    uint32_t kmac_status = lsu_read_32(HOLD_ADDR_KMAC);
+    if ((kmac_status & 1u) == 0) {
+        VPRINTF(FATAL, "[FAIL] SHA3 not idle after rejected access: status=%x\n", kmac_status);
+        SEND_STDOUT_CTRL(0x1);
+        while (1);
+    }
     uint32_t actual = fault_lw(FLT_ADDR_ROM);
     if (actual != g_rom_word) {
         VPRINTF(FATAL, "[FAIL] ROM readback mismatch: got=0x%08x expected=0x%08x\n",

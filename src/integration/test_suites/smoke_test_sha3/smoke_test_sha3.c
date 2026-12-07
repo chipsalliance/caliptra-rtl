@@ -300,6 +300,118 @@ void run_shake_test(uintptr_t kmac) {
   }
 }
 
+static void sha3_check(uint32_t actual, uint32_t expected) {
+  if (actual != expected) {
+    VPRINTF(ERROR, "SHA3 directed check: got 0x%x want 0x%x\n", actual, expected);
+    SEND_STDOUT_CTRL(0x1);
+    while (1);
+  }
+}
+
+static void wait_sha3_status(uint32_t mask) {
+  for (unsigned i = 0; i < 10000; ++i) {
+    if (lsu_read_32(CLP_KMAC_STATUS) & mask) {
+      return;
+    }
+  }
+  VPRINTF(ERROR, "SHA3 status timeout waiting for 0x%x\n", mask);
+  SEND_STDOUT_CTRL(0x1);
+  while (1);
+}
+
+static void run_cshake_return_test(void) {
+  // SP 800-185 cSHAKE128 sample: X=00010203, N="", S="Email Signature".
+  // A nonempty S is essential: the helper maps empty N/S to SHAKE.
+  const uint32_t expected[8] = {
+      0x2569c3c1, 0x049a40b6, 0xfc04b5f1, 0x2bd8a9bc,
+      0x7c271740, 0x202bedb5, 0x381dfc65, 0xf5aad514
+  };
+  const uint8_t message[4] __attribute__((aligned(4))) = {0, 1, 2, 3};
+  uint32_t saved_prefix[11], digest[8];
+  dif_kmac_operation_state_t operation_state;
+  dif_kmac_customization_string_t custom;
+  sha3_check(lsu_read_32(CLP_KMAC_CFG_REGWEN), 1);
+  for (unsigned i = 0; i < 11; ++i) {
+    saved_prefix[i] = lsu_read_32(CLP_KMAC_PREFIX_0 + 4 * i);
+  }
+  dif_kmac_customization_string_init("Email Signature", 15, &custom);
+  dif_kmac_mode_cshake_start(CLP_KMAC_BASE_ADDR, &operation_state,
+                            kDifKmacModeCshakeLen128, NULL, &custom,
+                            kDifKmacMsgEndiannessLittle);
+  sha3_check(lsu_read_32(CLP_KMAC_CFG_SHADOWED),
+             KMAC_CFG_SHADOWED_MODE_VALUE_CSHAKE << KMAC_CFG_SHADOWED_MODE_LOW);
+  dif_kmac_absorb(CLP_KMAC_BASE_ADDR, &operation_state, message, sizeof(message), NULL);
+  dif_kmac_squeeze(CLP_KMAC_BASE_ADDR, &operation_state, digest, 8, NULL, NULL);
+  dif_kmac_end(CLP_KMAC_BASE_ADDR, &operation_state);
+  wait_sha3_status(KMAC_STATUS_SHA3_IDLE_MASK);
+  for (unsigned i = 0; i < 8; ++i) {
+    sha3_check(digest[i], expected[i]);
+  }
+  sha3_check(lsu_read_32(CLP_KMAC_CFG_REGWEN), 1);
+  for (unsigned i = 0; i < 11; ++i) {
+    lsu_write_32(CLP_KMAC_PREFIX_0 + 4 * i, saved_prefix[i]);
+    sha3_check(lsu_read_32(CLP_KMAC_PREFIX_0 + 4 * i), saved_prefix[i]);
+  }
+  // The next test returns from cSHAKE (mode 3) to SHA3 (mode 0).
+}
+
+static void run_sha3_word_endian_test(void) {
+  // Independently computed SHA3-256 digests, in little-endian 32-bit words.
+  // LE message: 03915ae72dc46b8005a936f1bc42d07e
+  // BE message: e75a9103806bc42df136a9057ed042bc
+  // The current peripheral contract permits only aligned 32-bit accesses.
+  // Message-BE reverses bytes within each complete FIFO word.
+  const uint32_t expected[2][DIGEST_LEN_SHA3_256] = {
+      {0x1047a663, 0xc27142ed, 0x8d83052c, 0x2a3f1d8b,
+       0x9c748088, 0x876799d9, 0xa59f2704, 0x506901ae},
+      {0x58d65142, 0x4d163aff, 0x91787f02, 0x71093c1d,
+       0x04f87cb1, 0xd1cf49b7, 0x857a7d0e, 0xca577ecd}
+  };
+  // Exercise all independent message/state endian pairs and finish at LE/LE.
+  const unsigned configurations[4] = {3, 1, 2, 0};
+  for (unsigned test = 0; test < 4; ++test) {
+    unsigned msg_be = configurations[test] & 1;
+    unsigned state_be = configurations[test] >> 1;
+    VPRINTF(LOW, "SHA3 word/endian case %d: msg_be=%d state_be=%d\n",
+            test, msg_be, state_be);
+    uint32_t cfg = (KMAC_CFG_SHADOWED_KSTRENGTH_VALUE_L256 << KMAC_CFG_SHADOWED_KSTRENGTH_LOW) |
+                   (msg_be << KMAC_CFG_SHADOWED_MSG_ENDIANNESS_LOW) |
+                   (state_be << KMAC_CFG_SHADOWED_STATE_ENDIANNESS_LOW);
+    wait_sha3_status(KMAC_STATUS_SHA3_IDLE_MASK);
+    sha3_check(lsu_read_32(CLP_KMAC_CFG_REGWEN), 1);
+    lsu_write_32(CLP_KMAC_CFG_SHADOWED, cfg);
+    lsu_write_32(CLP_KMAC_CFG_SHADOWED, cfg);
+    sha3_check(lsu_read_32(CLP_KMAC_CFG_SHADOWED), cfg);
+    lsu_write_32(CLP_KMAC_CMD, KMAC_CMD_CMD_VALUE_START << KMAC_CMD_CMD_LOW);
+    wait_sha3_status(KMAC_STATUS_SHA3_ABSORB_MASK);
+    sha3_check(lsu_read_32(CLP_KMAC_CFG_REGWEN), 0);
+
+    // FIFO aliases append in access order, not address order. Vary aliases
+    // and address[2] (both halves of the 64-bit AHB bus) using only words.
+    lsu_write_32(CLP_KMAC_MSG_FIFO_BASE_ADDR + 0, 0xe75a9103);
+    lsu_write_32(CLP_KMAC_MSG_FIFO_BASE_ADDR + 4, 0x806bc42d);
+    lsu_write_32(CLP_KMAC_MSG_FIFO_BASE_ADDR + 24, 0xf136a905);
+    lsu_write_32(CLP_KMAC_MSG_FIFO_BASE_ADDR + 28, 0x7ed042bc);
+    lsu_write_32(CLP_KMAC_CMD, KMAC_CMD_CMD_VALUE_PROCESS << KMAC_CMD_CMD_LOW);
+    wait_sha3_status(KMAC_STATUS_SHA3_SQUEEZE_MASK);
+    for (unsigned i = 0; i < DIGEST_LEN_SHA3_256; ++i) {
+      uint32_t word = expected[msg_be][i];
+      // State endianness reverses bytes within each word, NOT word order.
+      if (state_be) {
+        word = __builtin_bswap32(word);
+      }
+      sha3_check(lsu_read_32(CLP_KMAC_STATE_BASE_ADDR + 4 * i), word);
+    }
+    lsu_write_32(CLP_KMAC_CMD, KMAC_CMD_CMD_VALUE_DONE << KMAC_CMD_CMD_LOW);
+    wait_sha3_status(KMAC_STATUS_SHA3_IDLE_MASK);
+    sha3_check(lsu_read_32(CLP_KMAC_CFG_REGWEN), 1);
+    sha3_check(lsu_read_32(CLP_KMAC_STATUS),
+               KMAC_STATUS_SHA3_IDLE_MASK | KMAC_STATUS_FIFO_EMPTY_MASK);
+    sha3_check(lsu_read_32(CLP_KMAC_ERR_CODE), 0);
+    sha3_check(lsu_read_32(CLP_KMAC_INTR_STATE) & KMAC_INTR_STATE_KMAC_ERR_MASK, 0);
+  }
+}
+
 void main() {
 
   // Entry message
@@ -316,6 +428,9 @@ void main() {
   run_sha3_alignment_test(CLP_KMAC_BASE_ADDR);
   VPRINTF(LOW, "Running SHAKE test.\n");
   run_shake_test(CLP_KMAC_BASE_ADDR);
+  VPRINTF(LOW, "Running cSHAKE and SHA3 return/word/endian tests.\n");
+  run_cshake_return_test();
+  run_sha3_word_endian_test();
 
   // Write 0xff to STDOUT for TB to terminate test.
   SEND_STDOUT_CTRL(0xff);
