@@ -560,14 +560,12 @@ class soc_ifc_env_cov_subscriber #(
   //                                   CPTRA CTRL - write
   //------------------------------------------------------------------------------------------
   virtual function void write_cov_cptra_ctrl_ae(cptra_ctrl_transaction txn);
-//    `uvm_fatal("FIXME", "FIXME")
   endfunction
 
   //------------------------------------------------------------------------------------------
   //                                   CPTRA STATUS - write
   //------------------------------------------------------------------------------------------
   virtual function void write_cov_cptra_status_ae(cptra_status_transaction txn);
-//    `uvm_fatal("FIXME", "FIXME")
   endfunction
 
   //------------------------------------------------------------------------------------------
@@ -587,28 +585,24 @@ class soc_ifc_env_cov_subscriber #(
   //                                   SOC_IFC STATUS - write
   //------------------------------------------------------------------------------------------
   virtual function void write_cov_soc_ifc_status_ae(soc_ifc_status_transaction txn);
-//    `uvm_fatal("FIXME", "FIXME")
   endfunction
 
   //------------------------------------------------------------------------------------------
   //                                   SS_MODE CTRL - write
   //------------------------------------------------------------------------------------------
   virtual function void write_cov_ss_mode_ctrl_ae(ss_mode_ctrl_transaction txn);
-//    `uvm_fatal("FIXME", "FIXME")
   endfunction
 
   //------------------------------------------------------------------------------------------
   //                                   SS_MODE STATUS - write
   //------------------------------------------------------------------------------------------
   virtual function void write_cov_ss_mode_status_ae(ss_mode_status_transaction txn);
-//    `uvm_fatal("FIXME", "FIXME")
   endfunction
 
   //------------------------------------------------------------------------------------------
   //                                   MBOX SRAM - write
   //------------------------------------------------------------------------------------------
   virtual function void write_cov_mbox_sram_ae(mbox_sram_transaction txn);
-//    `uvm_fatal("FIXME", "FIXME")
   endfunction
 
   //------------------------------------------------------------------------------------------

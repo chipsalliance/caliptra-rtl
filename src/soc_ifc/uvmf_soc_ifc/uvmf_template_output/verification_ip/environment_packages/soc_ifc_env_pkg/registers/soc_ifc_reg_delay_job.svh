@@ -40,7 +40,7 @@ class soc_ifc_reg_delay_job extends uvm_object;
     endfunction
 
     virtual task do_job();
-        `uvm_error("SOC_IFC_REG_DELAY_JOB", "FIXME: Extend soc_ifc_reg_delay_job and define job functionality before invoking!")
+        `uvm_error("SOC_IFC_REG_DELAY_JOB", "Override do_job() in a soc_ifc_reg_delay_job subclass before invoking it.")
     endtask
 
 endclass
