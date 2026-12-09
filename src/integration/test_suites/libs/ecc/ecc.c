@@ -439,6 +439,11 @@ void ecc_signing_flow(ecc_io privkey, ecc_io msg, ecc_io iv, ecc_io sign_r, ecc_
 }
 
 void ecc_verifying_flow(ecc_io msg, ecc_io pubkey_x, ecc_io pubkey_y, ecc_io sign_r, ecc_io sign_s){
+    ecc_verifying_flow_with_busy_hook(msg, pubkey_x, pubkey_y, sign_r, sign_s, 0);
+}
+
+void ecc_verifying_flow_with_busy_hook(ecc_io msg, ecc_io pubkey_x, ecc_io pubkey_y,
+                                       ecc_io sign_r, ecc_io sign_s, void (*busy_hook)(void)){
     uint8_t offset;
     volatile uint32_t * reg_ptr;
     uint8_t fail_cmd = 0x1;
@@ -486,6 +491,9 @@ void ecc_verifying_flow(ecc_io msg, ecc_io pubkey_x, ecc_io pubkey_y, ecc_io sig
     // Enable ECC VERIFYING core
     VPRINTF(LOW, "\nECC VERIFYING\n");
     lsu_write_32(CLP_ECC_REG_ECC_CTRL, ECC_CMD_VERIFYING);
+
+    if (busy_hook)
+        busy_hook();
     
     // wait for ECC VERIFYING process to be done
     wait_for_ecc_intr();

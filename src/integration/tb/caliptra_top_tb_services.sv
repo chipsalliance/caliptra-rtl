@@ -213,6 +213,8 @@ module caliptra_top_tb_services
     //  [0] - Single bit, Mailbox Error Injection
     //  [1] - Double bit, Mailbox Error Injection
     logic [1:0]                 inject_mbox_sram_error = 2'b0;
+    logic                       directed_mbox_ecc_enable;
+    logic [CPTRA_MBOX_DATA_AND_ECC_W-1:0] directed_mbox_ecc_mask;
 
     logic                       set_wdt_timer1_period;
     logic                       set_wdt_timer2_period;
@@ -414,7 +416,7 @@ module caliptra_top_tb_services
     //         8'hc5        - Re-run the DCCM preload for the range dccm.hex covers (first record to RV_DCCM_EADR);
     //                        DCCM below the image is left intact. Sent by the validation ROM crt0 on every boot.
     //         8'hc6        - Provisioning-input BFM command: token[23:16], operation[15:8]
-    //         8'hc7        - Unused
+    //         8'hc7        - Directed mailbox ECC: count[31:24], bit1[23:16], bit0[15:8]
     //         8'hc8        - Inject key 0x0 into slot 16 for AES
     //         8'hc9        - Inject key smaller than key_release_size into KV23
     //         8'hca        - Inject key larger than key_release_size into KV23
@@ -508,6 +510,32 @@ module caliptra_top_tb_services
         else if ((WriteData[7:0] == 8'hfd) && mailbox_write) inject_mbox_sram_error <= 2'b01;
         else if ((WriteData[7:0] == 8'hfe) && mailbox_write) inject_mbox_sram_error <= 2'b10;
         else if ((WriteData[7:0] == 8'he4) && mailbox_write) inject_mbox_sram_error <= 2'b00;
+        else if ((WriteData[7:0] == 8'hc7) && mailbox_write) inject_mbox_sram_error <= 2'b00;
+    end
+    always @(negedge clk or negedge cptra_rst_b) begin
+        if (!cptra_rst_b) begin
+            directed_mbox_ecc_enable <= 1'b0;
+            directed_mbox_ecc_mask <= '0;
+        end
+        else if (mailbox_write && WriteData[7:0] == 8'hc7) begin
+            if (!$test$plusargs("CALIPTRA_TEST_MBOX_ECC_VECTORS"))
+                $fatal(1, "Directed mailbox ECC command requires its test plusarg");
+            if ($isunknown(WriteData) || WriteData[31:24] > 2 ||
+                WriteData[15:8] >= CPTRA_MBOX_DATA_AND_ECC_W ||
+                WriteData[23:16] >= CPTRA_MBOX_DATA_AND_ECC_W ||
+                (WriteData[31:24] == 2 && WriteData[15:8] == WriteData[23:16]))
+                $fatal(1, "Invalid directed mailbox ECC command: %h", WriteData);
+            directed_mbox_ecc_enable <= 1'b1;
+            directed_mbox_ecc_mask <=
+                ((WriteData[31:24] >= 1) ?
+                    ({{(CPTRA_MBOX_DATA_AND_ECC_W-1){1'b0}}, 1'b1} << WriteData[15:8]) : '0) ^
+                ((WriteData[31:24] == 2) ?
+                    ({{(CPTRA_MBOX_DATA_AND_ECC_W-1){1'b0}}, 1'b1} << WriteData[23:16]) : '0);
+        end
+        else if (mailbox_write && WriteData[7:0] inside {8'hfd, 8'hfe, 8'he4}) begin
+            directed_mbox_ecc_enable <= 1'b0;
+            directed_mbox_ecc_mask <= '0;
+        end
     end
     always @(negedge clk or negedge cptra_rst_b) begin
         if      (!cptra_rst_b)                               sram_error_injection_mode                       <= '{default: 1'b0};
@@ -2857,7 +2885,10 @@ endgenerate //IV_NO
             automatic bitflip_mask_generator #(CPTRA_MBOX_DATA_AND_ECC_W) bitflip_gen = new();
             forever begin
                 @(posedge clk)
-                if (~|inject_mbox_sram_error) begin
+                if (directed_mbox_ecc_enable) begin
+                    mbox_sram_wdata_bitflip <= directed_mbox_ecc_mask;
+                end
+                else if (~|inject_mbox_sram_error) begin
                     mbox_sram_wdata_bitflip <= '0;
                 end
                 else if (mbox_sram_cs & mbox_sram_we) begin
@@ -2871,7 +2902,10 @@ endgenerate //IV_NO
         end
     `else
         always @(posedge clk) begin
-            if (~|inject_mbox_sram_error) begin
+            if (directed_mbox_ecc_enable) begin
+                mbox_sram_wdata_bitflip <= directed_mbox_ecc_mask;
+            end
+            else if (~|inject_mbox_sram_error) begin
                 flip_bit <= 0;
                 mbox_sram_wdata_bitflip <= '0;
             end

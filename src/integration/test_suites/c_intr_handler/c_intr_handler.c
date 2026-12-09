@@ -90,10 +90,16 @@ static void intr_rf_check(uint32_t addr, uint32_t expected, uint32_t mask) {
     }
 }
 
-static void intr_rf_check_event(uint32_t counter_addr, uint32_t trigger_addr,
-                               uint32_t status_addr, uint32_t bit, uint32_t expected) {
-    lsu_write_32(status_addr, bit);
-    intr_rf_check(status_addr, 0, bit);
+static void intr_rf_check_event(uint32_t base, uint32_t type, uint32_t counter_addr,
+                               uint32_t bit, uint32_t expected) {
+    uint32_t trigger_addr = base + (type == 0 ? INTR_RF_ERROR_TRIG_OFF : INTR_RF_NOTIF_TRIG_OFF);
+    uint32_t status_addr = base + (type == 0 ? INTR_RF_ERROR_STS_OFF : INTR_RF_NOTIF_STS_OFF);
+    uint32_t enable_addr = base + (type == 0 ? INTR_RF_ERROR_EN_OFF : INTR_RF_NOTIF_EN_OFF);
+    uint32_t aggregate_addr = status_addr - 8;
+    lsu_write_32(base + INTR_RF_GLOBAL_EN_OFF, 0);
+    lsu_write_32(enable_addr, 0);
+    lsu_write_32(status_addr, UINT32_MAX);
+    intr_rf_check(status_addr, 0, UINT32_MAX);
     lsu_write_32(trigger_addr, bit);
 
     uint32_t status = 0;
@@ -111,8 +117,19 @@ static void intr_rf_check_event(uint32_t counter_addr, uint32_t trigger_addr,
     // Repeated reads also check that the increment pulse has returned to idle.
     intr_rf_check(counter_addr, expected, UINT32_MAX);
     intr_rf_check(counter_addr, expected, UINT32_MAX);
+    intr_rf_check(aggregate_addr, 0, UINT32_MAX);
+    lsu_write_32(enable_addr, bit);
+    intr_rf_check(aggregate_addr, 1, UINT32_MAX);
+    lsu_write_32(base + INTR_RF_GLOBAL_EN_OFF, 1u << type);
+    intr_rf_check(aggregate_addr, 1, UINT32_MAX);
+    lsu_write_32(aggregate_addr, UINT32_MAX);
+    intr_rf_check(aggregate_addr, 1, UINT32_MAX);
+    lsu_write_32(status_addr, 0);
+    intr_rf_check(status_addr, bit, UINT32_MAX);
     lsu_write_32(status_addr, bit);
     intr_rf_check(status_addr, 0, bit);
+    intr_rf_check(aggregate_addr, 0, UINT32_MAX);
+    lsu_write_32(base + INTR_RF_GLOBAL_EN_OFF, 0);
 }
 
 // Run with IRQ delivery disabled and the generic-input override already latched.
@@ -154,9 +171,6 @@ static void intr_block_rf_sweep(void) {
             uint32_t count = type == 0 ? intr_rf_blocks[b].error_counters :
                                          intr_rf_blocks[b].notif_counters;
             uint32_t count_off = type == 0 ? INTR_RF_ERROR_CNT_OFF : INTR_RF_NOTIF_CNT_OFF;
-            uint32_t trigger_addr = base + (type == 0 ? INTR_RF_ERROR_TRIG_OFF : INTR_RF_NOTIF_TRIG_OFF);
-            uint32_t status_addr = base + (type == 0 ? INTR_RF_ERROR_STS_OFF : INTR_RF_NOTIF_STS_OFF);
-
             for (uint32_t index = 0; index < count; index++) {
                 uint32_t addr = base + count_off + 4 * index;
                 uint32_t bit = 1u << index;
@@ -171,26 +185,27 @@ static void intr_block_rf_sweep(void) {
                 // Its guarded, read-only one-bit decrement cannot underflow.
                 lsu_write_32(addr, 0);
                 intr_rf_check(addr, 0, UINT32_MAX);
-                intr_rf_check_event(addr, trigger_addr, status_addr, bit, 1);
-                intr_rf_check_event(addr, trigger_addr, status_addr, bit, 2);
+                intr_rf_check_event(base, type, addr, bit, 1);
+                intr_rf_check_event(base, type, addr, bit, 2);
 
                 // Reach max, then prove another event saturates rather than wraps.
                 lsu_write_32(addr, UINT32_MAX - 1);
                 intr_rf_check(addr, UINT32_MAX - 1, UINT32_MAX);
-                intr_rf_check_event(addr, trigger_addr, status_addr, bit, UINT32_MAX);
-                intr_rf_check_event(addr, trigger_addr, status_addr, bit, UINT32_MAX);
+                intr_rf_check_event(base, type, addr, bit, UINT32_MAX);
+                intr_rf_check_event(base, type, addr, bit, UINT32_MAX);
                 lsu_write_32(addr, 0);
                 intr_rf_check(addr, 0, UINT32_MAX);
                 checked_counters++;
             }
         }
 
-        // The *_INTR_COUNT_INCR_R registers are sw=r (read-only); the write is
-        // a harmless no-op that still toggles the hwdata bus, and the read
-        // toggles the hrdata bus.
-        for (uint32_t p = 0; p < npat; p++) {
-            lsu_write_32(base + INTR_RF_ERROR_INCR_OFF, intr_rf_patterns[p]);
-            (void) lsu_read_32(base + INTR_RF_ERROR_INCR_OFF);
+        for (uint32_t index = 0; index < intr_rf_blocks[b].error_counters +
+                                         intr_rf_blocks[b].notif_counters; index++) {
+            uint32_t addr = base + INTR_RF_ERROR_INCR_OFF + 4 * index;
+            for (uint32_t p = 0; p < npat; p++) {
+                lsu_write_32(addr, intr_rf_patterns[p]);
+                intr_rf_check(addr, 0, UINT32_MAX);
+            }
         }
 
         // Counters have been checked at zero; clear status and disable delivery.
