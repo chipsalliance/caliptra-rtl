@@ -15,6 +15,7 @@
 ---
 plusargs:
   - +ECC_TEST_VECTOR_FILE='${CALIPTRA_ROOT}/src/ecc/tb/test_vectors/ecc_drbg_mbedtls.hex'
+  - +ECC_VERIFY_TEST_VECTOR_FILE='${CALIPTRA_ROOT}/src/ecc/tb/test_vectors/ecc_verify_test_vectors.hex'
   - +ECC_TEST='ECC_otf_reset_test'
 
 testname: ecc_otf_reset_test
