@@ -190,7 +190,7 @@ module doe_cbc
 //DOE Register Hardware Interface
 
 
-// Lock the UDS_FLOW_DONE & FE_FLOW_DONE status once the flow is done. Bit is reset only on cold reset on '1. FIXME: add an assertion
+// Flow-done locks clear on cold reset and persist across warm reset.
 assign hwif_in.DOE_STATUS.UDS_FLOW_DONE.next = lock_uds_flow;
 assign hwif_in.DOE_STATUS.FE_FLOW_DONE.next  = lock_fe_flow;
 assign hwif_in.DOE_STATUS.HEK_FLOW_DONE.next = lock_hek_flow;
@@ -299,10 +299,10 @@ doe_reg i_doe_reg (
         .s_cpuif_req_stall_wr(),
         .s_cpuif_req_stall_rd(),
         .s_cpuif_rd_ack      (),
-        .s_cpuif_rd_err      (/*TODO*/),
+        .s_cpuif_rd_err      (/* Unused: constant zero */),
         .s_cpuif_rd_data     (read_data     ),
         .s_cpuif_wr_ack      (),
-        .s_cpuif_wr_err      (/*TODO*/),
+        .s_cpuif_wr_err      (/* Unused: constant zero */),
 
         .hwif_in             (hwif_in ),
         .hwif_out            (hwif_out)
