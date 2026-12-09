@@ -283,8 +283,8 @@ import uvmf_base_pkg_hdl::*;
       .kv_write(kv_write),
       .kv_rd_resp(kv_rd_resp),
       .kv_wr_resp(kv_wr_resp),
-      .pcr_ecc_signing_key(), //TODO
-      .pcr_mldsa_signing_key() //TODO
+      .pcr_ecc_signing_key(), // Exercised by the integration PCR signing tests
+      .pcr_mldsa_signing_key() // Exercised by the integration PCR signing tests
   );
 
   keyvault_cov_bind i_keyvault_cov_bind();

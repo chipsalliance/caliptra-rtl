@@ -1094,7 +1094,7 @@ endclass
     logic lock_wr;
     logic clear;
 
-    //TODO: This logic takes advantage of the fact that reg model writes happen without a 1 clk delay.
+    //This logic takes advantage of the fact that reg model writes happen without a 1 clk delay.
     //So when predictor reads the CTRL reg, the lock info is already up to date
     //If the reg model is modified to account for the 1 clk delay, this logic might need to account for that as well
     kv_reg = p_kv_rm.get_reg_by_name($sformatf("KEY_CTRL[%0d]",t_received.write_entry));

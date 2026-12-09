@@ -109,7 +109,7 @@ void main() {
     VPRINTF(LOW, " KV Smoke Test With MLDSA Zeroize/ScanMode !!\n");
     VPRINTF(LOW, "---------------------------------------------\n");
 
-    /* Intializes random number generator */  //TODO    
+    /* Initializes random number generator */
     srand(time);
     xorshift32_init(time);
 
