@@ -170,7 +170,6 @@ module caliptra_top_sva
     end
   end
 
-  //TODO: add disable condition based on doe cmd reg
   DOE_lock_uds_set:        assert property (
                                             @(posedge `SVA_RDC_CLK)
                                             disable iff (~`SVA_RST)

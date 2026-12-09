@@ -206,6 +206,63 @@ int run_smoke_test() {
   return error;
 }
 
+static void csrng_command(uint32_t command, const uint32_t *data, uint32_t words) {
+  lsu_write_32(CLP_CSRNG_REG_CMD_REQ, command);
+  for (uint32_t index = 0; index < words; index++)
+    lsu_write_32(CLP_CSRNG_REG_CMD_REQ, data[index]);
+}
+
+static int run_additional_input_test(void) {
+  // AES-256 CTR_DRBG reference outputs, in GENBITS least-significant-word order.
+  static const uint32_t expected[4][16] = {
+    {0x3fb6efa3, 0xd3370cf5, 0x62b273f1, 0xc1ad4a2d,
+     0x2f89d418, 0xa1da1764, 0xd6bda4a6, 0xe2cdf367,
+     0xb6661291, 0xa9b2322f, 0x885894d3, 0x6dadd416,
+     0xb2f55927, 0x0f056c2e, 0xef2bdaec, 0x4600cd1f},
+    {0x19cd993c, 0x7b9ca178, 0x313272d2, 0x2004af69,
+     0x856cf32e, 0xd19695af, 0x69caea05, 0xe1b82fee,
+     0x53dd0cca, 0x98f9a2ec, 0xea2a2282, 0xe936aac6,
+     0x1befd9ff, 0x5d9d3a7f, 0x6fcfc181, 0xee6b1bd4},
+    {0xe5d3f3bc, 0x3567970c, 0xad13dce2, 0x46e2a4aa,
+     0x7cc0f3ae, 0xad2f4886, 0x847a91c4, 0x43ae3aad,
+     0x8d53527e, 0xa103d19b, 0xbb937dfe, 0xe4b10e31,
+     0x2e218f4f, 0x8dd83ff3, 0x15a4fb04, 0x49183898},
+    {0xf9cb8354, 0x6f9d26cb, 0x1a600a5b, 0x7f83642c,
+     0x10fd1a4b, 0x3a376046, 0x8f5acf37, 0xf3231c85,
+     0xce20b230, 0xa6b2d755, 0xf59dc680, 0x89b2607b,
+     0x0f5a6336, 0x2ab0a857, 0x59d7103f, 0xa2bc11e9}
+  };
+  static const uint32_t patterns[] = {UINT32_MAX, 0xaaaaaaaa, 0x55555555, 0};
+  uint32_t data[12];
+  int error = 0;
+  VPRINTF(LOW, "CSRNG additional input, update and software reseed\n");
+  csrng_command(0x905, 0, 0);
+  poll_reg(CLP_CSRNG_REG_SW_CMD_STS, CSRNG_CMD_DONE);
+  csrng_command(0x6c1, csrng_seed, 12);
+  poll_reg(CLP_CSRNG_REG_SW_CMD_STS, CSRNG_CMD_DONE);
+  for (uint32_t phase = 0; phase < 4; phase++) {
+    for (uint32_t index = 0; index < 12; index++)
+      data[index] = patterns[phase];
+    if (phase == 1 || phase == 2) {
+      // flag0=MuBi4True bypasses entropy only for the reseed command.
+      csrng_command(phase == 1 ? 0x9c4 : 0x6c2, data, 12);
+      poll_reg(CLP_CSRNG_REG_SW_CMD_STS, CSRNG_CMD_DONE);
+      if (phase == 2)
+        error += read_and_compare(CLP_CSRNG_REG_RESEED_COUNTER_2, 0);
+      csrng_command(0x4903, 0, 0);
+    } else {
+      csrng_command(0x49c3, data, 12);
+    }
+    for (uint32_t block = 0; block < 4; block++) {
+      poll_reg(CLP_CSRNG_REG_GENBITS_VLD, CSRNG_REG_GENBITS_VLD_GENBITS_VLD_MASK);
+      for (uint32_t word = 0; word < 4; word++)
+        error += read_and_compare(CLP_CSRNG_REG_GENBITS, expected[phase][4 * block + word]);
+    }
+    poll_reg(CLP_CSRNG_REG_SW_CMD_STS, CSRNG_CMD_DONE);
+  }
+  return error;
+}
+
 static int select_state(uint32_t instance) {
   lsu_write_32(CLP_CSRNG_REG_INT_STATE_NUM, instance);
   return read_and_compare(CLP_CSRNG_REG_INT_STATE_NUM, instance);
@@ -345,6 +402,7 @@ void main() {
   if (error > 0) VPRINTF(ERROR, "Error: %d\n", error);
   error += run_smoke_test();
   if (error > 0) VPRINTF(ERROR, "Error: %d\n", error);
+  error += run_additional_input_test();
   error += run_register_contract_test();
   error += run_error_notification_test();
 

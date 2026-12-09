@@ -181,7 +181,7 @@ reg {
      field {sw=rw; hw=r; swwel;resetsignal = cptra_rst_b;} AXI_USER[32]=0xFFFF_FFFF;
  } CPTRA_MBOX_VALID_AXI_USER[5];
 
-//FIXME: Should LOCK be W1 here?
+// Once set, LOCK blocks writes to itself and its AXI_USER until noncore reset.
 reg {
     name = "Valid USER Register Lock";
      desc = "Valid AXI_USER attributes for requests from SoC AXI Interface.

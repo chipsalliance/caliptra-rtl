@@ -28,11 +28,6 @@
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
 //
-covergroup ss_mode_status_transaction_bit_cg with function sample(input bit val);
-  option.per_instance = 1;
-  ea_bit: coverpoint val;
-endgroup
-
 class ss_mode_status_transaction_coverage  extends uvm_subscriber #(.T(ss_mode_status_transaction ));
 
   `uvm_component_utils( ss_mode_status_transaction_coverage )
@@ -40,28 +35,13 @@ class ss_mode_status_transaction_coverage  extends uvm_subscriber #(.T(ss_mode_s
   T coverage_trans;
 
   // pragma uvmf custom class_item_additional begin
-  ss_mode_status_transaction_bit_cg ss_soc_dbg_unlock_level_cg[63:0];
-  ss_mode_status_transaction_bit_cg ss_generic_fw_exec_ctrl_cg[127:0];
   // pragma uvmf custom class_item_additional end
   
   // ****************************************************************************
   covergroup ss_mode_status_transaction_cg;
     // pragma uvmf custom covergroup begin
-    // UVMF_CHANGE_ME : Add coverage bins, crosses, exclusions, etc. according to coverage needs.
-    option.auto_bin_max=1024;
+    // SoC IFC owns CSR/output coverage; subsystem consumers own their behavior.
     option.per_instance=1;
-    cptra_ss_debug_intent: coverpoint coverage_trans.cptra_ss_debug_intent;
-    cptra_ss_debug_intent_transition: coverpoint coverage_trans.cptra_ss_debug_intent {
-        bins rise = (0 => 1);
-        bins fall = (1 => 0);
-    }
-    ss_dbg_manuf_enable: coverpoint coverage_trans.ss_dbg_manuf_enable;
-    ss_dbg_manuf_enable_transition: coverpoint coverage_trans.ss_dbg_manuf_enable {
-        bins rise = (0 => 1);
-        bins fall = (1 => 0);
-    }
-    ss_soc_dbg_unlock_level: coverpoint coverage_trans.ss_soc_dbg_unlock_level;
-    ss_generic_fw_exec_ctrl: coverpoint coverage_trans.ss_generic_fw_exec_ctrl;
     // pragma uvmf custom covergroup end
   endgroup
 
@@ -72,8 +52,6 @@ class ss_mode_status_transaction_coverage  extends uvm_subscriber #(.T(ss_mode_s
   function new(string name="", uvm_component parent=null);
     super.new(name,parent);
     ss_mode_status_transaction_cg=new;
-    foreach (coverage_trans.ss_soc_dbg_unlock_level[bt]) ss_soc_dbg_unlock_level_cg[bt] = new;
-    foreach (coverage_trans.ss_generic_fw_exec_ctrl[bt]) ss_generic_fw_exec_ctrl_cg[bt] = new;
   endfunction
 
   // ****************************************************************************
@@ -82,8 +60,6 @@ class ss_mode_status_transaction_coverage  extends uvm_subscriber #(.T(ss_mode_s
   //
   function void build_phase(uvm_phase phase);
     ss_mode_status_transaction_cg.set_inst_name($sformatf("ss_mode_status_transaction_cg_%s",get_full_name()));
-    foreach (coverage_trans.ss_soc_dbg_unlock_level[bt]) ss_soc_dbg_unlock_level_cg[bt].set_inst_name($sformatf("ss_soc_dbg_unlock_level_cg_%d_%s",bt,get_full_name()));
-    foreach (coverage_trans.ss_generic_fw_exec_ctrl[bt]) ss_generic_fw_exec_ctrl_cg[bt].set_inst_name($sformatf("ss_generic_fw_exec_ctrl_cg_%d_%s",bt,get_full_name()));
   endfunction
 
   // ****************************************************************************
@@ -96,8 +72,6 @@ class ss_mode_status_transaction_coverage  extends uvm_subscriber #(.T(ss_mode_s
     `uvm_info("COV","Received transaction",UVM_HIGH);
     coverage_trans = t;
     ss_mode_status_transaction_cg.sample();
-    foreach (coverage_trans.ss_soc_dbg_unlock_level[bt]) ss_soc_dbg_unlock_level_cg[bt].sample(coverage_trans.ss_soc_dbg_unlock_level[bt]);
-    foreach (coverage_trans.ss_generic_fw_exec_ctrl[bt]) ss_generic_fw_exec_ctrl_cg[bt].sample(coverage_trans.ss_generic_fw_exec_ctrl[bt]);
   endfunction
 
 endclass
