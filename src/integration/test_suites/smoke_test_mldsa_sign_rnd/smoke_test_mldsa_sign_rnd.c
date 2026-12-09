@@ -361,6 +361,34 @@ const uint32_t mldsa_entropy[] = {
 
 #define MLDSA_STREAM_POLL_LIMIT 1000000u
 
+static const struct {
+    uint32_t size;
+    uint32_t word;
+    uint32_t mu[MLDSA87_EXTERNAL_MU_SIZE];
+} mldsa_stream_contexts[] = {
+    // mu = SHAKE256(tr || 0x00 || size || ctx || msg, 64 bytes).
+    // tr is privkey bytes 64..127; register words are serialized little-endian.
+    {1, 0x96a53cc3, {
+        0x1a0aab3f, 0xee60e508, 0x3733ce69, 0xb3fb97b3,
+        0xe3b08825, 0x5bc31e80, 0x44bd30fb, 0x2a311928,
+        0x6bd14349, 0x9e81cbe0, 0x7907d6df, 0xbfc03a6b,
+        0x5a6dbf93, 0xd1e88e54, 0x1c133cc4, 0xaa81a0c8
+    }},
+    {2, 0x695ac33c, {
+        0xe436622e, 0x3912684d, 0x4745fa9f, 0xdfbef7ef,
+        0x9f53bd1c, 0xa126613f, 0x66db5094, 0x9d48fe35,
+        0xeafbb9d6, 0xd3939fcf, 0x93dfa65b, 0x29f9a2d2,
+        0x7b5f67cf, 0x89fd46d8, 0xe1465ea1, 0xb4459be1
+    }},
+    // Writing all ones through CTX[63], then zeroizing, targets both toggle directions.
+    {255, 0xffffffff, {
+        0x01dfaba3, 0xce698c5c, 0x07db5ca0, 0x23193484,
+        0xcc7b94ee, 0x5acc8bdc, 0x3845e1fa, 0x63d93333,
+        0x9d3001ac, 0x0c898c22, 0x2581dd30, 0xef2cdcd2,
+        0x20530ddf, 0x5bab668e, 0x03862f74, 0x492d1694
+    }}
+};
+
 static void mldsa_stream_fail(const char *reason) {
     VPRINTF(ERROR, "MLDSA streaming %s\n", reason);
     SEND_STDOUT_CTRL(0x1);
@@ -398,16 +426,18 @@ static uint32_t mldsa_stream_wait(uint32_t status_mask, uint32_t notif_mask, con
     return status;
 }
 
-static void mldsa_streaming_signing_flow(uint32_t privkey[MLDSA87_PRIVKEY_SIZE],
-                                        uint32_t msg[MLDSA87_MSG_SIZE],
-                                        uint32_t sign_rnd[MLDSA87_SIGN_RND_SIZE],
-                                        uint32_t entropy[MLDSA87_ENTROPY_SIZE],
-                                        uint32_t sign[MLDSA87_SIGN_SIZE]) {
-    const uint32_t done_mask = ABR_REG_INTR_BLOCK_RF_NOTIF_INTERNAL_INTR_R_NOTIF_CMD_DONE_STS_MASK;
-    // READY returns only after zeroize; VALID and notification signal completion.
-    const uint32_t complete_mask = ABR_REG_MLDSA_STATUS_VALID_MASK;
+static void mldsa_stream_zeroize() {
+    lsu_write_32(CLP_ABR_REG_MLDSA_CTRL, ABR_REG_MLDSA_CTRL_ZEROIZE_MASK);
+    if (mldsa_stream_wait(ABR_REG_MLDSA_STATUS_READY_MASK, 0, "zeroize") &
+        ABR_REG_MLDSA_STATUS_VALID_MASK) {
+        mldsa_stream_fail("VALID was not cleared by zeroize");
+    }
+    mldsa_stream_clear_intr();
+}
 
-    VPRINTF(LOW, "\nMLDSA STREAMING SIGNING\n");
+static void mldsa_stream_load_inputs(uint32_t privkey[MLDSA87_PRIVKEY_SIZE],
+                                      uint32_t sign_rnd[MLDSA87_SIGN_RND_SIZE],
+                                      uint32_t entropy[MLDSA87_ENTROPY_SIZE]) {
     mldsa_stream_clear_intr();
     if (mldsa_stream_wait(ABR_REG_MLDSA_STATUS_READY_MASK, 0, "ready") &
         ABR_REG_MLDSA_STATUS_VALID_MASK) {
@@ -418,10 +448,53 @@ static void mldsa_streaming_signing_flow(uint32_t privkey[MLDSA87_PRIVKEY_SIZE],
     write_mldsa_reg((uint32_t*) CLP_ABR_REG_MLDSA_PRIVKEY_IN_BASE_ADDR, privkey, MLDSA87_PRIVKEY_SIZE);
     write_mldsa_reg((uint32_t*) CLP_ABR_REG_MLDSA_SIGN_RND_0, sign_rnd, MLDSA87_SIGN_RND_SIZE);
     write_mldsa_reg((uint32_t*) CLP_ABR_REG_ABR_ENTROPY_0, entropy, MLDSA87_ENTROPY_SIZE);
-    lsu_write_32(CLP_ABR_REG_MLDSA_CTX_CONFIG, 0);
+}
 
+static void mldsa_external_mu_reference(uint32_t privkey[MLDSA87_PRIVKEY_SIZE],
+                                       uint32_t sign_rnd[MLDSA87_SIGN_RND_SIZE],
+                                       uint32_t entropy[MLDSA87_ENTROPY_SIZE],
+                                       const uint32_t mu[MLDSA87_EXTERNAL_MU_SIZE],
+                                       uint32_t sign[MLDSA87_SIGN_SIZE]) {
+    const uint32_t done_mask = ABR_REG_INTR_BLOCK_RF_NOTIF_INTERNAL_INTR_R_NOTIF_CMD_DONE_STS_MASK;
+
+    mldsa_stream_load_inputs(privkey, sign_rnd, entropy);
+    for (uint32_t offset = 0; offset < MLDSA87_EXTERNAL_MU_SIZE; offset++) {
+        lsu_write_32(CLP_ABR_REG_MLDSA_EXTERNAL_MU_0 + offset * sizeof(uint32_t), mu[offset]);
+    }
+    lsu_write_32(CLP_ABR_REG_MLDSA_CTRL, MLDSA_CMD_SIGNING | ABR_REG_MLDSA_CTRL_EXTERNAL_MU_MASK);
+    mldsa_stream_wait(ABR_REG_MLDSA_STATUS_VALID_MASK, done_mask, "external mu reference");
+    for (uint32_t offset = 0; offset < MLDSA87_SIGN_SIZE; offset++) {
+        sign[offset] = lsu_read_32(CLP_ABR_REG_MLDSA_SIGNATURE_BASE_ADDR + offset * sizeof(uint32_t));
+    }
+    mldsa_stream_zeroize();
+}
+
+static void mldsa_streaming_signing_flow(uint32_t privkey[MLDSA87_PRIVKEY_SIZE],
+                                        uint32_t msg[MLDSA87_MSG_SIZE],
+                                        uint32_t sign_rnd[MLDSA87_SIGN_RND_SIZE],
+                                        uint32_t entropy[MLDSA87_ENTROPY_SIZE],
+                                        uint32_t sign[MLDSA87_SIGN_SIZE],
+                                        uint32_t ctx_size, uint32_t ctx_word) {
+    const uint32_t done_mask = ABR_REG_INTR_BLOCK_RF_NOTIF_INTERNAL_INTR_R_NOTIF_CMD_DONE_STS_MASK;
+    // READY returns only after zeroize; VALID and notification signal completion.
+    const uint32_t complete_mask = ABR_REG_MLDSA_STATUS_VALID_MASK;
+
+    VPRINTF(LOW, "\nMLDSA STREAMING SIGNING, context bytes = %d\n", ctx_size);
+    mldsa_stream_load_inputs(privkey, sign_rnd, entropy);
+    lsu_write_32(CLP_ABR_REG_MLDSA_CTX_CONFIG, ctx_size);
+    for (uint32_t offset = 0; offset < (ctx_size + 3u) / 4u; offset++) {
+        lsu_write_32(CLP_ABR_REG_MLDSA_CTX_0 + offset * sizeof(uint32_t), ctx_word);
+    }
     lsu_write_32(CLP_ABR_REG_MLDSA_CTRL, MLDSA_CMD_SIGNING | ABR_REG_MLDSA_CTRL_STREAM_MSG_MASK);
     mldsa_stream_wait(ABR_REG_MLDSA_STATUS_MSG_STREAM_READY_MASK, 0, "message ready");
+    // Busy writes must not change the context used by the checked signature.
+    if (lsu_read_32(CLP_ABR_REG_MLDSA_STATUS) & ABR_REG_MLDSA_STATUS_READY_MASK)
+        mldsa_stream_fail("unexpected READY while streaming");
+    lsu_write_32(CLP_ABR_REG_MLDSA_CTX_CONFIG, ctx_size ^ 0xffu);
+    for (uint32_t offset = 0; offset < 64; offset++)
+        lsu_write_32(CLP_ABR_REG_MLDSA_CTX_0 + offset * sizeof(uint32_t), ~ctx_word);
+    for (uint32_t offset = 0; offset < MLDSA87_EXTERNAL_MU_SIZE; offset++)
+        lsu_write_32(CLP_ABR_REG_MLDSA_EXTERNAL_MU_0 + offset * sizeof(uint32_t), ~ctx_word);
     lsu_write_32(CLP_ABR_REG_MLDSA_MSG_STROBE, ABR_REG_MLDSA_MSG_STROBE_STROBE_MASK);
     for (uint32_t offset = 0; offset < MLDSA87_MSG_SIZE; offset++) {
         lsu_write_32(CLP_ABR_REG_MLDSA_MSG_0, msg[offset]);
@@ -441,12 +514,7 @@ static void mldsa_streaming_signing_flow(uint32_t privkey[MLDSA87_PRIVKEY_SIZE],
         }
     }
 
-    lsu_write_32(CLP_ABR_REG_MLDSA_CTRL, ABR_REG_MLDSA_CTRL_ZEROIZE_MASK);
-    if (mldsa_stream_wait(ABR_REG_MLDSA_STATUS_READY_MASK, 0, "zeroize") &
-        ABR_REG_MLDSA_STATUS_VALID_MASK) {
-        mldsa_stream_fail("VALID was not cleared by zeroize");
-    }
-    mldsa_stream_clear_intr();
+    mldsa_stream_zeroize();
 }
 
 void main() {
@@ -484,7 +552,13 @@ void main() {
     mldsa_zeroize();
     cptra_intr_rcv.abr_notif = 0;
 
-    mldsa_streaming_signing_flow(privkey, msg, sign_rnd, entropy, sign);
+    mldsa_streaming_signing_flow(privkey, msg, sign_rnd, entropy, sign, 0, 0);
+
+    for (uint32_t context = 0; context < sizeof(mldsa_stream_contexts) / sizeof(mldsa_stream_contexts[0]); context++) {
+        mldsa_external_mu_reference(privkey, sign_rnd, entropy, mldsa_stream_contexts[context].mu, sign);
+        mldsa_streaming_signing_flow(privkey, msg, sign_rnd, entropy, sign,
+                                    mldsa_stream_contexts[context].size, mldsa_stream_contexts[context].word);
+    }
 
     SEND_STDOUT_CTRL(0xff); //End the test
     

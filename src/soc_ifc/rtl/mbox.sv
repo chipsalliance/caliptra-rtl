@@ -647,7 +647,7 @@ rvecc_decode ecc_decode (
     .dout            (sram_rdata_cor       ),
     .ecc_out         (sram_rdata_cor_ecc   ),
     .single_ecc_error(sram_single_ecc_error), // TODO use to flag write-back
-    .double_ecc_error(sram_double_ecc_error)  // TODO use to flag command error
+    .double_ecc_error(sram_double_ecc_error)  // Reported in ECC status; CMD_FAILURE is FW-managed.
 );
 
 //control for sram write and read pointer
