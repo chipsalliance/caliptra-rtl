@@ -4697,7 +4697,6 @@ function void soc_ifc_predictor::predict_reset(input string kind = "HARD");
         nmi_intr_pending = 1'b0; //Reset nmi_intr on reset assertion
         reset_wdt_count = 1'b1;
 
-        // FIXME get rid of this variable?
         mbox_valid_users        = '{p_soc_ifc_rm.soc_ifc_reg_rm.CPTRA_MBOX_VALID_AXI_USER[0].AXI_USER.get_reset(kind),
                                     p_soc_ifc_rm.soc_ifc_reg_rm.CPTRA_MBOX_VALID_AXI_USER[1].AXI_USER.get_reset(kind),
                                     p_soc_ifc_rm.soc_ifc_reg_rm.CPTRA_MBOX_VALID_AXI_USER[2].AXI_USER.get_reset(kind),
