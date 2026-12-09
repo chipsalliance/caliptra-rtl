@@ -642,7 +642,7 @@ void main(){
 
         kv_doe(doe_uds_dest_id, doe_fe_dest_id, doe_hek_dest_id);
         
-        //Issue timed warm reset :TODO
+        //Issue warm reset
         rst_count++;
         SEND_STDOUT_CTRL(0xf6);
     }
