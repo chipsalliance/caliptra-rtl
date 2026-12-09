@@ -49,7 +49,7 @@ void main() {
     //Call interrupt init
     init_interrupts();
 
-    /* Intializes random number generator */  //TODO    
+    /* Initializes random number generator */
     srand(time);
 
     uint32_t iv_data_uds[]  = {0x2eb94297,0x77285196,0x3dd39a1e,0xb95d438f};

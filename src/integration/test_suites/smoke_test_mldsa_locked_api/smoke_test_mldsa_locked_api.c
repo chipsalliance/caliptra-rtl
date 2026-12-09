@@ -63,7 +63,7 @@ void main() {
     VPRINTF(LOW, " KV Smoke Test With MLDSA Locked API flow !!\n");
     VPRINTF(LOW, "--------------------------------------------\n");
 
-    /* Intializes random number generator */  //TODO    
+    /* Initializes random number generator */
     srand(time);
 
     //Call interrupt init

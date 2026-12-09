@@ -32,7 +32,6 @@
 #include "printf.h"
 
 /* --------------- symbols/typedefs --------------- */
-//TODO: Fix this since ISR is not currently populating these variables.
 typedef struct {
     uint32_t doe_error;
     uint32_t doe_notif;
