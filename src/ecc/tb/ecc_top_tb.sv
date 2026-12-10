@@ -1156,6 +1156,7 @@ module ecc_top_tb
         end
       end
       
+      ecc_DH_privkey_range_test(test_vectors[0]);
       continuous_cmd_test(test_vectors[0]);
       zeroize_test(test_vectors[1]);
       ecc_fault_test();
@@ -1292,6 +1293,40 @@ module ecc_top_tb
   endtask // ecc_onthefly_reset_test
 
 
+
+  //----------------------------------------------------------------
+  // ecc_DH_privkey_range_test()
+  //
+  // Verify ECDH rejects out-of-range private keys (0 and GROUP_ORDER).
+  //----------------------------------------------------------------
+  task ecc_DH_privkey_range_test(input test_vector_t test_vector);
+    localparam operand_t ECC_GROUP_ORDER = 384'hffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973;
+    operand_t bad_key;
+    begin
+      for (int idx = 0; idx < 2; idx++) begin
+        wait_ready();
+        $display("*** ECDH out-of-range privkey test %0d started.", idx);
+        tc_ctr = tc_ctr + 1;
+        bad_key = (idx == 0) ? 384'h0 : ECC_GROUP_ORDER;
+        write_block(`ECC_REG_ECC_PRIVKEY_IN_0, bad_key);
+        write_block(`ECC_REG_ECC_PUBKEY_X_0, test_vector.pubkey.x);
+        write_block(`ECC_REG_ECC_PUBKEY_Y_0, test_vector.pubkey.y);
+        write_block(`ECC_REG_ECC_IV_0, test_vector.IV);
+        trig_ECC(ECC_CMD_DH_SHARED);
+        while (!dut.ecc_dsa_ctrl_i.ecc_idle) #(CLK_PERIOD);
+        #(2 * CLK_PERIOD);
+        read_single_word(`ECC_REG_ECC_STATUS);
+        if (!dut.ecc_dsa_ctrl_i.error_flag_reg || (read_data[`ECC_REG_ECC_STATUS_READY_LOW] !== 1'b0)) begin
+          $display("*** ERROR: ECDH accepted out-of-range privkey (idx=%0d)", idx);
+          error_ctr = error_ctr + 1;
+        end else begin
+          $display("*** ECDH out-of-range privkey %0d rejected as expected.", idx);
+        end
+        trig_ECC(`ECC_REG_ECC_CTRL_ZEROIZE_MASK);
+        #(2 * CLK_PERIOD);
+      end
+    end
+  endtask // ecc_DH_privkey_range_test
 
   //----------------------------------------------------------------
   // ecc_DH_sharedkey_test()
