@@ -721,7 +721,7 @@ module ecc_dsa_ctrl
     
     assign error_flag_edge = error_flag & (!error_flag_reg);
 
-    assign privkey_input_outofrange = signing_process & ((privkey_reg == 0) | (privkey_reg >= GROUP_ORDER));
+    assign privkey_input_outofrange = (signing_process | sharedkey_process) & ((privkey_reg == 0) | (privkey_reg >= GROUP_ORDER));
     assign r_output_outofrange      = signing_process & (hw_r_we & ((read_reg == 0) | (read_reg >= GROUP_ORDER)));
     assign s_output_outofrange      = signing_process & (hw_s_we & ((read_reg == 0) | (read_reg >= GROUP_ORDER)));
 

@@ -197,6 +197,13 @@ void main() {
     uint8_t offset;
     volatile uint32_t * reg_ptr;
     uint8_t privkey_inject_cmd;
+
+    // The existing public-key and shared-key cases require a valid private key.
+    while ((lsu_read_32(CLP_ECC_REG_ECC_STATUS) & ECC_REG_ECC_STATUS_READY_MASK) == 0);
+    reg_ptr = (uint32_t*) CLP_ECC_REG_ECC_PRIVKEY_IN_0;
+    for (offset = 0; offset < 12; offset++) {
+        *reg_ptr++ = ecc_privkey[offset];
+    }
    
     if(rst_count == 0) {
         // wait for ECC to be ready
@@ -233,6 +240,7 @@ void main() {
         //Issue warm reset
         rst_count++;
         SEND_STDOUT_CTRL(0xf6);
+        while (1);
     }  
     else if(rst_count == 1) {
         // wait for ECC to be ready
@@ -269,6 +277,7 @@ void main() {
         //Issue warm reset
         rst_count++;
         SEND_STDOUT_CTRL(0xf6);
+        while (1);
     } 
     else if(rst_count == 2) {
         // wait for ECC to be ready
@@ -305,6 +314,73 @@ void main() {
         }
 
         ecc_zeroize();
+        rst_count++;
+        SEND_STDOUT_CTRL(0xf6);
+        while (1);
+    }
+    else if (rst_count >= 3 && rst_count <= 7) {
+        uint32_t group_order[] = {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
+                                  0xffffffff, 0xffffffff, 0xc7634d81, 0xf4372ddf,
+                                  0x581a0db2, 0x48b0a77a, 0xecec196a, 0xccc52973};
+
+        reg_ptr = (uint32_t*) CLP_ECC_REG_ECC_PUBKEY_X_0;
+        for (offset = 0; offset < 12; offset++) {
+            *reg_ptr++ = ecc_pubkey_x[offset];
+        }
+        reg_ptr = (uint32_t*) CLP_ECC_REG_ECC_PUBKEY_Y_0;
+        for (offset = 0; offset < 12; offset++) {
+            *reg_ptr++ = ecc_pubkey_y[offset];
+        }
+        reg_ptr = (uint32_t*) CLP_ECC_REG_ECC_IV_0;
+        for (offset = 0; offset < 12; offset++) {
+            *reg_ptr++ = ecc_iv[offset];
+        }
+
+        VPRINTF(LOW, "\n ECDH PRIVATE KEY BOUNDARY CASE %d\n", rst_count - 3);
+        reg_ptr = (uint32_t*) CLP_ECC_REG_ECC_PRIVKEY_IN_0;
+        for (offset = 0; offset < 12; offset++) {
+            uint32_t word;
+            if (rst_count == 3) word = 0;
+            else if (rst_count == 4) word = group_order[offset];
+            else if (rst_count == 5) word = value_greater_q[offset];
+            else if (rst_count == 6) word = offset == 11 ? 1 : 0;
+            else word = group_order[offset] - (offset == 11);
+            *reg_ptr++ = word;
+        }
+        lsu_write_32(CLP_ECC_REG_ECC_CTRL, ECC_CMD_SHAREDKEY);
+        wait_for_ecc_intr();
+        if (rst_count <= 5 && (cptra_intr_rcv.ecc_error == 0 || cptra_intr_rcv.ecc_notif != 0)) {
+            VPRINTF(ERROR, "\nECDH private key range error not detected for case %d.\n", rst_count - 3);
+            SEND_STDOUT_CTRL(0x1);
+            while (1);
+        }
+        if (rst_count >= 6) {
+            if (cptra_intr_rcv.ecc_error != 0 || cptra_intr_rcv.ecc_notif == 0) {
+                VPRINTF(ERROR, "\nECDH rejected valid private key case %d.\n", rst_count - 3);
+                SEND_STDOUT_CTRL(0x1);
+                while (1);
+            }
+            // Both P and -P have the same x coordinate.
+            reg_ptr = (uint32_t*) CLP_ECC_REG_ECC_DH_SHARED_KEY_0;
+            for (offset = 0; offset < 12; offset++) {
+                if (*reg_ptr++ != ecc_pubkey_x[offset]) {
+                    VPRINTF(ERROR, "\nECDH shared key mismatch at word %d.\n", offset);
+                    SEND_STDOUT_CTRL(0x1);
+                    while (1);
+                }
+            }
+        }
+        ecc_zeroize();
+        if (rst_count < 7) {
+            rst_count++;
+            SEND_STDOUT_CTRL(0xf6);
+            while (1);
+        }
+    }
+    else {
+        VPRINTF(ERROR, "\nUnexpected reset count %d.\n", rst_count);
+        SEND_STDOUT_CTRL(0x1);
+        while (1);
     }
 
     SEND_STDOUT_CTRL(0xff); //End the test
