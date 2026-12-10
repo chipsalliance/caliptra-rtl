@@ -33,7 +33,6 @@ volatile uint32_t  intr_count;
     enum printf_verbosity verbosity_g = LOW;
 #endif
 
-//TODO: Fix this since ISR is not currently populating these variables.
 volatile caliptra_intr_received_s cptra_intr_rcv = {0};
 
 // ---------------------------------------------------------------------------

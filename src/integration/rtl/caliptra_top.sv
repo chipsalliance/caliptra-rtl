@@ -570,8 +570,8 @@ logic timer_int;
 assign reset_vector = `RV_RESET_VEC;
 assign soft_int     = 1'b0;
 
-assign kv_error_intr = 1'b0; // TODO
-assign kv_notif_intr = 1'b0; // TODO
+assign kv_error_intr = 1'b0;
+assign kv_notif_intr = 1'b0;
 
 // Vector 0 usage is reserved by VeeR, so bit 0 of the intr wire
 // drive Vector 1

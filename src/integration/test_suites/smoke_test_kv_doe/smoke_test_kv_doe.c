@@ -542,7 +542,7 @@ void kv_mldsa(uint8_t seed_id){
 
 void random_generator(uint8_t *fe_id, uint8_t *hek_id, uint8_t *cdi_idevid_id, uint8_t *ecc_seed_id, uint8_t *mldsa_seed_id, uint8_t *privkey_id, uint8_t *cdi_ldevid_id){
 
-    /* Intializes random number generator */  //TODO    
+    /* Initializes random number generator */
     srand(time);
 
     //UDS uses slot 0. Never pick slot 23 for DOE destinations, it causes DOE FSM to hang
@@ -639,7 +639,7 @@ void main(){
 
         kv_doe(doe_uds_dest_id, doe_fe_dest_id, doe_hek_dest_id);
         
-        //Issue timed warm reset :TODO
+        //Issue warm reset
         rst_count++;
         SEND_STDOUT_CTRL(0xf6);
     }
