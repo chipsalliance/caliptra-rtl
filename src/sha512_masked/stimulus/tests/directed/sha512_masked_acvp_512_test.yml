@@ -16,6 +16,7 @@
 plusargs:
   - +SHA512_ACVP_MODE=512
   - +SHA512_ACVP_FILE='${CALIPTRA_ROOT}/src/sha512_masked/stimulus/acvp/SHA2-512.txt'
+  - +SHA512_ACVP_RESP_FILE=SHA2-512_digest.txt
 
 testname: sha512_masked_acvp_512_test
 seed: 1
