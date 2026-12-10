@@ -193,6 +193,8 @@ void main() {
                                     0xffffffff};
     //Call interrupt init
     init_interrupts();
+    cptra_intr_rcv.ecc_error = 0;
+    cptra_intr_rcv.ecc_notif = 0;
 
     uint8_t offset;
     volatile uint32_t * reg_ptr;
