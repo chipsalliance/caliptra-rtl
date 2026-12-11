@@ -10,13 +10,13 @@
 # honored and the abr_prim/caliptra_prim port wiring at the swap boundary is
 # correct.
 #
-# Deliberately standalone: this does NOT go through pull_request.yml's
-# pre_run/hash_check gate, so it runs on every push/PR regardless of the
-# internal sign-off hash check.
+# Pull requests invoke this workflow through pull_request.yml's pre_run gate,
+# skipping documentation-only changes. Direct push and manual runs remain
+# available independently of that gate.
 name: Verify Primitive Tech-Cell Swap
 
 on:
-  pull_request:
+  workflow_call:
   push:
     branches: ["main", "dev-goog", "dev-msft"]
   workflow_dispatch:
