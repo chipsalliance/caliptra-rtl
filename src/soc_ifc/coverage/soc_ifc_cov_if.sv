@@ -27,7 +27,7 @@
 // Not covered and TODO.   
 //   - Bins for individual fields within a register for special behavior. 
 //   - New covergroups likely needed for cross coverage of related registers.
-//   - Registers that don't have storage allocated (CPTRA_SECURITY_STATE, CPTRA_HW_REV_ID, CPTRA_HW_CONFIG)
+//   - Registers that don't have storage allocated (CPTRA_SECURITY_STATE, CPTRA_HW_REV_ID)
 //   - Possibly reduce the number of unique covergroup definitions
 
 
@@ -205,6 +205,8 @@ interface soc_ifc_cov_if
     input logic fw_update_rst_window,
 
     input cptra_hw_fatal_error_t cptra_hw_fatal_errors,
+    input logic stash_axi_user_valid,
+    input logic [7:0] stash_slot_locked,
 
     input logic uc_req_dv,
     input soc_ifc_req_t uc_req,
@@ -2870,15 +2872,6 @@ interface soc_ifc_cov_if
     }
   endgroup
 
-  // // ----------------------- COVERGROUP CPTRA_HW_CONFIG -----------------------
-  // covergroup soc_ifc_CPTRA_HW_CONFIG_cg (ref logic [3:0] bus_event) @(posedge clk);
-    // CPTRA_HW_CONFIG_cp : coverpoint i_soc_ifc_reg.field_storage.CPTRA_HW_CONFIG;
-    // bus_CPTRA_HW_CONFIG_cp : coverpoint bus_event {
-      // bins wr_rd[] = (AHB_WR, AXI_WR => IDLE [*1:1000] => AHB_RD, AXI_RD);
-      // ignore_bins dont_care = {IDLE, 4'hf, (AXI_RD | AXI_WR), (AHB_RD | AHB_WR)};
-  //   }
-  // endgroup
-
   // ----------------------- COVERGROUP CPTRA_WDT_TIMER1_EN -----------------------
   covergroup soc_ifc_CPTRA_WDT_TIMER1_EN_cg (ref logic [3:0] bus_event) @(posedge clk);
     CPTRA_WDT_TIMER1_EN_cp : coverpoint i_soc_ifc_reg.field_storage.CPTRA_WDT_TIMER1_EN;
@@ -4767,6 +4760,8 @@ interface soc_ifc_cov_if
   // ------------------------------------------------------------------- 
   // end SCRIPT_OUTPUT
   // ------------------------------------------------------------------- 
+
+  `include "soc_ifc_reg_access_cov.svh"
 
 endinterface
 
