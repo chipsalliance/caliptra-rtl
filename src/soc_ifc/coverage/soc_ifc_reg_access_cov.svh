@@ -13,19 +13,24 @@
 // limitations under the License.
 //
 
+logic [SOC_IFC_ADDR_W-1:0] soc_ifc_reg_req_offset;
 logic stash_data_access;
 logic stash_control_access;
 int unsigned stash_word_index;
 int unsigned stash_slot_index;
 
+// Requests retain the register-window base; keep the full width to avoid aliases.
+assign soc_ifc_reg_req_offset =
+    soc_ifc_reg_req_data.addr - SOC_IFC_ADDR_W'(SOC_IFC_REG_START_ADDR);
+
 assign stash_data_access = soc_ifc_reg_req_dv &&
-    (soc_ifc_reg_req_data.addr inside
+    (soc_ifc_reg_req_offset inside
      {[`SOC_IFC_REG_STASH_BANK_SLOT_DATA_0:`SOC_IFC_REG_STASH_BANK_SOC_LOCK-1]});
 assign stash_control_access = soc_ifc_reg_req_dv &&
-    (soc_ifc_reg_req_data.addr inside
+    (soc_ifc_reg_req_offset inside
      {[`SOC_IFC_REG_STASH_BANK_SOC_LOCK:`SOC_IFC_REG_STASH_BANK_STATUS]});
 assign stash_word_index =
-    int'((soc_ifc_reg_req_data.addr - `SOC_IFC_REG_STASH_BANK_SLOT_DATA_0) >> 2);
+    int'((soc_ifc_reg_req_offset - `SOC_IFC_REG_STASH_BANK_SLOT_DATA_0) >> 2);
 assign stash_slot_index = stash_word_index / SOC_IFC_STASH_DWORDS_PER_SLOT;
 
 typedef enum logic [2:0] {
@@ -81,7 +86,7 @@ endgroup
 soc_ifc_stash_data_cg stash_data_cg = new();
 
 covergroup soc_ifc_stash_control_cg @(posedge clk iff (cptra_rst_b && stash_control_access));
-    register_cp: coverpoint ((soc_ifc_reg_req_data.addr - `SOC_IFC_REG_STASH_BANK_SOC_LOCK) >> 2) {
+    register_cp: coverpoint ((soc_ifc_reg_req_offset - `SOC_IFC_REG_STASH_BANK_SOC_LOCK) >> 2) {
         bins soc_lock = {0};
         bins end_stash = {1};
         bins cptra_lock = {2};
@@ -107,7 +112,7 @@ endgroup
 soc_ifc_stash_control_cg stash_control_cg = new();
 
 covergroup soc_ifc_internal_trace_ctrl_cg @(posedge clk iff (cptra_noncore_rst_b &&
-    soc_ifc_reg_req_dv && soc_ifc_reg_req_data.addr == `SOC_IFC_REG_INTERNAL_TRACE_CTRL));
+    soc_ifc_reg_req_dv && soc_ifc_reg_req_offset == `SOC_IFC_REG_INTERNAL_TRACE_CTRL));
     select_cp: coverpoint soc_ifc_reg_hwif_out.internal_trace_ctrl.trace_shadow_core_sel.value {
         bins main_core = {0};
         bins shadow_core = {1};
@@ -121,7 +126,7 @@ endgroup
 soc_ifc_internal_trace_ctrl_cg internal_trace_ctrl_cg = new();
 
 covergroup soc_ifc_internal_csr_hmac_key_lock_cg @(posedge clk iff (cptra_noncore_rst_b &&
-    soc_ifc_reg_req_dv && soc_ifc_reg_req_data.addr == `SOC_IFC_REG_INTERNAL_CSR_HMAC_KEY_LOCK));
+    soc_ifc_reg_req_dv && soc_ifc_reg_req_offset == `SOC_IFC_REG_INTERNAL_CSR_HMAC_KEY_LOCK));
     lock_cp: coverpoint soc_ifc_reg_hwif_out.internal_csr_hmac_key_lock.lock.value {
         bins unlocked = {0};
         bins locked = {1};
@@ -136,7 +141,7 @@ soc_ifc_internal_csr_hmac_key_lock_cg internal_csr_hmac_key_lock_cg = new();
 
 covergroup soc_ifc_hw_config_fields_cg @(posedge clk iff (cptra_noncore_rst_b &&
     soc_ifc_reg_req_dv && !soc_ifc_reg_req_data.write &&
-    soc_ifc_reg_req_data.addr == `SOC_IFC_REG_CPTRA_HW_CONFIG));
+    soc_ifc_reg_req_offset == `SOC_IFC_REG_CPTRA_HW_CONFIG));
     dcls_cp: coverpoint soc_ifc_reg_hwif_out.CPTRA_HW_CONFIG.DCLS_en.value;
     read_port_cp: coverpoint soc_ifc_reg_req_data.soc_req;
 `ifdef CALIPTRA_MODE_SUBSYSTEM
@@ -171,7 +176,7 @@ covergroup soc_ifc_dcls_reporting_cg @(posedge clk iff cptra_noncore_rst_b);
         bins reset_output = (1 => 0);
     }
     clear_port_cp: coverpoint soc_ifc_reg_req_data.soc_req iff (soc_ifc_reg_req_dv &&
-        soc_ifc_reg_req_data.write && soc_ifc_reg_req_data.addr == `SOC_IFC_REG_CPTRA_HW_ERROR_FATAL &&
+        soc_ifc_reg_req_data.write && soc_ifc_reg_req_offset == `SOC_IFC_REG_CPTRA_HW_ERROR_FATAL &&
         soc_ifc_reg_req_data.wdata[`SOC_IFC_REG_CPTRA_HW_ERROR_FATAL_RV_DCLS_ERR_LOW]);
     fw_reset_key_lock_cp: coverpoint soc_ifc_reg_hwif_out.internal_csr_hmac_key_lock.lock.value
         iff (fw_update_rst_window);
