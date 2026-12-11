@@ -109,17 +109,19 @@ Internal RISC-V SRAM memory components are exported from the Caliptra subsystem 
 
 ### Memory map address regions
 
-The 32-bit address region is subdivided into 16 fixed-sized, contiguous 256 MB regions. The following table describes the address mapping for each of the AHB devices that the RISC-V core interfaces with.
+The 32-bit address space is subdivided into 16 fixed-sized, contiguous 256 MiB architectural regions, selected by address bits [31:28]. Devices occupy smaller address windows within these regions. The following table lists their address windows and enclosing subsystem allocations; all end addresses are inclusive. Enclosing allocations such as Cryptographic and Peripherals include reserved or unmapped gaps and do not imply continuously implemented storage or registers.
 
 | Subsystem           | Address size | Start address | End address |
 | :------------------ | :----------- | :------------ | :---------- |
-| ROM                 | 96 KiB       | 0x0000_0000   | 0x0000_BFFF |
+| ROM                 | 96 KiB       | 0x0000_0000   | 0x0001_7FFF |
 | Cryptographic       | 512 KiB      | 0x1000_0000   | 0x1007_FFFF |
 | Peripherals         | 32 KiB       | 0x2000_0000   | 0x2000_7FFF |
 | SoC IFC             | 512 KiB      | 0x3000_0000   | 0x3007_FFFF |
 | RISC-V Core ICCM    | 256 KiB      | 0x4000_0000   | 0x4003_FFFF |
 | RISC-V Core DCCM    | 256 KiB      | 0x5000_0000   | 0x5003_FFFF |
-| RISC-V MM CSR (PIC) | 256 MiB      | 0x6000_0000   | 0x6FFF_FFFF |
+| RISC-V MM CSR (PIC) | 32 KiB       | 0x6000_0000   | 0x6000_7FFF |
+
+AHB target numbers and decode windows are defined in the [AHB address map](../src/integration/rtl/config_defines.svh). The PIC is core-local, not an AHB responder: its configured 32 KiB window occupies only part of architectural region `0x6000_0000` through `0x6FFF_FFFF`. See the [VeeR configuration](../src/riscv_core/veer_el2/rtl/common_defines.sv) for its base address and size.
 
 #### Cryptographic subsystem
 
@@ -137,28 +139,35 @@ The following table shows the memory map address ranges for each of the IP block
 | SHA256                              | 10        | 32 KiB       | 0x1002_8000   | 0x1002_FFFF |
 | ABR (MLDSA/MLKEM)                   | 14        | 64 KiB       | 0x1003_0000   | 0x1003_FFFF |
 | AES                                 | 15        | 4 KiB        | 0x1001_1000   | 0x1001_1FFF |
-| SHA3                                | 16        | 4 KiB        | 0x1004_0000   | 0x1004_0FFF |
+| SHA3                                | 16        | 8 KiB        | 0x1004_0000   | 0x1004_1FFF |
 
 #### Peripherals subsystem
 
 The following table shows the memory map address ranges for each of the IP blocks in the peripherals’ subsystem.
 
-| IP/Peripheral | Target \# | Address size | Start address | End address |
-| :------------ | :-------- | :----------- | :------------ | :---------- |
-| CSRNG         | 12        | 4 KiB        | 0x2000_2000   | 0x2000_2FFF |
-| ENTROPY SRC   | 13        | 4 KiB        | 0x2000_3000   | 0x2000_3FFF |
+| IP/Peripheral      | Target \# | Address size | Start address | End address |
+| :----------------- | :-------- | :----------- | :------------ | :---------- |
+| CSRNG              | 12        | 4 KiB        | 0x2000_2000   | 0x2000_2FFF |
+| ENTROPY SRC (ES0)  | 13        | 4 KiB        | 0x2000_3000   | 0x2000_3FFF |
+| ENTROPY SRC1 (ES1) | 17        | 4 KiB        | 0x2000_4000   | 0x2000_4FFF |
+| ENTROPY COMBINER   | 18        | 4 KiB        | 0x2000_5000   | 0x2000_5FFF |
+
+These peripherals are instantiated only when `CALIPTRA_INTERNAL_TRNG` is defined. Their address-map entries do not imply that the blocks are present in external-TRNG builds.
 
 #### SoC interface subsystem
 
-The following table shows the memory map address ranges for each of the IP blocks in the SoC interface subsystem.
+The following table shows the memory map address ranges for each of the IP blocks in the SoC interface subsystem. All entries are subdecoded within AHB target 7. Register-window sizes describe decode apertures, not necessarily fully populated registers.
 
-| IP/Peripheral              | Target \# | Address size | Start address | End address |
-| :------------------------- | :-------- | :----------- | :------------ | :---------- |
-| Mailbox CSR                | 7         | 4 KiB        | 0x3002_0000   | 0x3002_0FFF |
-| SHA512 Accelerator         | 7         | 4 KiB        | 0x3002_1000   | 0x3002_1FFF |
-| AXI DMA                    | 7         | 4 KiB        | 0x3002_2000   | 0x3002_2FFF |
-| SOC IFC CSR                | 7         | 64 KiB       | 0x3003_0000   | 0x3003_FFFF |
-| Mailbox SRAM Direct Access | 7         | 256 KiB      | 0x3004_0000   | 0x3007_FFFF |
+| IP/Peripheral              | Mode      | Target \# | Address size | Start address | End address |
+| :------------------------- | :-------- | :-------- | :----------- | :------------ | :---------- |
+| Mailbox CSR                | Both      | 7         | 4 KiB        | 0x3002_0000   | 0x3002_0FFF |
+| SHA512 Accelerator         | Both      | 7         | 4 KiB        | 0x3002_1000   | 0x3002_1FFF |
+| AXI DMA                    | Both      | 7         | 4 KiB        | 0x3002_2000   | 0x3002_2FFF |
+| SOC IFC CSR                | Both      | 7         | 64 KiB       | 0x3003_0000   | 0x3003_FFFF |
+| Mailbox SRAM Direct Access | Passive   | 7         | 256 KiB      | 0x3004_0000   | 0x3007_FFFF |
+| Mailbox SRAM Direct Access | Subsystem | 7         | 16 KiB       | 0x3004_0000   | 0x3004_3FFF |
+
+Subsystem mailbox sizing is selected by `CALIPTRA_MODE_SUBSYSTEM`; see the [mailbox configuration and window definitions](../src/soc_ifc/rtl/soc_ifc_pkg.sv). Mailbox SRAM direct access is restricted to the Caliptra CPU and gated by the mailbox lock and ownership/state checks. The SoC cannot directly access this SRAM window.
 
 #### RISC-V core local memory blocks
 
