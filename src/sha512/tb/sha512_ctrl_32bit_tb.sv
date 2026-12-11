@@ -1128,6 +1128,7 @@ module sha512_ctrl_32bit_tb
   task acvp_test();
   begin : acvp_test_block
     int fin, fout, result, pt_len;
+    int vec_len_bits;
     string pt, sha_in, sha_blk_str, sha_blk_str_slice;
     reg [1023:0] sha_blk_hex;
     reg [31:0] sha_blk_hex_slice;
@@ -1183,8 +1184,8 @@ module sha512_ctrl_32bit_tb
 
     while(1)
     begin
-      result = $fscanf(fin, "%s %*d %d %*d %s", test_type, tcid, pt);
-      if (result != 3)
+      result = $fscanf(fin, "%s %*d %d %d %s", test_type, tcid, vec_len_bits, pt);
+      if (result != 4)
       begin
         $display("End of file");
         break;
@@ -1194,6 +1195,10 @@ module sha512_ctrl_32bit_tb
         if (test_type == "AFT")//AFT
         begin
           $display("MSG: Running AFT vector %4d", tcid);
+          //zero-length vectors carry a placeholder byte (Len = 0, Msg = 00)
+          //drop it so an empty message is hashed
+          if (vec_len_bits == 0)
+            pt = "";
           pt_len = pt.len();
           pad_pt(pt, pt_len, sha_in);
           //convert string to hex and feed it to IP
