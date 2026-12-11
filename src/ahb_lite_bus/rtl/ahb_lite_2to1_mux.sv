@@ -165,13 +165,12 @@ generate
         //optimized to allow addr phase to overlap data phase, assumes no stalls
         //Initiator 0 gets priority
         //Stall the grant if initiator 1 is processing a data phase and address phase b2b
-        always_comb initiator0_gnt = (initiator0_address_ph | initiator0_pend_addr_ph);
+        always_comb initiator0_gnt = (initiator0_address_ph | initiator0_pend_addr_ph) & hreadyout_i;
 
         //Initiator 1 gets through only if initiator 0 isn't getting granted
-        always_comb initiator1_gnt = (initiator1_address_ph | initiator1_pend_addr_ph) & ~initiator0_gnt;
+        always_comb initiator1_gnt = (initiator1_address_ph | initiator1_pend_addr_ph) & ~initiator0_gnt & hreadyout_i;
 
-        //optimized path doesn't look at stall
-        //only time this stalls is on error condition
+        // Normal transfers do not stall; retain the data-phase owner on error waits.
         `CALIPTRA_ASSERT_NEVER(ERR_2TO1MUX_STALL, ~hreadyout_i & (hresp_i == 1'b0), hclk, !hreset_n)
     end
 endgenerate
