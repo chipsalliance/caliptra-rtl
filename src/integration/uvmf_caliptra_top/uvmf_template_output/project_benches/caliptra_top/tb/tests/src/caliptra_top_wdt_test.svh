@@ -51,9 +51,7 @@ class caliptra_top_wdt_test extends test_top;
     // pragma uvmf custom configuration_settings_post_randomize end
   endfunction
 
-  // FIXME this disables uvm_warning messages! We should fix the warnings, but for
-  //       now this reduces sim.log (for regressions) to a manageable level
-  // NOTE: UVM_WARNING now re-enabled, need to clean this up after some regression cycles
+  // Reduce report verbosity in regressions (+CLP_REGRESSION) to keep sim.log size manageable
   virtual function void start_of_simulation_phase(uvm_phase phase);
       super.start_of_simulation_phase(phase);
       if ($test$plusargs("CLP_REGRESSION")) begin

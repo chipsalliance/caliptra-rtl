@@ -119,8 +119,8 @@ class pv_scoreboard #(
   extern function void match_ahb_txns();
 
   // Variable used to delay run phase completion until scoreboard empty
-  bit wait_for_scoreboard_empty; // FIXME
-  event entry_received; // FIXME
+  bit wait_for_scoreboard_empty;
+  event entry_received;
   
   extern function void disable_wait_for_scoreboard_empty();
   extern function void enable_wait_for_scoreboard_empty();
@@ -332,7 +332,7 @@ function void pv_scoreboard::enable_wait_for_scoreboard_empty();
   wait_for_scoreboard_empty=1;
 endfunction
 
-// TASK: wait_for_scoreboard_drain FIXME
+// TASK: wait_for_scoreboard_drain
 // This task is used to implement a mechanism to delay run_phase termination to allow the scoreboard time to drain.  
 // Extend a scoreboard to override this task based on project requirements.  The delay mechanism can be for instance 
 // a mechanism that ends when the last entry is removed from the scoreboard.
@@ -342,7 +342,7 @@ task pv_scoreboard::wait_for_scoreboard_drain();
    if (pv_sha512_write_expected_hash.size() != 0) entries_remaining |= 1;
    if (ahb_expected_q.size() != 0 || ahb_actual_q.size() != 0) entries_remaining |= 1;
    while (entries_remaining) begin : while_entries_remaining
-       @entry_received; // FIXME
+       @entry_received;
        entries_remaining=0;
        if (pv_sha512_block_read_expected_hash.size() != 0) entries_remaining |= 1;
        if (pv_sha512_write_expected_hash.size() != 0) entries_remaining |= 1;
@@ -350,7 +350,7 @@ task pv_scoreboard::wait_for_scoreboard_drain();
   end : while_entries_remaining
 endtask
 
-// FUNCTION: phase_ready_to_end FIXME
+// FUNCTION: phase_ready_to_end
 // This function is executed at the end of the run_phase.  
 // It allows the simulation to continue so that remaining transactions on the scoreboard can be removed.
 function void pv_scoreboard::phase_ready_to_end( uvm_phase phase );

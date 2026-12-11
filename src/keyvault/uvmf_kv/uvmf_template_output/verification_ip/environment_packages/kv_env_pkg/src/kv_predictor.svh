@@ -1272,7 +1272,6 @@ endclass
   //     while (p_kv_rm.delay_jobs.size() > 0) begin
   //       fork
   //         kv_reg_delay_job job = p_kv_rm.delay_jobs.pop_front();
-  //         //TODO: add reset check
   //         int idx[$];
   //         time end_time;
   //         this.running_dly_jobs.push_back(process::self()); // This tracks all the delay_jobs that are pending so they can be clobbered on rst
@@ -1291,7 +1290,6 @@ endclass
   //           job_end_count.delete(end_time);
   //           // send_delayed_expected_transactions_hmac_write(t);
   //         end
-  //         //end TODO: add reset check
   //       join_none
   //     end
   //     configuration.kv_hmac_write_agent_config.wait_for_num_clocks(1);
