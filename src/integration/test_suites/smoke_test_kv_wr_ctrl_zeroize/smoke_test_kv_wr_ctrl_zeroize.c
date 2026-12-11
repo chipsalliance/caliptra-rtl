@@ -24,7 +24,7 @@
 //     read back as all zeros.
 //
 //   The fix adds zeroize to the hwclr term of KV_WR_CTRL.write_en and
-//   KV_WR_STATUS.VALID in HMAC, ECC and AES.
+//   KV_WR_STATUS.VALID in HMAC, ECC, AES and SHA512.
 //
 //   Test phases (single run, no reset needed - zeroize is the recovery):
 //     Phase 0 - HMAC: arm KV write, inject an all-zero KV key so the engine
@@ -35,12 +35,19 @@
 //               engine raises pcr_sign_input_invalid, zeroize, then check
 //                 a) ECC_KV_WR_PKEY_CTRL.write_en == 0
 //                 b) a following SW-seed KEYGEN lands in ECC_PRIVKEY_OUT
+//     Phase 2 - SHA512: the KV write FSM only runs on LAST, so arm KV write,
+//               abandon the operation before LAST, zeroize, then check
+//                 a) SHA512_KV_WR_CTRL.write_en == 0
+//                 b) a following SW hash of "abc" lands in SHA512_DIGEST and
+//                    matches the FIPS 180-4 known answer
+//               then complete an armed KV write, zeroize, and check
+//                 c) SHA512_KV_WR_STATUS.VALID == 0
 //
 //   AES is not exercised here: its only zeroize source is
 //   debugUnlock_or_scan_mode_switch, which is covered by
 //   smoke_test_kv_write_scan_mode and by the AES SVA in caliptra_top_sva.sv.
 //
-//   Without the RTL fix both (a) and (b) fail in each phase.
+//   Without the RTL fix every lettered check fails in its phase.
 
 #include "caliptra_defines.h"
 #include "caliptra_isr.h"
@@ -51,6 +58,7 @@
 #include "printf.h"
 #include "hmac.h"
 #include "ecc.h"
+#include "sha512.h"
 #include "caliptra_rtl_lib.h"
 
 #ifdef CPT_VERBOSITY
@@ -70,6 +78,22 @@ volatile caliptra_intr_received_s cptra_intr_rcv = {0};
 #define KV_SLOT_ZERO_KEY 3
 // KV slot the engines are (incorrectly) left armed to write into
 #define KV_SLOT_STALE_WR 5
+
+#define SHA512_POLL_LIMIT 100000
+
+// Single padded block for SHA-512("abc")
+static const uint32_t sha512_abc_block[32] = {
+    0x61626380, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x00000018
+};
+
+// FIPS 180-4 example: SHA-512("abc")
+static const uint32_t sha512_abc_kat[16] = {
+    0xDDAF35A1, 0x93617ABA, 0xCC417349, 0xAE204131,
+    0x12E6FA4E, 0x89A97EA2, 0x0A9EEEE6, 0x4B55D39A,
+    0x2192992A, 0x274FC1A8, 0x36BA3C23, 0xA3FEEBBD,
+    0x454D4423, 0x643CE80E, 0x2A9AC94F, 0xA54CA49F
+};
 
 static uint32_t error_count = 0;
 
@@ -324,6 +348,128 @@ static void ecc_phase(void) {
     ecc_zeroize();
 }
 
+//----------------------------------------------------------------------------
+// Phase 2: SHA512
+//----------------------------------------------------------------------------
+static void sha512_poll(uint32_t addr, uint32_t mask, uint32_t want, const char *what) {
+    for (uint32_t i = 0; i < SHA512_POLL_LIMIT; i++) {
+        if ((lsu_read_32(addr) & mask) == want) return;
+    }
+    VPRINTF(ERROR, "Timeout waiting for %s (reg=0x%x)\n", what, lsu_read_32(addr));
+    fail("SHA512 poll timeout");
+}
+
+static void sha512_zeroize_and_wait(void) {
+    sha512_zeroize();
+    sha512_poll(CLP_SHA512_REG_SHA512_STATUS, SHA512_REG_SHA512_STATUS_READY_MASK,
+                SHA512_REG_SHA512_STATUS_READY_MASK, "SHA512 READY after zeroize");
+    sha512_poll(CLP_SHA512_REG_SHA512_KV_WR_STATUS, SHA512_REG_SHA512_KV_WR_STATUS_READY_MASK,
+                SHA512_REG_SHA512_KV_WR_STATUS_READY_MASK, "SHA512 KV_WR READY after zeroize");
+}
+
+static void sha512_arm_kv_write(void) {
+    lsu_write_32(CLP_SHA512_REG_SHA512_KV_WR_CTRL,
+                 SHA512_REG_SHA512_KV_WR_CTRL_WRITE_EN_MASK |
+                 SHA512_REG_SHA512_KV_WR_CTRL_HMAC_KEY_DEST_VALID_MASK |
+                 ((KV_SLOT_STALE_WR << SHA512_REG_SHA512_KV_WR_CTRL_WRITE_ENTRY_LOW) &
+                  SHA512_REG_SHA512_KV_WR_CTRL_WRITE_ENTRY_MASK));
+
+    if ((lsu_read_32(CLP_SHA512_REG_SHA512_KV_WR_CTRL) &
+         SHA512_REG_SHA512_KV_WR_CTRL_WRITE_EN_MASK) == 0) {
+        fail("SHA512 KV_WR_CTRL.write_en did not take the SW write");
+    }
+}
+
+static void sha512_start_abc(uint32_t last) {
+    for (uint32_t i = 0; i < 32; i++) {
+        lsu_write_32(CLP_SHA512_REG_SHA512_BLOCK_0 + 4 * i, sha512_abc_block[i]);
+    }
+    lsu_write_32(CLP_SHA512_REG_SHA512_CTRL,
+                 SHA512_REG_SHA512_CTRL_INIT_MASK |
+                 (last ? SHA512_REG_SHA512_CTRL_LAST_MASK : 0) |
+                 ((SHA512_512_MODE << SHA512_REG_SHA512_CTRL_MODE_LOW) &
+                  SHA512_REG_SHA512_CTRL_MODE_MASK));
+    sha512_poll(CLP_SHA512_REG_SHA512_STATUS,
+                SHA512_REG_SHA512_STATUS_READY_MASK | SHA512_REG_SHA512_STATUS_VALID_MASK,
+                SHA512_REG_SHA512_STATUS_READY_MASK | SHA512_REG_SHA512_STATUS_VALID_MASK,
+                "SHA512 READY&VALID after hash");
+}
+
+static void sha512_phase(void) {
+    uint32_t kv_wr_ctrl;
+    uint32_t kv_wr_status;
+    uint32_t digest;
+    uint32_t mismatches;
+
+    VPRINTF(LOW, "\n=== PHASE 2: SHA512 KV write ctrl cleared by zeroize ===\n");
+
+    sha512_zeroize_and_wait();
+
+    // Arm the KV write path, then abandon the operation before LAST. The KV
+    // write FSM only starts on LAST, so nothing clears write_en here.
+    sha512_arm_kv_write();
+    VPRINTF(LOW, "Starting SHA512 INIT without LAST - abandoning the KV-routed operation\n");
+    sha512_start_abc(0);
+
+    kv_wr_ctrl = lsu_read_32(CLP_SHA512_REG_SHA512_KV_WR_CTRL);
+    VPRINTF(LOW, "After abandoned op: SHA512_KV_WR_CTRL = 0x%x\n", kv_wr_ctrl);
+    if ((kv_wr_ctrl & SHA512_REG_SHA512_KV_WR_CTRL_WRITE_EN_MASK) == 0) {
+        fail("SHA512 KV_WR_CTRL.write_en cleared before zeroize - abandoned-operation stimulus did not take effect");
+    }
+
+    sha512_zeroize_and_wait();
+
+    // CHECK (a): zeroize must disarm the KV write request
+    kv_wr_ctrl = lsu_read_32(CLP_SHA512_REG_SHA512_KV_WR_CTRL);
+    VPRINTF(LOW, "After zeroize: SHA512_KV_WR_CTRL = 0x%x\n", kv_wr_ctrl);
+    if ((kv_wr_ctrl & SHA512_REG_SHA512_KV_WR_CTRL_WRITE_EN_MASK) != 0) {
+        check_failed("SHA512_KV_WR_CTRL.write_en still set after zeroize");
+    }
+
+    // CHECK (b): the next SW hash must land in SHA512_DIGEST
+    VPRINTF(LOW, "Running a clean SW SHA512(\"abc\") and checking DIGEST against the known answer\n");
+    sha512_start_abc(1);
+
+    mismatches = 0;
+    for (uint32_t i = 0; i < 16; i++) {
+        digest = lsu_read_32(CLP_SHA512_REG_SHA512_DIGEST_0 + 4 * i);
+        if (digest != sha512_abc_kat[i]) {
+            VPRINTF(ERROR, "SHA512_DIGEST[%d] actual=0x%x expected=0x%x\n", i, digest, sha512_abc_kat[i]);
+            mismatches++;
+        }
+    }
+    if (mismatches != 0) {
+        check_failed("SHA512_DIGEST mismatch - stale KV_WR_CTRL.write_en diverted the digest away from SHA512_DIGEST");
+    } else {
+        VPRINTF(LOW, "PHASE 2 check (b) passed - DIGEST matches the known answer\n");
+    }
+
+    sha512_zeroize_and_wait();
+
+    // Complete an armed KV write so KV_WR_STATUS.VALID is set. Outside PCR
+    // hash extend the write client output is gated off, so no vault is written.
+    VPRINTF(LOW, "Completing a KV-routed SHA512 to set KV_WR_STATUS.VALID\n");
+    sha512_arm_kv_write();
+    sha512_start_abc(1);
+    sha512_poll(CLP_SHA512_REG_SHA512_KV_WR_STATUS,
+                SHA512_REG_SHA512_KV_WR_STATUS_READY_MASK | SHA512_REG_SHA512_KV_WR_STATUS_VALID_MASK,
+                SHA512_REG_SHA512_KV_WR_STATUS_READY_MASK | SHA512_REG_SHA512_KV_WR_STATUS_VALID_MASK,
+                "SHA512 KV write completion");
+    if ((lsu_read_32(CLP_SHA512_REG_SHA512_KV_WR_STATUS) &
+         SHA512_REG_SHA512_KV_WR_STATUS_ERROR_MASK) != 0) {
+        fail("unexpected SHA512 KV write error while setting KV_WR_STATUS.VALID");
+    }
+
+    sha512_zeroize_and_wait();
+
+    // CHECK (c): zeroize must clear the stale KV write status
+    kv_wr_status = lsu_read_32(CLP_SHA512_REG_SHA512_KV_WR_STATUS);
+    VPRINTF(LOW, "After zeroize: SHA512_KV_WR_STATUS = 0x%x\n", kv_wr_status);
+    if ((kv_wr_status & SHA512_REG_SHA512_KV_WR_STATUS_VALID_MASK) != 0) {
+        check_failed("SHA512_KV_WR_STATUS.VALID still set after zeroize");
+    }
+}
+
 void main(void) {
 
     VPRINTF(LOW, "--------------------------------------------------\n");
@@ -334,6 +480,7 @@ void main(void) {
 
     hmac_phase();
     ecc_phase();
+    sha512_phase();
 
     if (error_count != 0) {
         VPRINTF(ERROR, "\n KV write control zeroize test failed %d check(s)\n", error_count);
