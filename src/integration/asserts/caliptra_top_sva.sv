@@ -1663,6 +1663,14 @@ module caliptra_top_sva
       !`SHA512_PATH.kv_write_ctrl_reg.write_en)
   else $display("SVA ERROR: SHA512 KV write_en not cleared by zeroize");
 
+  // VALID is SW read-only; zeroize must clear it even when the KV write FSM
+  // reports done in the same cycle.
+  Sha512KvWrStatusValidClearedByZeroize_A: assert property (
+      @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
+      `SHA512_PATH.zeroize_reg |=>
+      !`SHA512_PATH.i_sha512_reg.field_storage.SHA512_KV_WR_STATUS.VALID.value)
+  else $display("SVA ERROR: SHA512 KV_WR_STATUS.VALID not cleared by zeroize");
+
   // ===========================================================================
   // KV Read Client Error Code Priority Assertion
   // Verify that kv_read_client captures read_allow failures immediately,

@@ -24,7 +24,10 @@
 //     read back as all zeros.
 //
 //   The fix adds zeroize to the hwclr term of KV_WR_CTRL.write_en and
-//   KV_WR_STATUS.VALID in HMAC, ECC, AES and SHA512.
+//   KV_WR_STATUS.VALID in HMAC, ECC, AES and SHA512. SHA512 also masks the
+//   VALID hwset on zeroize so a zeroize in the KV write FSM's done cycle
+//   cannot leave VALID set; that one-cycle case is not reachable with FW
+//   timing and is covered by an SVA in caliptra_top_sva.sv, not this test.
 //
 //   Test phases (single run, no reset needed - zeroize is the recovery):
 //     Phase 0 - HMAC: arm KV write, inject an all-zero KV key so the engine
