@@ -93,6 +93,12 @@ module entropy_combiner_tb
   logic [SEED_W-1:0] got_digest;
   logic              got_fips;
 
+  logic [11:0] haddr_tb = '0;
+  logic [31:0] hwdata_tb = '0;
+  logic        hsel_tb = 1'b0;
+  logic        hwrite_tb = 1'b0;
+  logic [1:0]  htrans_tb = 2'b00;
+  logic [2:0]  hsize_tb = 3'b010;
   integer error_ctr;
   integer tc_ctr;
 
@@ -122,17 +128,17 @@ module entropy_combiner_tb
     .debugUnlock_or_scan_mode_switch(1'b0),
 
     // AHB port unused: quiescent slave inputs.
-    .haddr_i          (32'h0),
-    .hwdata_i         (32'h0),
-    .hsel_i           (1'b0),
-    .hwrite_i         (1'b0),
-    .hready_i         (1'b1),
-    .htrans_i         (2'b00),
-    .hsize_i          (3'b000),
+    .haddr_i (haddr_tb),
+    .hwdata_i (hwdata_tb),
+    .hsel_i (hsel_tb),
+    .hwrite_i (hwrite_tb),
+    .hready_i (hreadyout_tb),
+    .htrans_i (htrans_tb),
+    .hsize_i (hsize_tb),
 
     .hresp_o          (hresp_tb),
-    .hreadyout_o      (hreadyout_tb),
-    .hrdata_o         (hrdata_tb),
+    .hreadyout_o (hreadyout_tb),
+    .hrdata_o (hrdata_tb),
 
     .error_intr_o     (error_intr_tb),
     .notif_intr_o     (notif_intr_tb),
@@ -244,6 +250,7 @@ module entropy_combiner_tb
       got_digest       = '0;
       got_fips         = 1'b0;
 
+      haddr_tb = '0; hwdata_tb = '0; hsel_tb = 1'b0; hwrite_tb = 1'b0; htrans_tb = 2'b00; hsize_tb = 3'b010;
       error_ctr        = 0;
       tc_ctr           = 0;
     end
@@ -637,9 +644,114 @@ module entropy_combiner_tb
     for (k = 0; k < 8; k = k + 1)
       run_bypass(rand384(), rand384());
 
+    run_kat_ahb_lock_test();
     display_test_result();
     $finish;
   end
+
+
+  task ahb_wr_tb(input logic [11:0] addr, input logic [31:0] wdata, input logic [2:0] sz);
+    begin
+      @(negedge clk_tb);
+      haddr_tb  = addr;
+      hsel_tb   = 1'b1;
+      hwrite_tb = 1'b1;
+      htrans_tb = 2'b10;
+      hsize_tb  = sz;
+      @(negedge clk_tb);
+      hwdata_tb = wdata;
+      hsel_tb   = 1'b0;
+      hwrite_tb = 1'b0;
+      htrans_tb = 2'b00;
+      hsize_tb  = 3'b010;
+      @(negedge clk_tb);
+    end
+  endtask
+
+  task ahb_rd_tb(input logic [11:0] addr, output logic [31:0] rdata);
+    begin
+      @(negedge clk_tb);
+      haddr_tb  = addr;
+      hsel_tb   = 1'b1;
+      hwrite_tb = 1'b0;
+      htrans_tb = 2'b10;
+      hsize_tb  = 3'b010;
+      @(negedge clk_tb);
+      hsel_tb   = 1'b0;
+      htrans_tb = 2'b00;
+      rdata     = hrdata_tb;
+      @(negedge clk_tb);
+    end
+  endtask
+
+  task check_kat_inputs_zero(input string tag);
+    begin
+      if (dut.hwif_out.KAT_MSG_LEN.msg_len.value !== '0 ||
+          dut.hwif_out.KAT_MSG[0].data.value !== '0 ||
+          dut.hwif_out.KAT_MSG[23].data.value !== '0) begin
+        $display("*** ERROR: %s left non-zero KAT input storage (len=0x%0h msg0=0x%08x msg23=0x%08x)",
+                 tag,
+                 dut.hwif_out.KAT_MSG_LEN.msg_len.value,
+                 dut.hwif_out.KAT_MSG[0].data.value,
+                 dut.hwif_out.KAT_MSG[23].data.value);
+        error_ctr = error_ctr + 1;
+      end
+    end
+  endtask
+
+  task run_kat_ahb_lock_test;
+    logic [31:0] rd;
+    begin
+      $display("*** [ahb_lock] Testing KAT scrub, locked word/halfword/byte & alias writes, and mid-KAT lock");
+      reset_dut();
+      ahb_wr_tb(12'h014, 32'h0000_0008, 3'b010); // KAT_MSG_LEN = 8
+      ahb_wr_tb(12'h01c, 32'hA5A5_5A5A, 3'b010); // KAT_MSG[0]
+      ahb_wr_tb(12'h078, 32'h1234_5678, 3'b010); // KAT_MSG[23]
+      // Verify unlocked writes actually populated the registers first
+      if (dut.hwif_out.KAT_MSG_LEN.msg_len.value !== 7'h08 ||
+          dut.hwif_out.KAT_MSG[0].data.value !== 32'hA5A5_5A5A ||
+          dut.hwif_out.KAT_MSG[23].data.value !== 32'h1234_5678) begin
+        $display("*** ERROR: unlocked KAT setup writes did not commit");
+        error_ctr = error_ctr + 1;
+      end
+
+      ahb_wr_tb(12'h0b0, 32'h0000_0006, 3'b010); // AHB_LOCK = MuBi4True
+      @(negedge clk_tb);
+      check_kat_inputs_zero("post-AHB_LOCK scrub");
+      ahb_rd_tb(12'h014, rd);
+      if (rd !== 32'h0) begin
+        $display("*** ERROR: post-AHB_LOCK AHB readback of KAT_MSG_LEN non-zero: 0x%08x", rd);
+        error_ctr = error_ctr + 1;
+      end
+
+      // Sample storage immediately on the negedge right after each write data phase commits
+      // (before any extra idle posedge could mask an accepted write via hwclr), across word,
+      // halfword, byte, unaligned sub-word, and 4-KiB upper-half aliased offsets (0x814..0x878).
+      ahb_wr_tb(12'h014, 32'h0000_007F, 3'b010); check_kat_inputs_zero("locked word 0x014");
+      ahb_wr_tb(12'h014, 32'h0000_007F, 3'b001); check_kat_inputs_zero("locked halfword 0x014");
+      ahb_wr_tb(12'h014, 32'h0000_007F, 3'b000); check_kat_inputs_zero("locked byte 0x014");
+      ahb_wr_tb(12'h015, 32'hFFFF_FFFF, 3'b000); check_kat_inputs_zero("locked subword 0x015");
+      ahb_wr_tb(12'h01c, 32'hDEAD_BEEF, 3'b010); check_kat_inputs_zero("locked word 0x01c");
+      ahb_wr_tb(12'h01c, 32'hDEAD_BEEF, 3'b001); check_kat_inputs_zero("locked halfword 0x01c");
+      ahb_wr_tb(12'h078, 32'hCAFE_BABE, 3'b000); check_kat_inputs_zero("locked byte 0x078");
+      ahb_wr_tb(12'h814, 32'h0000_007F, 3'b010); check_kat_inputs_zero("locked alias 0x814");
+      ahb_wr_tb(12'h81c, 32'hDEAD_BEEF, 3'b010); check_kat_inputs_zero("locked alias 0x81c");
+      ahb_wr_tb(12'h878, 32'hCAFE_BABE, 3'b010); check_kat_inputs_zero("locked alias 0x878");
+
+      // Mid-KAT AHB_LOCK must return cleanly to idle without latching kat_digest_valid
+      reset_dut();
+      ahb_wr_tb(12'h014, 32'h0000_0008, 3'b010);
+      ahb_wr_tb(12'h010, 32'h0000_0001, 3'b010); // KAT_CTRL.start = 1
+      ahb_wr_tb(12'h0b0, 32'h0000_0006, 3'b010); // Lock mid-KAT
+      repeat (50) @(negedge clk_tb);
+      if (dut.state_q !== entropy_combiner_pkg::combiner_st_idle || dut.kat_digest_valid_q !== 1'b0) begin
+        $display("*** ERROR: mid-KAT AHB_LOCK did not return cleanly to idle");
+        error_ctr = error_ctr + 1;
+      end
+      tc_ctr = tc_ctr + 1;
+      reset_dut();
+    end
+  endtask
 
   //----------------------------------------------------------------
   // Global watchdog
