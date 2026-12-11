@@ -610,8 +610,8 @@
     input bit [16-1:0] SOC_STEPPING_ID
     );
         option.per_instance = 1;
-        CPTRA_GENERATION_cp : coverpoint CPTRA_GENERATION;
-        SOC_STEPPING_ID_cp : coverpoint SOC_STEPPING_ID;
+        CPTRA_GENERATION_cp : coverpoint CPTRA_GENERATION; // FIXME
+        SOC_STEPPING_ID_cp : coverpoint SOC_STEPPING_ID; // FIXME
 
     endgroup
 

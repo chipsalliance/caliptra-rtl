@@ -629,6 +629,7 @@ task axi_sha_access_test;
     .resp(resp)
   );
 
+  //TODO add dlen variable
   if ((rdata == 1) & (strap_tb == random_user_tb)) begin
     $display("SHA dlen set to 1 over AXI");
   end
