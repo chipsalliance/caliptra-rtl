@@ -181,7 +181,9 @@ always_comb haddr_o  = initiator1_gnt | (initiator1_data_ph & ~initiator0_gnt) ?
 always_comb htrans_o = initiator1_gnt | (initiator1_data_ph & ~initiator0_gnt) ? initiator1_htrans : initiator0_htrans;
 always_comb hsize_o  = initiator1_gnt | (initiator1_data_ph & ~initiator0_gnt) ? initiator1_hsize : initiator0_hsize;
 always_comb hwrite_o = initiator1_gnt | (initiator1_data_ph & ~initiator0_gnt) ? initiator1_hwrite : initiator0_hwrite;
-always_comb hsel_o   = initiator1_gnt | (initiator1_data_ph & ~initiator0_gnt) ? hsel_i_1 : hsel_i_0;
+// Pending requests retain their accepted select even if the live address has moved.
+always_comb hsel_o   = initiator1_gnt | (initiator1_data_ph & ~initiator0_gnt) ?
+                      (hsel_i_1 | initiator1_pend_addr_ph) : (hsel_i_0 | initiator0_pend_addr_ph);
 always_comb hwdata_o = initiator1_gnt | (initiator1_data_ph & ~initiator0_gnt) ? hwdata_i_1 : hwdata_i_0;
 always_comb hready_o = initiator1_gnt | (initiator1_data_ph & ~initiator0_gnt) ? (hready_i_1 | initiator1_pend_addr_ph) : (hready_i_0 | initiator0_pend_addr_ph);
 
@@ -200,6 +202,8 @@ always_comb hready_o_1 = initiator1_data_ph ? hreadyout_i :
 
 `CALIPTRA_ASSERT_MUTEX(ERR_2TO1MUX_MUTEX_DATA_PH, {initiator0_data_ph,initiator1_data_ph}, hclk, !hreset_n)
 `CALIPTRA_ASSERT_NEVER(ERR_2TO1MUX_BAD_HTRANS, (htrans_o == 2'b01), hclk, !hreset_n)
+`CALIPTRA_ASSERT_NEVER(ERR_2TO1MUX_PEND0_HSEL, initiator0_pend_addr_ph & initiator0_gnt & ~hsel_o, hclk, !hreset_n)
+`CALIPTRA_ASSERT_NEVER(ERR_2TO1MUX_PEND1_HSEL, initiator1_pend_addr_ph & initiator1_gnt & ~hsel_o, hclk, !hreset_n)
 
 //Coverage
 `ifndef VERILATOR
