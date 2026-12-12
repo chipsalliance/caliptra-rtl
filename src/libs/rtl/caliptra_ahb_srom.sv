@@ -18,8 +18,7 @@ module caliptra_ahb_srom
  #(
     parameter AHB_DATA_WIDTH    = 64,
     parameter AHB_ADDR_WIDTH    = 32,
-    parameter CLIENT_ADDR_WIDTH = 32,
-    parameter longint unsigned ROM_BYTE_SIZE = 64'd1 << AHB_ADDR_WIDTH
+    parameter CLIENT_ADDR_WIDTH = 32
 )(
 
     //AMBA AHB Lite INF
@@ -53,20 +52,15 @@ module caliptra_ahb_srom
 /////////////////////////////////
 // Signals
 logic                       sram_error, sram_error_data_ph, sram_error_data_ph_f;
-logic                       ahb_access, address_out_of_range;
-logic                       read_out_of_range_data_ph;
 
 /////////////////////////////////
 // Assignments/Shim logic
-assign ahb_access = hready_i & hsel_i &
-                    (htrans_i inside {2'b10, 2'b11});
-assign address_out_of_range = haddr_i >= ROM_BYTE_SIZE;
-assign cs = ahb_access & ~address_out_of_range;
-assign addr = CLIENT_ADDR_WIDTH'(haddr_i >> $clog2(AHB_DATA_WIDTH/8));
+assign cs = hready_i & hsel_i & htrans_i inside {2'b10, 2'b11};
+assign addr = haddr_i >> $clog2(AHB_DATA_WIDTH/8);
 
-assign sram_error = ahb_access & hwrite_i;
+assign sram_error = cs & hwrite_i; // Error if trying to write to ROM
 
-assign hrdata_o = read_out_of_range_data_ph ? '0 : rdata;
+assign hrdata_o = rdata;
 
 always_comb begin : response_block
     hreadyout_o = 1'b1;
@@ -86,11 +80,9 @@ always_ff @(posedge hclk or negedge hreset_n) begin
     if (~hreset_n) begin
         sram_error_data_ph <= '0;
         sram_error_data_ph_f <= '0;
-        read_out_of_range_data_ph <= '0;
     end else begin
         sram_error_data_ph <= sram_error;
         sram_error_data_ph_f <= sram_error_data_ph;
-        read_out_of_range_data_ph <= ahb_access & hreadyout_o & ~hwrite_i & address_out_of_range;
     end
 end
 

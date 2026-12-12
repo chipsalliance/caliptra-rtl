@@ -1042,7 +1042,7 @@ clk_gate cg (
 
     // Instantiate AHB Lite Address Decoder
 ahb_lite_2to1_mux #(
-    .AHB_LITE_ADDR_WIDTH(`CALIPTRA_AHB_HADDR_SIZE),
+    .AHB_LITE_ADDR_WIDTH(`CALIPTRA_IMEM_BYTE_ADDR_W),
     .AHB_LITE_DATA_WIDTH(`CALIPTRA_IMEM_DATA_WIDTH)
 ) u_ahb_lite_2to1_mux (
     .hclk           (clk_cg),
@@ -1051,7 +1051,7 @@ ahb_lite_2to1_mux #(
     // From Initiator 0
     // Inputs
     .hsel_i_0             (responder_inst[`CALIPTRA_SLAVE_SEL_IMEM].hsel),
-    .haddr_i_0            (responder_inst[`CALIPTRA_SLAVE_SEL_IMEM].haddr),
+    .haddr_i_0            (responder_inst[`CALIPTRA_SLAVE_SEL_IMEM].haddr[`CALIPTRA_IMEM_BYTE_ADDR_W-1:0]),
     .hwdata_i_0           ('0),
     .hwrite_i_0           (responder_inst[`CALIPTRA_SLAVE_SEL_IMEM].hwrite),
     .htrans_i_0           (responder_inst[`CALIPTRA_SLAVE_SEL_IMEM].htrans),
@@ -1064,7 +1064,7 @@ ahb_lite_2to1_mux #(
     // From Initiator 1
     // Inputs
     .hsel_i_1             (1'b1),
-    .haddr_i_1            (ic_haddr),
+    .haddr_i_1            (ic_haddr[`CALIPTRA_IMEM_BYTE_ADDR_W-1:0]),
     .hwdata_i_1           ('0),
     .hwrite_i_1           (ic_hwrite),
     .htrans_i_1           (ic_htrans),
@@ -1080,7 +1080,7 @@ ahb_lite_2to1_mux #(
     .hrdata_i           (imem_hrdata),
     .hreadyout_i        (imem_hreadyout),
     // Outputs
-    .haddr_o            (imem_haddr),
+    .haddr_o            (imem_haddr[`CALIPTRA_IMEM_BYTE_ADDR_W-1:0]),
     .hwdata_o           ( ),
     .hsel_o             (imem_hsel),
     .hwrite_o           (imem_hwrite),
@@ -1091,15 +1091,14 @@ ahb_lite_2to1_mux #(
 
 caliptra_ahb_srom #(
     .AHB_DATA_WIDTH(`CALIPTRA_IMEM_DATA_WIDTH),
-    .AHB_ADDR_WIDTH(`CALIPTRA_AHB_HADDR_SIZE),
-    .CLIENT_ADDR_WIDTH(`CALIPTRA_IMEM_ADDR_WIDTH),
-    .ROM_BYTE_SIZE(`CALIPTRA_IMEM_BYTE_SIZE)
+    .AHB_ADDR_WIDTH(`CALIPTRA_IMEM_BYTE_ADDR_W),
+    .CLIENT_ADDR_WIDTH(`CALIPTRA_IMEM_ADDR_WIDTH)
 ) imem (
 
     //AMBA AHB Lite INF
     .hclk       (clk_cg),
     .hreset_n   (cptra_uc_rst_b),
-    .haddr_i    (imem_haddr),
+    .haddr_i    (imem_haddr[`CALIPTRA_IMEM_BYTE_ADDR_W-1:0]),
     .hwdata_i   (`CALIPTRA_IMEM_DATA_WIDTH'(0)             ),
     .hsel_i     (imem_hsel),
     .hwrite_i   (imem_hwrite),

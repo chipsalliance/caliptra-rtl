@@ -3333,7 +3333,8 @@ mbox_ram1
 caliptra_sram #(
     .DEPTH     (`CALIPTRA_IMEM_DEPTH     ), // Depth in WORDS
     .DATA_WIDTH(`CALIPTRA_IMEM_DATA_WIDTH),
-    .ADDR_WIDTH(`CALIPTRA_IMEM_ADDR_WIDTH)
+    .ADDR_WIDTH(`CALIPTRA_IMEM_ADDR_WIDTH),
+    .ZERO_ON_OOB_READ(1'b1)
 ) imem_inst1 (
     .clk_i   (clk   ),
 
