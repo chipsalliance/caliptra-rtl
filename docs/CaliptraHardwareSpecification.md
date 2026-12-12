@@ -2,7 +2,7 @@
 
 <p style="text-align: center;">Caliptra Hardware Specification</p>
 
-<p style="text-align: center;">Revision 2.2</p>
+<p style="text-align: center;">Revision 2.2.0</p>
 
 <div style="page-break-after: always"></div>
 
@@ -43,9 +43,9 @@ For information on the Caliptra Core, see the [High level architecture](https://
 * [SHA3](#sha3)
 * [ML-KEM](#adams-bridge-kyber-ml-kem)
 
-## Key Caliptra 2.2 Changes
+## Key Caliptra 2.2.0 Changes
 * [Dual-core lockstep (DCLS)](#dual-core-lockstep-dcls)
-* [Key Vault Boot Flow Transition Enforcement](#key-vault-boot-flow-transition-enforcement) (disabled for the v2.2 release; reference only)
+* [Key Vault Boot Flow Transition Enforcement](#key-vault-boot-flow-transition-enforcement) (disabled for the v2.2.0 release; reference only)
 * [ICCM write hash measurement](#iccm-write-hash-measurement-pcr4pcr5)
 * [Dual iTRNG entropy combiner](#dual-itrng-entropy-combiner)
 * HMAC area optimization and multi-block interface updates

@@ -1,6 +1,6 @@
-# Caliptra 2.2 Feature Test Plan
+# Caliptra 2.2.0 Feature Test Plan
 
-This document tracks test content for the following Caliptra 2.2 release features.
+This document tracks test content for the following Caliptra 2.2.0 release features.
 Test listings identify implemented stimulus and expected checks, not recorded
 regression passes or coverage closure. A PASS from a skipped or unsupported
 configuration does not count as feature coverage.

@@ -2,7 +2,7 @@
 
 <p style="text-align: center;">Caliptra Release Checklist</p>
 
-<p style="text-align: center;">Version 2.1</p>
+<p style="text-align: center;">Version 2.2.0</p>
 
 <div style="page-break-after: always"></div>
 
@@ -35,7 +35,7 @@ Non-RTL updates are only applied to the latest patch release. That is, documenta
 
 ## Branches
 
-Each major and minor release is created as a tag on the branch `main` of the caliptra-rtl repository. The tag is created using GitHub's repository release tagging feature, which also generates a zip file containing all of the code and documentation for that release. After tagging the release, any subsequent commits to `main` are pursuant to development efforts on future release versions, so the tagged release must be used to download the official release code.
+Each major and minor release is created as a tag on the branch `main` of the caliptra-rtl repository. The tag is created using GitHub's repository release tagging feature. GitHub's generated source archives do not include submodule contents, so integrators must check out the tag and initialize its pinned submodules recursively as described in the [README](../README.md#release-consumption-and-integration). After tagging the release, any subsequent commits to `main` are pursuant to development efforts on future release versions, so the tagged release must be used to download the official release code.
 
 When necessary, a patch release may be applied retroactively to earlier versions of Caliptra. In this case, a new branch is created to contain the patched code base. Patch release branches follow the naming convention, `patch_v<MAJOR>.<MINOR>`, to indicate which version is being patched. After the patched branch reaches its finalized state, a tag is created on the patch branch to indicate the full version number of that patch. Thus, any patch release is created as a tag on the same branch, with an incrementing patch version number.
 

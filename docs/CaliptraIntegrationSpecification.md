@@ -2,7 +2,7 @@
 
 <p style="text-align: center;">Caliptra Integration Specification</p>
 
-<p style="text-align: center;">Version 2.2</p>
+<p style="text-align: center;">Version 2.2.0</p>
 
 <div style="page-break-after: always"></div>
 
@@ -1040,20 +1040,20 @@ the Adaptive Proportion Symbol test (`ADAPTPS`) and the Repetition Count
 Symbol test (`REPCNTS`), see
 [Adaptive proportion symbol test](#adaptive-proportion-symbol-test).
 
-## entropy_src register changes between Caliptra 2.1 and 2.2
+## entropy_src register changes between Caliptra 2.1 and 2.2.0
 
-Caliptra 2.2 updates `entropy_src` to a newer OpenTitan version. This changes
+Caliptra 2.2.0 updates `entropy_src` to a newer OpenTitan version. This changes
 the `entropy_src` register map.
 
 ### Removed registers
 
 The threshold registers of 2.1 had a `FIPS_THRESH` and a `BYPASS_THRESH`
-field. In 2.2, each test has a single threshold register that is used in FIPS
+field. In 2.2.0, each test has a single threshold register that is used in FIPS
 mode and in bypass mode. The watermark registers of 2.1 are replaced by
 `HT_WATERMARK`, which shows the watermark of the health test selected in
 `HT_WATERMARK_NUM`.
 
-| Register (2.1)          | Replacement in 2.2                         |
+| Register (2.1)          | Replacement in 2.2.0                       |
 | :---------------------- | :----------------------------------------- |
 | `REPCNT_THRESHOLDS`     | `REPCNT_THRESHOLD`                         |
 | `REPCNTS_THRESHOLDS`    | `REPCNTS_THRESHOLD`                        |
@@ -1095,7 +1095,7 @@ mode and in bypass mode. The watermark registers of 2.1 are replaced by
 
 ### Changed fields
 
-| Register              | Field                          | 2.1                    | 2.2                                                                                |
+| Register              | Field                          | 2.1                    | 2.2.0                                                                              |
 | :-------------------- | :----------------------------- | :--------------------- | :--------------------------------------------------------------------------------- |
 | `ALERT_TEST`          | `REGWEN`                       | -                      | [31], RW0C, reset 1. Once cleared, writes to `ALERT_TEST` are ignored until reset. |
 | `HEALTH_TEST_WINDOWS` | `BYPASS_WINDOW`                | In symbols, reset 0x60 | In bits over all tested lines, reset 0x180                                         |
@@ -1108,9 +1108,9 @@ mode and in bypass mode. The watermark registers of 2.1 are replaced by
 * Thresholds: one threshold per test is used in FIPS mode and in bypass mode.
   The thresholds have to be set for the window of the mode that is used.
 * Threshold one-way behavior: in 2.1, the thresholds could only be tightened.
-  In 2.2, this is only the case once `THRESHOLD_ONEWAY` is set.
+  In 2.2.0, this is only the case once `THRESHOLD_ONEWAY` is set.
 * `FIPS_WINDOW` in single-bit mode: in 2.1, the window size was multiplied by
-  4 in single-bit mode. In 2.2, it is used as is (see the note at the
+  4 in single-bit mode. In 2.2.0, it is used as is (see the note at the
   beginning of this chapter).
 * Adaptive Proportion Symbol test: new test (`ADAPTPS`), see
   [Adaptive proportion symbol test](#adaptive-proportion-symbol-test).

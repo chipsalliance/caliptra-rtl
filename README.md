@@ -14,12 +14,17 @@ See the License for the specific language governing permissions and<BR>
 limitations under the License.*_<BR>
 
 # **Caliptra Hands-On Guide** #
-_*Last Update: 2026/11/21*_
+_*Last Update: 2026/12/08*_
 
 ## **Release Consumption and Integration** ##
+Caliptra RTL **2.2.0** release details are in the [release notes](Release_Notes.md#rev-220).
+
 Prior official releases are available at: https://github.com/chipsalliance/caliptra-rtl/releases<br>
 Releases are published as a tag, and also contain downloadable assets (which should not be used).
 Instead of downloading the assets attached to the published release, integrators should consume Caliptra releases by pulling code from the repository at the associated tag, due to https://github.com/chipsalliance/caliptra-rtl/issues/471.
+
+Initialize the submodules pinned by the release tag with
+`git submodule update --init --recursive`.
 
 ## **Tools Used** ##
 
@@ -114,6 +119,7 @@ caliptra-rtl
 |   |-- CaliptraHardwareSpecification.md
 |   |-- CaliptraIntegrationSpecification.md
 |   |-- CaliptraReleaseChecklist.md
+|   |-- Caliptra_Gen2p2_TestPlan.md
 |   |-- Caliptra_TestPlan.xlsx
 |   `-- images
 |-- src
