@@ -297,7 +297,14 @@ Each IP component in the Caliptra system uses a native AHB data width of 32-bits
 
 As a result of this implementation, 64-bit data transfers are not supported on the Caliptra AHB fabric. Firmware running on the internal microprocessor may only access memory and registers using a 32-bit or smaller request size, as 64-bit transfer requests will be corrupted.
 
-All AHB requests internal to Caliptra must be to an address that is aligned to the native data width of 4-bytes. Any AHB read or write by the Caliptra RISC-V processor that is not aligned to this boundary will fail to decode to the targeted register, will fail to write the submitted data, and will return read data of all zeroes. All AHB requests must also use the native size of 4 bytes (encoded in the hsize signal with a value of 2). The only exception to this is when the RISC-V processor performs byte-aligned, single-byte reads to the Mailbox SRAM using the direct-access mechanism described in [SoC Mailbox](#SoC-mailbox). In this case, a byte-aligned address must be accompanied by the correct size indicator for a single-byte access. Read addresses for byte accesses are aligned to the 4-byte boundary in hardware, and will successfully complete with the correct data at the specified byte offset. Direct mode SRAM writes must be 4-bytes in size and must be aligned to the 4-byte boundary. Hardware writes the entire dword of data to the aligned address, so attempts to write a partial word of data may result in data corruption.
+Except for the accesses described below, AHB requests internal to Caliptra must use an address aligned to the native data width of 4 bytes and the native transfer size of 4 bytes (`hsize = 2`). Behavior of unsupported accesses is target-dependent; firmware must not rely on a particular readback value, error response, or absence of side effects.
+
+The supported exceptions are:
+
+- **Mailbox SRAM direct-access reads:** The RISC-V processor may perform byte-aligned, single-byte reads using the direct-access mechanism described in [SoC Mailbox](#SoC-mailbox). A byte-aligned address must be accompanied by the single-byte size indicator (`hsize = 0`). Hardware aligns the read address to the 4-byte boundary, and the processor selects the data at the requested byte offset.
+- **SHA3 message-FIFO writes:** SHA3 message input uses the KMAC [`MSG_FIFO`](#message-fifo) window (`CLP_KMAC_MSG_FIFO_BASE_ADDR`), not the duplicate `CLP_SHA3_MSG_FIFO_BASE_ADDR` window, which is not connected to the hash engine. The KMAC window supports 1-byte, 2-byte, and 4-byte writes (`hsize = 0`, `1`, and `2`, respectively), but the destination address must be 4-byte aligned for all three sizes. Firmware may repeatedly write to the same aligned FIFO address. Firmware must write message bytes after `Start` and before `Process`, following the [software sequence](#software-initiated-sha3-process). Writes before `Start` are discarded and record `ERR_SW_PUSHED_MSGFIFO` in KMAC `ERR_CODE`, even if the AHB transfer completes. During the message-input phase, each write appends only the requested number of message bytes, which hardware packs internally. This allows messages whose length is not a multiple of 4 bytes without adding unwanted padding bytes. This exception applies only to writes to the KMAC `MSG_FIFO`; other SHA3 register accesses must remain 4-byte transfers at 4-byte-aligned addresses, and `MSG_FIFO` is write-only.
+
+Mailbox SRAM direct-access writes must still be 4 bytes in size and aligned to the 4-byte boundary. Hardware writes the entire dword of data to the aligned address, so attempts to write a partial word of data may result in data corruption.
 
 ## Cryptographic subsystem
 
@@ -1132,7 +1139,7 @@ The SHA256 architecture inputs and outputs are described as follows.
 | digest\[255:0\] | output          | The hashed value of the given block.                                                         |
 | digest_valid    | output          | When HIGH, the signal indicates the result is ready.                                         |
 
-\* For more imformation about these inputs, please refer to LMS accelerator section.
+\* For more information about these inputs, please refer to LMS accelerator section.
 
 ### Address map
 
@@ -1585,7 +1592,7 @@ The HMAC_DRBG is embedded into ECC architecture, since there is no address map t
 
 ### SCA countermeasure
 
-For information, see SCA countermeasure in the [HMAC384](#hmac384) section.
+For information, see SCA countermeasure in the [HMAC512/HMAC384](#hmac512hmac384) section.
 
 ## ECC
 
@@ -2001,7 +2008,7 @@ The AES architecture inputs and outputs are described in the following table.
 | TRIGGER.DATA_OUT_CLEAR             | input           | Clears the DATA_OUT registers with pseudo-random data.      |
 | TRIGGER.KEY_IV_DATA_IN_CLEAR       | input           | Clears the Key, IV, and DATA_INT registers with pseudo-random data.      |
 | TRIGGER.START                      | input           | Triggers the encryption/decryption of one data block if in manual operation mode.      |
-| STATUS.ALERT_FATAL_FAULT           | output          | A fatal fault has ocurred and the AES unit needs to be reset.      |
+| STATUS.ALERT_FATAL_FAULT           | output          | A fatal fault has occurred and the AES unit needs to be reset.      |
 | STATUS.ALERT_RECOV_CTRL_UPDATE_ERR | output          | An update error has occurred in the shadowed Control Register. AES operation needs to be restarted by re-writing the Control Register.      |
 | STATUS.INPUT_READY                 | output          | The AES unit is ready to receive new data input via the DATA_IN registers.      |
 | STATUS.OUTPUT_VALID                | output          | The AES unit has alid output data.      |
@@ -2059,7 +2066,7 @@ We use them to increase our confidence in our SCA countermeasures and to close c
 
 ##### Prerequisites
 
-The [Alma-based formal masking verification flow together with a Howto](https://github.com/vogelpi/opentitan/tree/aes-gcm-review/hw/ip/aes/pre_sca/alma#readme) (including installation instructions) as well an [open source Yosys synthesis flow](https://github.com/vogelpi/opentitan/tree/aes-gcm-review/hw/ip/aes/pre_syn) are available open soure.
+The [Alma-based formal masking verification flow together with a Howto](https://github.com/vogelpi/opentitan/tree/aes-gcm-review/hw/ip/aes/pre_sca/alma#readme) (including installation instructions) as well as an [open source Yosys synthesis flow](https://github.com/vogelpi/opentitan/tree/aes-gcm-review/hw/ip/aes/pre_syn) are available open source.
 The tool can both run on generic Yosys netlists or on proprietary and technology-specific netlists.
 For the latter, a [slightly modified verification flow with an additional translation step](https://github.com/vogelpi/opentitan/tree/aes-gcm-review/hw/ip/aes/pre_sca/alma_post_syn#readme) is required.
 To verify the GHASH SCA countermeasure, the generic flow was used with the following tool versions:
