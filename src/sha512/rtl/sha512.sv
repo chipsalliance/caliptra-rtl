@@ -348,13 +348,17 @@ module sha512
     hwif_in.SHA512_KV_WR_STATUS.READY.next = kv_dest_ready;
     //Set valid when fsm is done
     hwif_in.SHA512_VAULT_RD_STATUS.VALID.hwset = kv_src_done;
-    hwif_in.SHA512_KV_WR_STATUS.VALID.hwset = kv_dest_done;
+    //hwset has priority over hwclr, so mask it on zeroize: a zeroize in the
+    //KV_DONE cycle must not leave VALID set
+    hwif_in.SHA512_KV_WR_STATUS.VALID.hwset = kv_dest_done & ~zeroize_reg;
     //reset valid when fsm is started
     hwif_in.SHA512_VAULT_RD_STATUS.VALID.hwclr = kv_read_ctrl_reg.read_en;
-    hwif_in.SHA512_KV_WR_STATUS.VALID.hwclr = kv_write_ctrl_reg.write_en;
+    hwif_in.SHA512_KV_WR_STATUS.VALID.hwclr = kv_write_ctrl_reg.write_en | zeroize_reg;
     //clear en when busy
     hwif_in.SHA512_VAULT_RD_CTRL.read_en.hwclr = ~kv_src_ready;
-    hwif_in.SHA512_KV_WR_CTRL.write_en.hwclr = ~kv_dest_ready;
+    //also clear write en on zeroize, so an operation that never reached LAST
+    //cannot leave the KV write request armed for the next operation
+    hwif_in.SHA512_KV_WR_CTRL.write_en.hwclr = ~kv_dest_ready | zeroize_reg;
 
     gen_hash_start = hwif_out.SHA512_GEN_PCR_HASH_CTRL.START.value & ~pcr_hash_extend_ip & ~init_lock;
     hwif_in.SHA512_GEN_PCR_HASH_STATUS.READY.next = ~pcr_hash_extend_ip & ready_reg;
