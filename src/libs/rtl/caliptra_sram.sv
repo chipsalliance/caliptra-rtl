@@ -16,6 +16,7 @@ module caliptra_sram #(
      parameter DEPTH      = 64
     ,parameter DATA_WIDTH = 32
     ,parameter ADDR_WIDTH = $clog2(DEPTH)
+    ,parameter bit ZERO_ON_OOB_READ = 1'b0
 
     )
     (
@@ -41,8 +42,12 @@ module caliptra_sram #(
             end
         end
         if (cs_i & ~we_i) begin
-            for (int i = 0; i < NUM_BYTES; i++) begin
-                rdata_o[i*8 +: 8] <= ram[addr_i][i];
+            if (ZERO_ON_OOB_READ && (addr_i >= DEPTH)) begin
+                rdata_o <= '0;
+            end else begin
+                for (int i = 0; i < NUM_BYTES; i++) begin
+                    rdata_o[i*8 +: 8] <= ram[addr_i][i];
+                end
             end
         end
         else begin

@@ -147,13 +147,13 @@ comparison of key contents.
 | `smoke_test_kv_len_mismatch_abr` | Randomized | ML-DSA seed and ML-KEM seed lengths |
 | `smoke_test_kv_len_mismatch_dma` | Incomplete | Skeleton only: no key-release trigger or checked counter comparison; not credited as length-mismatch coverage |
 | `smoke_test_kv_swwe_lock` | Directed | Busy HMAC/ECC KV control writes are blocked; idle writes and PCR hash-extend control protection |
-| `smoke_test_kv_wr_ctrl_zeroize` | Directed | HMAC/ECC zeroize clears stale KV write controls/VALID before the next operation |
+| `smoke_test_kv_wr_ctrl_zeroize` | Directed | HMAC/ECC/SHA512 zeroize clears stale KV write controls/VALID before the next operation |
 | `smoke_test_kv_lock_use_mid_read` | Directed | Set lock_use after starting a HMAC key read; require a read error and sticky lock |
 | `smoke_test_kv_mldsa` / `smoke_test_mldsa_kv_ocp_progress` / `smoke_test_mlkem_kv_ocp_progress` | Compatibility | Existing KV-seed flows inherit checked success/error status and engine-not-started checks after rejected reads |
 | `smoke_test_kv_rules_ocp_lock` | Compatibility | Existing HMAC/ML-KEM cross-region flows inherit strict KV read-status and rejected-read readiness checks |
 
 The HMAC length test covers KEY reads, not BLOCK-length rejection. The write-control
-zeroize test covers HMAC and ECC, not AES. The mid-read test's transaction timing
+zeroize test covers HMAC, ECC and SHA512, not AES. The mid-read test's transaction timing
 must be confirmed with the bench/assertions; software delay alone does not prove
 the lock changed during an active transfer.
 
