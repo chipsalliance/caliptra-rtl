@@ -195,6 +195,9 @@ The table below details the interface required for each SRAM. Driver direction i
 | jtag_tdi | 1 | Input | Synchronous to jtag_tck | |
 | jtag_trst_n | 1 | Input | Asynchronous assertion<br>Synchronous deassertion to jtag_tck | |
 | jtag_tdo | 1 | Output | Synchronous to jtag_tck | |
+| jtag_tdoEn | 1 | Output | Synchronous to jtag_tck<br>Asynchronously forced low when jtag_trst_n is asserted | Active-high TDO output enable. High in the TAP Shift-IR and Shift-DR states; low otherwise. Use it to control a pad tri-state buffer or a chain-level TDO mux. |
+
+Connect `jtag_tdoEn` to the TDO pad output-enable control, with any required polarity conversion, or preserve its behavior through the SoC's JTAG routing logic. Caliptra exports `jtag_tdo` and `jtag_tdoEn` separately; the integrator must implement the inactive drive state (high impedance for a tri-state pad) outside Caliptra when its TDO output is not enabled.
 
 *Table 10: RISC-V Trace interface*
 Trace ports have been directly connected from Caliptra's instance of the VeeR-EL2 RISC-V core to the top-level. However, use of these ports has not been validated. Integrators shall leave these ports unconnected. Support for these ports may be added in a future release.
