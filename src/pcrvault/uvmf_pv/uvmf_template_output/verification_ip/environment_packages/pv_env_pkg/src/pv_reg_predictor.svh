@@ -86,10 +86,6 @@ class pv_reg_predictor#(type BUSTYPE=int) extends uvm_reg_predictor #(.BUSTYPE(B
         //derive corresponding CTRL reg info
         //-----------------------------------------------
         if (rw.kind == UVM_WRITE) begin
-            //Read val_reg - TODO: needed?
-            val_reg = map.get_reg_by_offset('h1_0000);
-            val_reg_data = val_reg.get();
-
             //TODO: how can writes be delayed by a clock to mimic design?
             //PCR regs are always written, no locks or clear_secrets to block writes
             
