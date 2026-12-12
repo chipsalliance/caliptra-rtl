@@ -178,6 +178,7 @@ module soc_ifc_tb
 
   logic clear_obf_secrets;
   logic scan_mode; 
+  cptra_hw_fatal_error_t cptra_hw_fatal_errors_tb;
 
  logic aes_input_ready;
  logic aes_output_valid;
@@ -446,7 +447,7 @@ module soc_ifc_tb
              .ss_key_release_key_size(),
 
              // Dual iTRNG enable strap in / register value out
-             .dual_itrng_en(1'b0),
+             .dual_itrng_en(dual_itrng_en_tb),
              .dual_itrng_en_o(),
 
              // DCLS enable
@@ -482,7 +483,7 @@ module soc_ifc_tb
              .rdc_clk_dis(),
              .fw_update_rst_window(),
 
-             .cptra_hw_fatal_errors('0),
+             .cptra_hw_fatal_errors(cptra_hw_fatal_errors_tb),
 
              .cptra_uncore_dmi_reg_en     ( 1'h0),
              .cptra_uncore_dmi_reg_wr_en  ( 1'h0),
@@ -651,6 +652,14 @@ module soc_ifc_tb
       $display("SocRegisters finished executing new()");
       fork
         forever begin
+          @(negedge clk_tb);
+          if (cptra_noncore_rst_b_tb && !dut.fw_update_rst_window &&
+              cptra_hw_fatal_errors_tb.rv_dcls_error)
+            update_exp_regval("CPTRA_HW_ERROR_FATAL",
+                socregs.get_exp_regval("CPTRA_HW_ERROR_FATAL") |
+                `SOC_IFC_REG_CPTRA_HW_ERROR_FATAL_RV_DCLS_ERR_MASK, SET_DIRECT);
+        end
+        forever begin
           @(default_clk);
           if (default_clk.iccm_unlock) begin
             // Apply after DUT NBA updates; same-edge bus reads keep pre-clear expectations.
@@ -805,6 +814,8 @@ module soc_ifc_tb
       clk_tb        = 0;
       cptra_pwrgood_tb = 0;
       cptra_rst_b_tb    = 0;
+      cptra_hw_fatal_errors_tb = '0;
+      dual_itrng_en_tb = 1'b0;
 
       haddr_i_tb      = 'Z;
       hwdata_i_tb     = 'Z;
@@ -1593,7 +1604,7 @@ module soc_ifc_tb
         end else 
           $error("TB ERROR. Unsupported access modifier %s", modifier.name()); 
 
-        sb.record_entry(wrtrans, modifier, pfx);
+        sb.record_entry(wrtrans, modifier, pfx, axi_user);
       end
     endtask // write_reg_trans
 
@@ -1859,6 +1870,7 @@ module soc_ifc_tb
   `include "ss_strap_reg_reset_test.svh"
   `include "ss_soc_dbg_unlock_level_test.svh"
   `include "dcls_hw_config_test.svh"
+  `include "soc_reg_access_reset_test.svh"
 //----------------------------------------------------------------
 
 
@@ -1993,6 +2005,15 @@ module soc_ifc_tb
           set_security_state_byname("RANDOM");
           sim_dut_init(.drive_straps(1'b1));
           ss_strap_reg_wrmrst_test();
+
+        end else if (soc_ifc_testname == "stash_bank_test" ||
+                     soc_ifc_testname == "soc_reg_access_reset_test") begin
+          set_security_state('{device_lifecycle: DEVICE_PRODUCTION, debug_locked: DEBUG_LOCKED});
+          sim_dut_init();
+          if (soc_ifc_testname == "stash_bank_test")
+            stash_bank_test();
+          else
+            soc_reg_access_reset_test();
 
         end else if (soc_ifc_testname == "dcls_hw_config_test") begin
           set_security_state('{device_lifecycle: DEVICE_PRODUCTION, debug_locked: DEBUG_LOCKED});

@@ -50,6 +50,7 @@ package soc_ifc_tb_pkg;
   logic        ss_debug_intent_tb;
   logic        ocp_lock_en_tb;
   logic        dcls_en_tb;
+  logic        dual_itrng_en_tb = 1'b0;
 
   // ================================================================================ 
   // Type declarations 
@@ -96,6 +97,9 @@ package soc_ifc_tb_pkg;
   // Index mapping: [0]=FMC_START, [1]=FMC_END, [2]=RT_START, [3]=RT_END
   logic [3:0] iccm_shadow_phase;           // per-register phase (0=staged, 1=commit)
   dword_t     iccm_shadow_staged [4];      // staged value from phase-0 write
+  bit [7:0]   stash_slot_locks;
+  bit         stash_end;
+  bit         stash_cptra_lock;
 
   typedef word_addr_t word_addrq_t [$];  
 
@@ -152,7 +156,8 @@ package soc_ifc_tb_pkg;
     "INTERNAL_OBF_KEY"                      : 8,
     "SS_STRAP_GENERIC"                      : 4 ,
     "SS_SOC_DBG_UNLOCK_LEVEL"               : 2, 
-    "SS_GENERIC_FW_EXEC_CTRL"               : 4
+    "SS_GENERIC_FW_EXEC_CTRL"               : 4,
+    "STASH_BANK_SLOT_DATA"                  : soc_ifc_pkg::SOC_IFC_STASH_NUM_SLOT_DATA
   };
 
 
@@ -283,7 +288,13 @@ package soc_ifc_tb_pkg;
     "INTERNAL_ICCM_RT_START_ADDR"                   : SOCIFC_BASE + `SOC_IFC_REG_INTERNAL_ICCM_RT_START_ADDR,                          // 0x658      Shadow: RT start addr
     "INTERNAL_ICCM_RT_END_ADDR"                     : SOCIFC_BASE + `SOC_IFC_REG_INTERNAL_ICCM_RT_END_ADDR,                            // 0x65c      Shadow: RT end addr
     "INTERNAL_ICCM_REGION_LOCK"                     : SOCIFC_BASE + `SOC_IFC_REG_INTERNAL_ICCM_REGION_LOCK,                            // 0x660      ICCM Region Lock
+    "INTERNAL_TRACE_CTRL"                           : SOCIFC_BASE + `SOC_IFC_REG_INTERNAL_TRACE_CTRL,
     "INTERNAL_CSR_HMAC_KEY_LOCK"                    : SOCIFC_BASE + `SOC_IFC_REG_INTERNAL_CSR_HMAC_KEY_LOCK,                           // 0x668      CSR HMAC Key Lock
+    "STASH_BANK_SLOT_DATA"                          : SOCIFC_BASE + `SOC_IFC_REG_STASH_BANK_SLOT_DATA_0,
+    "STASH_BANK_SOC_LOCK"                           : SOCIFC_BASE + `SOC_IFC_REG_STASH_BANK_SOC_LOCK,
+    "STASH_END_STASH"                               : SOCIFC_BASE + `SOC_IFC_REG_STASH_END_STASH,
+    "STASH_BANK_CPTRA_LOCK"                         : SOCIFC_BASE + `SOC_IFC_REG_STASH_BANK_CPTRA_LOCK,
+    "STASH_BANK_STATUS"                             : SOCIFC_BASE + `SOC_IFC_REG_STASH_BANK_STATUS,
     // SoC IFC Interrupt Block Register 
     "INTR_BRF_GLOBAL_INTR_EN_R"                     : SOCIFC_BASE + `SOC_IFC_REG_INTR_BLOCK_RF_GLOBAL_INTR_EN_R,                       // 0x800
     "INTR_BRF_ERROR_INTR_EN_R"                      : SOCIFC_BASE + `SOC_IFC_REG_INTR_BLOCK_RF_ERROR_INTR_EN_R,                        // 0x804
@@ -547,6 +558,7 @@ package soc_ifc_tb_pkg;
     "INTERNAL_ICCM_RT_START_ADDR"                      : `SOC_IFC_REG_INTERNAL_ICCM_RT_START_ADDR_ADDR_MASK,
     "INTERNAL_ICCM_RT_END_ADDR"                        : `SOC_IFC_REG_INTERNAL_ICCM_RT_END_ADDR_ADDR_MASK,
     "INTERNAL_ICCM_REGION_LOCK"                        : `SOC_IFC_REG_INTERNAL_ICCM_REGION_LOCK_LOCK_MASK,
+    "INTERNAL_TRACE_CTRL"                              : `SOC_IFC_REG_INTERNAL_TRACE_CTRL_TRACE_SHADOW_CORE_SEL_MASK,
     "INTERNAL_CSR_HMAC_KEY_LOCK"                       : `SOC_IFC_REG_INTERNAL_CSR_HMAC_KEY_LOCK_LOCK_MASK,
     "INTERNAL_FW_UPDATE_RESET"                         : `SOC_IFC_REG_INTERNAL_FW_UPDATE_RESET_CORE_RST_MASK,
     "INTERNAL_FW_UPDATE_RESET_WAIT_CYCLES"             : `SOC_IFC_REG_INTERNAL_FW_UPDATE_RESET_WAIT_CYCLES_WAIT_CYCLES_MASK,
@@ -709,6 +721,23 @@ package soc_ifc_tb_pkg;
     return _soc_register_mask_dict.exists(addr_name) ? _soc_register_mask_dict[addr_name] : 32'hffff_ffff; 
 
   endfunction // get_mask
+
+  function automatic bit stash_user_allowed(dword_t user_value);
+    dword_t resolved_user;
+    if (user_value === soc_ifc_pkg::CPTRA_DEF_MBOX_VALID_AXI_USER)
+      return 1'b1;
+    for (int user_index = 0; user_index < 5; user_index++) begin
+      if (soc_ifc_pkg::CPTRA_SET_MBOX_AXI_USER_INTEG[user_index])
+        resolved_user = soc_ifc_pkg::CPTRA_MBOX_VALID_AXI_USER[user_index];
+      else if (_exp_register_data_dict[$sformatf("CPTRA_MBOX_AXI_USER_LOCK%0d", user_index)])
+        resolved_user = _exp_register_data_dict[$sformatf("CPTRA_MBOX_VALID_AXI_USER%0d", user_index)];
+      else
+        resolved_user = soc_ifc_pkg::CPTRA_DEF_MBOX_VALID_AXI_USER;
+      if (user_value === resolved_user)
+        return 1'b1;
+    end
+    return 1'b0;
+  endfunction
 
 
   function dword_t get_initval(string addr_name);
@@ -878,11 +907,16 @@ package soc_ifc_tb_pkg;
 
     begin
       exp_cptra_hw_config = get_initval("CPTRA_HW_CONFIG");
-      // Clear the previous DCLS value before sampling the requested enable.
-      exp_cptra_hw_config &= ~dword_t'(`SOC_IFC_REG_CPTRA_HW_CONFIG_DCLS_EN_MASK);
+      exp_cptra_hw_config &= ~dword_t'(`SOC_IFC_REG_CPTRA_HW_CONFIG_DCLS_EN_MASK |
+                                     `SOC_IFC_REG_CPTRA_HW_CONFIG_OCP_LOCK_MODE_EN_MASK |
+                                     `SOC_IFC_REG_CPTRA_HW_CONFIG_DUAL_ITRNG_EN_MASK);
       exp_cptra_hw_config |= dcls_en_tb ? dword_t'(`SOC_IFC_REG_CPTRA_HW_CONFIG_DCLS_EN_MASK) : dword_t'(0);
       if (subsystem_mode_tb && ocp_lock_en_tb === 1'b1)
         exp_cptra_hw_config |= dword_t'(`SOC_IFC_REG_CPTRA_HW_CONFIG_OCP_LOCK_MODE_EN_MASK);
+`ifdef CALIPTRA_INTERNAL_TRNG
+      if (subsystem_mode_tb && dual_itrng_en_tb === 1'b1)
+        exp_cptra_hw_config |= dword_t'(`SOC_IFC_REG_CPTRA_HW_CONFIG_DUAL_ITRNG_EN_MASK);
+`endif
       if (subsystem_mode_tb)
         _soc_register_initval_ss_dict["CPTRA_HW_CONFIG"] = exp_cptra_hw_config;
       else
@@ -905,7 +939,8 @@ package soc_ifc_tb_pkg;
   endfunction // update_SS_STRAPS
 
 
-  function void update_exp_regval(string addr_name, dword_t indata, access_t modify, string pfx="DEFAULT");
+  function void update_exp_regval(string addr_name, dword_t indata, access_t modify,
+                                 string pfx="DEFAULT", dword_t axi_user=32'hffff_ffff);
     // "expected" model of register. Read-modify-write model 
    
     word_addr_t addr; 
@@ -917,6 +952,7 @@ package soc_ifc_tb_pkg;
     string axi_user_lock_regname; 
     int axi_user_locked, owner_pk_hash_locked, aux_pk_hash_locked, fuses_locked, lock_mask, iccm_locked, iccm_region_locked, cap_locked;
     int shidx;
+    int stash_slot;
     string mask_name; 
 
     dword_t sscode;
@@ -993,7 +1029,33 @@ package soc_ifc_tb_pkg;
 
       // handle wide registers first, then normal sized ones
 
-      if (str_startswith(addr_name, "CPTRA_TRNG_DATA"))
+      if (str_startswith(addr_name, "STASH_")) begin
+        exp_data = '0;
+        if (str_startswith(addr_name, "STASH_BANK_SLOT_DATA")) begin
+          stash_slot = int'((addr - SOCIFC_BASE - `SOC_IFC_REG_STASH_BANK_SLOT_DATA_0) / 4) /
+                       soc_ifc_pkg::SOC_IFC_STASH_DWORDS_PER_SLOT;
+          exp_data = curr_data;
+          if (modify == SET_AXI && stash_user_allowed(axi_user) &&
+              (!subsystem_mode_tb || stash_slot == 0) &&
+              !stash_slot_locks[stash_slot] && !stash_end && !stash_cptra_lock)
+            exp_data = indata;
+        end else if (addr_name == "STASH_BANK_SOC_LOCK") begin
+          if (modify == SET_AXI && stash_user_allowed(axi_user) && !stash_end && !stash_cptra_lock)
+            stash_slot_locks |= 8'(indata) & (subsystem_mode_tb ? 8'h01 : 8'hff);
+        end else if (addr_name == "STASH_END_STASH") begin
+          if (modify == SET_AXI && stash_user_allowed(axi_user) && !stash_cptra_lock)
+            stash_end |= indata[0];
+        end else if (addr_name == "STASH_BANK_CPTRA_LOCK") begin
+          if (modify == SET_AHB)
+            stash_cptra_lock |= indata[0];
+        end
+        _exp_register_data_dict["STASH_BANK_STATUS"] =
+            {22'b0, stash_cptra_lock, stash_end, stash_slot_locks};
+        if (addr_name == "STASH_BANK_STATUS")
+          exp_data = _exp_register_data_dict["STASH_BANK_STATUS"];
+      end
+
+      else if (str_startswith(addr_name, "CPTRA_TRNG_DATA"))
         exp_data = ahb_rodata | axi_indata;  // ahb-RO
 
       else if (str_startswith(addr_name, "CPTRA_FW_REV_ID")) begin
@@ -1270,6 +1332,7 @@ package soc_ifc_tb_pkg;
           // W1S from AHB only (SoC writes rejected); cleared by warm/cold reset,
           // retained across firmware-update reset.
           "INTERNAL_CSR_HMAC_KEY_LOCK"                        : exp_data = curr_data | (ahb_indata & get_mask(addr_name));
+          "INTERNAL_TRACE_CTRL"                              : exp_data = (ahb_indata & get_mask(addr_name)) | axi_rodata;
 
           "INTERNAL_FW_UPDATE_RESET"                        : begin
             exp_data = ahb_indata & get_mask(addr_name) | axi_rodata; 
@@ -1582,6 +1645,9 @@ package soc_ifc_tb_pkg;
 
     begin
       $display ("** Clearing all expected reg values for cold reset **");
+      stash_slot_locks = '0;
+      stash_end = 1'b0;
+      stash_cptra_lock = 1'b0;
       foreach (_soc_register_dict[rname]) begin
         _exp_register_data_dict[rname] = get_initval(rname); 
         $display("TB DEBUG: Init value for %s: 0x%x", rname, _exp_register_data_dict[rname]);
@@ -1601,6 +1667,9 @@ package soc_ifc_tb_pkg;
     
     begin
       $display ("** Updating expected reg values for warm reset **");
+      stash_slot_locks = '0;
+      stash_end = 1'b0;
+      stash_cptra_lock = 1'b0;
 
       foreach (_soc_register_dict[rname]) begin
         wrmrst_pfx_match = 0;
@@ -2012,7 +2081,8 @@ package soc_ifc_tb_pkg;
 
     extern function new();
     extern function void record_reset_values(tid, access_t modify); 
-    extern function void record_entry(WordTransaction transaction, access_t modify, string pfx="DEFAULT"); 
+    extern function void record_entry(WordTransaction transaction, access_t modify,
+                                     string pfx="DEFAULT", dword_t axi_user=32'hffff_ffff);
     extern function intpair_t find_matching_transaction(word_addr_t addr, int tid); 
     extern function int check_entry(WordTransaction transaction);
     extern function int check_entry_inrange(WordTransaction transaction, int minval, int maxval);
@@ -2066,7 +2136,8 @@ package soc_ifc_tb_pkg;
   endfunction  // record_reset_vaules
 
 
-  function void RegScoreboard::record_entry(WordTransaction transaction, access_t modify, string pfx="DEFAULT"); 
+  function void RegScoreboard::record_entry(WordTransaction transaction, access_t modify,
+                                          string pfx="DEFAULT", dword_t axi_user=32'hffff_ffff);
     // NOTE. when an entry is recorded, instead of storing the transaction
     // the expected data is stored, so that comparison can be made later on  
     // for a previous 'tid'.
@@ -2081,10 +2152,7 @@ package soc_ifc_tb_pkg;
     string addr_name;
 
     addr_name = _imap_soc_register_dict[addr];
-    if(pfx.compare("DEFAULT") == 0)
-      update_exp_regval(addr_name, data, modify);
-    else
-      update_exp_regval(addr_name, data, modify, pfx);
+    update_exp_regval(addr_name, data, modify, pfx, axi_user);
 
     exp_data = _exp_register_data_dict[addr_name];
 

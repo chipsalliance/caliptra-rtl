@@ -5,6 +5,9 @@ contents:
   - tests:
       tags: ["L0", "directed", "SOC_IFC"]
       paths:
+        - ${CALIPTRA_ROOT}/src/soc_ifc/stimulus/tests/directed/stash_bank_test.yml
+        - ${CALIPTRA_ROOT}/src/soc_ifc/stimulus/tests/directed/soc_reg_access_reset_test.yml
+        - ${CALIPTRA_ROOT}/src/soc_ifc/stimulus/tests/directed/dcls_hw_config_test.yml
         - ${CALIPTRA_ROOT}/src/soc_ifc/stimulus/tests/directed/soc_ifc_test.yml 
         - ${CALIPTRA_ROOT}/src/soc_ifc/stimulus/tests/directed/fuse_reg_pauser_test.yml
         - ${CALIPTRA_ROOT}/src/soc_ifc/stimulus/tests/directed/fuse_reg_prod_test.yml 
