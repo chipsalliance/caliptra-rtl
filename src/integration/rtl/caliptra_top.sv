@@ -1069,7 +1069,7 @@ ahb_lite_2to1_mux #(
     .hwrite_i_1           (ic_hwrite),
     .htrans_i_1           (ic_htrans),
     .hsize_i_1            (ic_hsize),
-    .hready_i_1           (ic_hready),
+    .hready_i_1           (1'b1),
     // Outputs
     .hresp_o_1            (ic_hresp),
     .hready_o_1           (ic_hready),
