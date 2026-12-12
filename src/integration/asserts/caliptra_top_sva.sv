@@ -1606,7 +1606,7 @@ module caliptra_top_sva
   else $display("SVA ERROR: SHA512 KV write_entry changed while engine busy");
 
   // What: SHA512 KV WR_CTRL write_en must not be SW-re-enabled while busy
-  // Note: write_en.hwclr = ~kv_dest_ready legitimately clears 1→0; only 0→1 is an attack
+  // Note: write_en.hwclr = (~kv_dest_ready | zeroize) legitimately clears 1→0; only 0→1 is an attack
   Sha512KvWrEnNoRiseWhileBusy_A: assert property (
       @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
       $past(~`SHA512_PATH.ready_reg || ~`SHA512_PATH.kv_dest_ready || `SHA512_PATH.gen_hash_ip) &&
@@ -1651,6 +1651,25 @@ module caliptra_top_sva
          `AES_CLP_PATH.aes_clp_reg_inst.hwif_in.AES_KV_WR_CTRL.write_en.swwe)) |=>
       !`AES_CLP_PATH.kv_write_ctrl_reg.write_en)
   else $display("SVA ERROR: AES KV write_en not cleared by zeroize");
+
+  // SHA512 only runs the KV write FSM on LAST, so an operation abandoned before
+  // LAST leaves write_en armed in the same way as a failed HMAC/ECC operation.
+  Sha512KvWrEnClearedByZeroize_A: assert property (
+      @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
+      (`SHA512_PATH.zeroize_reg &&
+       !(`SHA512_PATH.i_sha512_reg.decoded_reg_strb.SHA512_KV_WR_CTRL &&
+         `SHA512_PATH.i_sha512_reg.decoded_req_is_wr &&
+         `SHA512_PATH.i_sha512_reg.hwif_in.SHA512_KV_WR_CTRL.write_en.swwe)) |=>
+      !`SHA512_PATH.kv_write_ctrl_reg.write_en)
+  else $display("SVA ERROR: SHA512 KV write_en not cleared by zeroize");
+
+  // VALID is SW read-only; zeroize must clear it even when the KV write FSM
+  // reports done in the same cycle.
+  Sha512KvWrStatusValidClearedByZeroize_A: assert property (
+      @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
+      `SHA512_PATH.zeroize_reg |=>
+      !`SHA512_PATH.i_sha512_reg.field_storage.SHA512_KV_WR_STATUS.VALID.value)
+  else $display("SVA ERROR: SHA512 KV_WR_STATUS.VALID not cleared by zeroize");
 
   // ===========================================================================
   // KV Read Client Error Code Priority Assertion
