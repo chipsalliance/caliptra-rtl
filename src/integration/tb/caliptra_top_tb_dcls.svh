@@ -264,7 +264,7 @@ task automatic dcls_wait_fatal;
         end
     end
     dcls_assets_prepared = 0;
-    $display("DCLS: fatal bit 7/output and secret/KV clearing verified");
+    $display("DCLS: bit 7 and secret/KV clearing verified");
 endtask
 
 task automatic dcls_clear_status(input bit expected_fatal_output);
@@ -286,7 +286,7 @@ task automatic dcls_warm_reset(input bit retained_status);
     dcls_wait_boot(previous_boot);
     dcls_check_config(dcls_en);
     dcls_check_status(retained_status, 0);
-    $display("DCLS: warm reset retained status=%0d and cleared fatal output", retained_status);
+    $display("DCLS: warm reset retained status=%0d and cleared reg", retained_status);
 endtask
 
 task automatic dcls_power_reset;
@@ -330,7 +330,7 @@ task automatic dcls_core_reset(input bit status, input bit fatal_output);
     if (`DCLS_LS.dbg_detected !== el2_mubi_pkg::El2MuBiFalse)
         $fatal(1, "DCLS: core reset did not clear debug history");
     dcls_check_status(status, fatal_output);
-    $display("DCLS: core reset rearmed debug qualification and preserved fatal state");
+    $display("DCLS: core reset rearmed debug qualification and preserved latched DCLS status/output");
 endtask
 
 task automatic dcls_debug_enter;

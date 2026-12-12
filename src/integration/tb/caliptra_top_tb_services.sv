@@ -3333,7 +3333,8 @@ mbox_ram1
 caliptra_sram #(
     .DEPTH     (`CALIPTRA_IMEM_DEPTH     ), // Depth in WORDS
     .DATA_WIDTH(`CALIPTRA_IMEM_DATA_WIDTH),
-    .ADDR_WIDTH(`CALIPTRA_IMEM_ADDR_WIDTH)
+    .ADDR_WIDTH(`CALIPTRA_IMEM_ADDR_WIDTH),
+    .ZERO_ON_OOB_READ(1'b1)
 ) imem_inst1 (
     .clk_i   (clk   ),
 
@@ -3864,7 +3865,7 @@ $fwrite(fd, "\n");
 
 endfunction
 
-function void read_line(int fd, int bit_length_words, ref bit [31:0] array []);
+function automatic void read_line(int fd, int bit_length_words, ref bit [31:0] array []);
 string line;
 int words_read;
 bit [31:0] word;
