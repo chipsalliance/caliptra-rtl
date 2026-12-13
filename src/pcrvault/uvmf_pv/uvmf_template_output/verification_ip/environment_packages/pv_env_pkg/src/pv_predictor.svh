@@ -59,10 +59,6 @@ class pv_predictor #(
   // Instantiate a handle to the configuration of the environment in which this component resides
   CONFIG_T configuration;
 
-  //TODO: Add to predictor class level param inputs?
-  localparam CLP_DEBUG_MODE_PV_0 = 32'hAAAA_AAAA;
-  localparam CLP_DEBUG_MODE_PV_1 = 32'h5555_5555;
-
   // Instantiate the analysis exports
   uvm_analysis_imp_pv_rst_agent_ae #(pv_rst_transaction, pv_predictor #(
                               .CONFIG_T(CONFIG_T),

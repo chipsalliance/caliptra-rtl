@@ -228,7 +228,6 @@ always_comb begin
   end
 end
 
-//TODO: flow_done also?
 always_comb begin
   for (int dword = 0; dword < IV_NO; dword++) begin
     hwif_in.DOE_IV[dword].IV.hwclr = zeroize;

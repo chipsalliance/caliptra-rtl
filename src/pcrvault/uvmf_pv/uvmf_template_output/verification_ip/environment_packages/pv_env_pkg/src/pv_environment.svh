@@ -266,7 +266,7 @@ class pv_environment  extends uvmf_environment_base #(
       //qvip_ahb_lite_slave_subenv.ahb_lite_slave_0.monitored_ap.connect(reg_predictor.bus_in);
 
       //Bus connections:
-      qvip_ahb_lite_slave_subenv.ahb_lite_slave_0.ap["burst_transfer"].connect(ahb_reg_predictor.bus_in); //TODO burst transfer?
+      qvip_ahb_lite_slave_subenv.ahb_lite_slave_0.ap["burst_transfer"].connect(ahb_reg_predictor.bus_in);
 
       pv_sha512_write_agent.monitored_ap.connect(sha512_write_reg_predictor.bus_in);
 

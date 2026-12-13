@@ -197,7 +197,6 @@ class kv_reg_predictor#(type BUSTYPE=int) extends uvm_reg_predictor #(.BUSTYPE(B
             //If lock_wr, lock_use, debug mode or clear secrets is enabled, do not write to reg model
 
             //TODO: Revisit lock and clear condition
-            //TODO: Can write to regs during debug mode. Remove check after updating sequences
             `uvm_info("KV_REG_PRED", $sformatf("OUTSIDE, lock_wr = %0d, lock_use = %0d, clear_secrets_wren = %0d, val_reg_data = %h, val_ctrl_data = %h", lock_wr, lock_use, clear_secrets_data[0], val_reg_data, val_ctrl_data), UVM_FULL)
             if (!lock_wr && !lock_use && !(clear_secrets_data[0] && val_reg_data[2]) /*&& !val_reg_data[0]*/) begin
                 `uvm_info("KV_REG_PRED", "Writing to KEY_ENTRY", UVM_FULL)

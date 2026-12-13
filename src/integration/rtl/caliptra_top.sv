@@ -1311,7 +1311,6 @@ abr_top #(
 ) abr_inst (
      .clk               (clk_cg),
      .rst_b             (cptra_noncore_rst_b),
-     //TODO: pwrgood
      .haddr_i           (responder_inst[`CALIPTRA_SLAVE_SEL_MLDSA].haddr[`CALIPTRA_SLAVE_ADDR_WIDTH(`CALIPTRA_SLAVE_SEL_MLDSA)-1:0]),
      .hwdata_i          (responder_inst[`CALIPTRA_SLAVE_SEL_MLDSA].hwdata),
      .hsel_i            (responder_inst[`CALIPTRA_SLAVE_SEL_MLDSA].hsel),

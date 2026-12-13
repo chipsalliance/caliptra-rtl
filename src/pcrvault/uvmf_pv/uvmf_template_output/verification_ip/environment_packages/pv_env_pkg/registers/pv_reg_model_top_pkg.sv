@@ -228,7 +228,7 @@ package pv_reg_model_top_pkg;
 
       //AHB Interface
       uvm_reg_map pv_AHB_map; 
-      uvm_reg_map ahb_map; //TODO: needed?
+      uvm_reg_map ahb_map;
 
       //Read Interface
       uvm_reg_map pv_sha512_block_read_map;
