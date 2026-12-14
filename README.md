@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and<BR>
 limitations under the License.*_<BR>
 
 # **Caliptra Hands-On Guide** #
-_*Last Update: 2026/12/08*_
+_*Last Update: 2026/12/14*_
 
 ## **Release Consumption and Integration** ##
 Caliptra RTL **2.2.0** release details are in the [release notes](Release_Notes.md#rev-220).
@@ -342,7 +342,7 @@ The UVM Framework generation tool was used to create the baseline UVM testbench 
 
 ### Standalone SystemVerilog Testbench Regression ###
 Only tests from the L0 Regression List should be run.
-The list is defined in the file [L0_regression.yml](https://github.com/chipsalliance/caliptra-rtl/blob/main/src/integration/stimulus/L0_regression.yml)
+The list is defined in the file [L0_regression.yml](src/integration/stimulus/L0_regression.yml)
 
 ### UVM Regression ###
 The UVM simulation environment for `caliptra_top` uses a special set of validation firmware to generate stimulus as required for the test plan. This firmware suite is found in `src/integration/test_suites` and includes:
@@ -352,10 +352,14 @@ The UVM simulation environment for `caliptra_top` uses a special set of validati
 
 These three programs are designed to be run within the context of a UVM simulation, and will fail to generate meaningful stimulus in the standalone `caliptra_top_tb` test.
 
-## **NOTES** ##
+## **LINKS** ##
+
+* Coverage snapshots
+  * [v2.2.0 coverage report](https://chipsalliance.github.io/caliptra-rtl/coverage/v2.2.0/)
 
 * Register documentation is auto-rendered at the GitHub page
   * [main internal registers](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs)
+  * [main subsystem internal registers](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs-ss)
   * [main external registers](https://chipsalliance.github.io/caliptra-rtl/main/external-regs)
   * [v2.1 internal registers](https://chipsalliance.github.io/caliptra-rtl/v2_1/internal-regs)
   * [v2.1 external registers](https://chipsalliance.github.io/caliptra-rtl/v2_1/external-regs)

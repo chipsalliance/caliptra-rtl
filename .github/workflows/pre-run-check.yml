@@ -48,6 +48,7 @@ jobs:
             # - any files inside
             #   - .git
             #   - .github/workflows
+            #   - docs/coverage (published coverage snapshots)
             find "$GITHUB_WORKSPACE" -type f \( -name "*.sv" \
                                              -o -name "*.svh" \
                                              -o -name "*.rdl" \
@@ -67,6 +68,7 @@ jobs:
                                              -o -name "*.py" \
                                              -o -name "pr_timestamp" \) \
                                              ! -path "${GITHUB_WORKSPACE}/tools/audit/*" \
+                                             ! -path "${GITHUB_WORKSPACE}/docs/coverage/*" \
                                              ! -path "*.github/workflows/*" \
                                              ! -path "*.git/*" | LC_COLLATE=C sort -o $GITHUB_WORKSPACE/.github/workflow_metadata/file_list.txt
             sed -i "s,^$GITHUB_WORKSPACE/,," $GITHUB_WORKSPACE/.github/workflow_metadata/file_list.txt
@@ -84,7 +86,7 @@ jobs:
             # in order to only traverse the feature branch commits
             # Use an explicit list of files instead of an exclusion list
             last_commit=$(git rev-parse HEAD^2)
-            until git diff --name-only "${last_commit}^..${last_commit}" | grep -v '.github/workflows\|tools/audit' | grep -e '\.sv\|\.svh\|\.rdl\|\.json\|\.v\|\.vh\|\.rsp\|\.s\|\.c\|\.cpp\|\.h\|\.hex\|\.ld\|\.gdb\|\.yml\|\.sh\|\.py\|pr_timestamp' > /dev/null; do
+            until git diff --name-only "${last_commit}^..${last_commit}" | grep -v '.github/workflows\|tools/audit\|^docs/coverage/' | grep -e '\.sv\|\.svh\|\.rdl\|\.json\|\.v\|\.vh\|\.rsp\|\.s\|\.c\|\.cpp\|\.h\|\.hex\|\.ld\|\.gdb\|\.yml\|\.sh\|\.py\|pr_timestamp' > /dev/null; do
                 last_commit="$(git rev-parse ${last_commit}^)"
             done
             echo "Latest non-doc hash is ${last_commit}"
@@ -235,7 +237,7 @@ jobs:
           echo "target ref for [origin/${TARGET_BR}] is $(git log -n1 --pretty=tformat:'%H' origin/${TARGET_BR} 2> /dev/null)"
           echo "source ref for [${SOURCE_REMOTE}/${SOURCE_BR}] is $(git log -n1 --pretty=tformat:'%H' ${SOURCE_REMOTE}/${SOURCE_BR} 2> /dev/null)"
           mods=$(git diff --name-only $(git log -n1 --pretty=tformat:'%H' "origin/${TARGET_BR}")...$(git log -n1 --pretty=tformat:'%H' "${SOURCE_REMOTE}/${SOURCE_BR}"))
-          excludes='.github/workflows/pre-run-check.yml\|.github/workflows/doc-gen.yml\|.github/workflows/pull_request.yml'
+          excludes='.github/workflows/pre-run-check.yml\|.github/workflows/doc-gen.yml\|.github/workflows/pull_request.yml\|^docs/coverage/'
           extensions='\.sv\b|\.svh\b|\.rdl\b|\.json\b|\.v\b|\.vh\b|\.rsp\b|\.s\b|\.c\b|\.cpp\b|\.h\b|\.hex\b|\.ld\b|\.gdb\b|\.yml\b|\.sh\b|\.py\b'
           submodule_paths='^\.gitmodules$|^submodules/'
           mod_count=$(IFS='\n' grep -v "${excludes}" <<< "${mods}" | grep -c -E "${extensions}|${submodule_paths}" || true)
