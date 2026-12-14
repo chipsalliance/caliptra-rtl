@@ -23,6 +23,7 @@ _*Last Update: 2026/12/14*_
 - Caliptra Integration Specification: see docs/ folder
 - Caliptra testplan: see [docs/Caliptra_Gen2p2_TestPlan.md](docs/Caliptra_Gen2p2_TestPlan.md)
 - Coverage report: [Caliptra RTL 2.2.0](https://chipsalliance.github.io/caliptra-rtl/coverage/v2.2.0/)
+- Validated in Caliptra subsystem mode
 - Adams Bridge with ML-DSA 87, ML-KEM 1024, Trivium randomness for masked Keccak, area optimizations, and security hardening ([Release Notes](https://github.com/chipsalliance/adams-bridge/blob/1ca2215924fc28089fcf1295e295df4103d667ec/Release_Notes.md))
 - ML-DSA PCR signing enforcement and ML-KEM Key Vault interface updates
 - VeeR dual-core lockstep (DCLS) support in Passive and Subsystem modes, with enable sampled at reset deassertion
