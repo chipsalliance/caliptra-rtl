@@ -2,7 +2,7 @@
 //
 // The oracle uses the one-based serial equations in De Canniere's "Trivium
 // Specifications" and Raddum's Bivium B construction, not the DUT's package
-// functions. See README.md for references, bit ordering, and acceptance criteria.
+// functions. Output bit zero is the first serial output bit.
 module caliptra_prim_trivium_test_case #(
   parameter int unsigned CaseId = 0,
   parameter bit BiviumVariant = 0,
