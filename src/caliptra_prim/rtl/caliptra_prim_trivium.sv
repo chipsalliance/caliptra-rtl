@@ -253,7 +253,7 @@ module caliptra_prim_trivium import caliptra_prim_trivium_pkg::*;
     // Tie off unused signals.
     assign state_idx_d = '0;
     assign state_idx_q = '0;
-    assign last_state_part = 1'b0;
+    assign last_state_part = 1'b1;
     assign unused_seed = ^{seed_state_full_i,
                            seed_state_partial_i,
                            state_idx_d,
