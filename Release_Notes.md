@@ -24,12 +24,11 @@ _*Last Update: 2026/12/14*_
 - Caliptra testplan: see [docs/Caliptra_Gen2p2_TestPlan.md](docs/Caliptra_Gen2p2_TestPlan.md)
 - Coverage report: [Caliptra RTL 2.2.0](https://chipsalliance.github.io/caliptra-rtl/coverage/v2.2.0/)
 - Validated in Caliptra subsystem mode
-- Adams Bridge with ML-DSA 87, ML-KEM 1024, Trivium randomness for masked Keccak, area optimizations, and security hardening ([Release Notes](https://github.com/chipsalliance/adams-bridge/blob/1ca2215924fc28089fcf1295e295df4103d667ec/Release_Notes.md))
+- Adams Bridge v3.0.0 with ML-DSA 87, ML-KEM 1024 ([Release Notes](https://github.com/chipsalliance/adams-bridge/blob/v3.0.0/Release_Notes.md))
 - ML-DSA PCR signing enforcement and ML-KEM Key Vault interface updates
-- VeeR dual-core lockstep (DCLS) support in Passive and Subsystem modes, with enable sampled at reset deassertion
+- VeeR dual-core lockstep (DCLS) support, with enable sampled at reset deassertion
 - Fault injection countermeasures for FSMs, debug controls, and ICCM region registers
 - Key Vault key-length checks
-- Key Vault boot flow monitoring and transition enforcement disabled pending re-architecture
 - HMAC512 area optimization, multi-block interface updates, and command/Key Vault write-back busy handling
 - CSR HMAC key lock
 - ECC area optimization, zeroization, and Key Vault operand clearing
@@ -45,10 +44,6 @@ _*Last Update: 2026/12/14*_
 - CSRNG counter updates
 - Mailbox and watchdog fixes
 - Keccak round-constant and SampleInBall zeroization fixes
-- AHB error-response tests and Key Vault/PCR Vault validation and coverage updates
-- Expanded directed DOE provisioning, JTAG DMI/SBA/mailbox, SHA3, entropy-combiner, TRNG, CSR HMAC key-lock, and interrupt-register tests
-- Tightened Key Vault, PCR Vault, SoC interface, and ML-DSA zeroization checks
-- Validation ROM copying, register-access prediction, random SRAM DMA overlap, and logging fixes
 
 ## Previous Releases ##
 
