@@ -1337,6 +1337,7 @@ As described in the Caliptra Hardware Specification, when operating in OCP LOCK 
 
 ## Integrator RTL modification requirements
 
+### Permitted RTL modifications
 Several files contain code that may be specific to an integrator's implementation and should be overridden. This overridable code is either configuration parameters with integrator-specific values or modules that implement process-specific functionality. Code in these files should be modified or replaced by integrators using components from the cell library of their fabrication vendor. The following table describes recommended modifications for each file.
 
 *Table 21: Caliptra integrator custom RTL file list*
@@ -1350,6 +1351,9 @@ Several files contain code that may be specific to an integrator's implementatio
 | [beh_lib.sv](../src/riscv_core/veer_el2/rtl/lib/beh_lib.sv)                            | Replace rvsyncss (and rvsyncss_fpga if the design will be implemented on an FPGA) with a technology-specific sync cell. See [Synchronizers and dual-core lockstep](#synchronizers-and-dual-core-lockstep) for where these cells are placed relative to dual-core lockstep. |
 | [caliptra_prim_flop_2sync.sv](../src/caliptra_prim/rtl/caliptra_prim_flop_2sync.sv)    | Replace with a technology-specific sync cell.                            |
 | [dmi_jtag_to_core_sync.v](../src/riscv_core/veer_el2/rtl/dmi/dmi_jtag_to_core_sync.v)  | Replace with a technology-specific sync cell. This synchronizer implements edge detection logic using a delayed flip flop on the output domain to produce a pulse output. Integrators must take care to ensure logical equivalence when replacing this logic with custom cells. |
+
+### Prohibited RTL modifications
+All other modifications to Caliptra RTL are prohibited. Caliptra RTL must be integrated with the code as-is. In case any filename collisions are encountered, integrators are advised to use a synthesis flow that permits standalone or out-of-context synthesis flows on Caliptra. Integrators must not modify Caliptra RTL filenames, module references, function names, or any other applicable code to resolve filename collisions.
 
 ### Synchronizers and dual-core lockstep
 
