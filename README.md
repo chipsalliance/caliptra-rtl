@@ -358,9 +358,9 @@ These three programs are designed to be run within the context of a UVM simulati
   * [v2.2.0 coverage report](https://chipsalliance.github.io/caliptra-rtl/coverage/v2.2.0/)
 
 * Register documentation is auto-rendered at the GitHub page
-  * [main internal registers](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs)
-  * [main subsystem internal registers](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs-ss)
-  * [main external registers](https://chipsalliance.github.io/caliptra-rtl/main/external-regs)
+  * [v2.2 internal registers](https://chipsalliance.github.io/caliptra-rtl/v2_2/internal-regs)
+  * [v2.2 subsystem internal registers](https://chipsalliance.github.io/caliptra-rtl/v2_2/internal-regs-ss)
+  * [v2.2 external registers](https://chipsalliance.github.io/caliptra-rtl/v2_2/external-regs)
   * [v2.1 internal registers](https://chipsalliance.github.io/caliptra-rtl/v2_1/internal-regs)
   * [v2.1 external registers](https://chipsalliance.github.io/caliptra-rtl/v2_1/external-regs)
   * [v2.0 internal registers](https://chipsalliance.github.io/caliptra-rtl/v2_0/internal-regs)
