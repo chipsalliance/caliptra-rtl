@@ -2,7 +2,7 @@
 
 <p style="text-align: center;">Caliptra Release Checklist</p>
 
-<p style="text-align: center;">Version 2.1</p>
+<p style="text-align: center;">Version 2.2.0</p>
 
 <div style="page-break-after: always"></div>
 
@@ -35,7 +35,7 @@ Non-RTL updates are only applied to the latest patch release. That is, documenta
 
 ## Branches
 
-Each major and minor release is created as a tag on the branch `main` of the caliptra-rtl repository. The tag is created using GitHub's repository release tagging feature, which also generates a zip file containing all of the code and documentation for that release. After tagging the release, any subsequent commits to `main` are pursuant to development efforts on future release versions, so the tagged release must be used to download the official release code.
+Each major and minor release is created as a tag on the branch `main` of the caliptra-rtl repository. The tag is created using GitHub's repository release tagging feature. GitHub's generated source archives do not include submodule contents, so integrators must check out the tag and initialize its pinned submodules recursively as described in the [README](../README.md#release-consumption-and-integration). After tagging the release, any subsequent commits to `main` are pursuant to development efforts on future release versions, so the tagged release must be used to download the official release code.
 
 When necessary, a patch release may be applied retroactively to earlier versions of Caliptra. In this case, a new branch is created to contain the patched code base. Patch release branches follow the naming convention, `patch_v<MAJOR>.<MINOR>`, to indicate which version is being patched. After the patched branch reaches its finalized state, a tag is created on the patch branch to indicate the full version number of that patch. Thus, any patch release is created as a tag on the same branch, with an incrementing patch version number.
 
@@ -67,9 +67,10 @@ For each release, the following steps are followed to ensure code functionality 
 - Audit RTL and testbenches for FIXME/TODO items
 - Pre-Silicon Regressions
   - [L0 regression](../src/integration/stimulus/L0_regression.yml)
-  - Directed/Random regression per the [Test Plan](./Caliptra_TestPlan.xlsx)
+  - Directed/Random regression per the [Test Plan](./Caliptra_TestPlan.xlsx) and [2.2.0 Feature Test Plan](./Caliptra_Gen2p2_TestPlan.md)
 - Coverage Review
   - Coverage database is manually reviewed to ensure all required coverpoints are exercised
+  - Commit the approved public `docs/coverage/<tag>/index.html` and `coverage.json` snapshot.
 - FPGA Validation
   - Latest RTL is tested in FPGA
 - Register updates:
@@ -90,7 +91,9 @@ For each release, the following steps are followed to ensure code functionality 
   - [README](../README.md) updates
   - Add latest synthesis results to the [CaliptraIntegrationSpecification](./CaliptraIntegrationSpecification.md#netlist-synthesis-data)
   - Update [Release_Notes](../Release_Notes.md)
-  - Tag the main branch on GitHub to generate an official release
+  - Create `patch_v2.2` from that approved main commit with its pinned submodules.
+  - Make one commit on `patch_v2.2` changing current register link targets and labels to 2.2. Tag that patch-branch commit as `v2.2.0`.
+  - Update the publisher workflow in a subsequent PR to `main`, after the patch branch exists. Keep both deploying branches' workflows synchronized.
   - Generate version-specific registers documentation page in the [Register Documentation Workflow](../.github/workflows/doc-gen.yml)
 - Add ROM image
   - If an official ROM release is available matching the target RTL release, the image will be committed to the release branch

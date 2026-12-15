@@ -14,11 +14,47 @@ See the License for the specific language governing permissions and<BR>
 limitations under the License.*_<BR>
 
 # **Release Notes** #
-_*Last Update: 2026/11/21*_
+_*Last Update: 2026/12/14*_
 
-### Rev 2.2-rc2 ###
+### Rev 2.2.0 ###
 
-#### Rev 2.2-rc2 release date: 2026/11/21 ###
+#### Rev 2.2.0 release date: 2026/12/14 ####
+- Caliptra IP Specification: see docs/ folder
+- Caliptra Integration Specification: see docs/ folder
+- Caliptra testplan: see [docs/Caliptra_Gen2p2_TestPlan.md](docs/Caliptra_Gen2p2_TestPlan.md)
+- Coverage report: [Caliptra RTL 2.2.0](https://chipsalliance.github.io/caliptra-rtl/coverage/v2.2.0/)
+- Validated in Caliptra subsystem mode
+- Adams Bridge with ML-DSA 87, ML-KEM 1024, Trivium randomness for masked Keccak, area optimizations, and security hardening ([Release Notes](https://github.com/chipsalliance/adams-bridge/blob/1ca2215924fc28089fcf1295e295df4103d667ec/Release_Notes.md))
+- ML-DSA PCR signing enforcement and ML-KEM Key Vault interface updates
+- VeeR dual-core lockstep (DCLS) support in Passive and Subsystem modes, with enable sampled at reset deassertion
+- Fault injection countermeasures for FSMs, debug controls, and ICCM region registers
+- Key Vault key-length checks
+- Key Vault boot flow monitoring and transition enforcement disabled pending re-architecture
+- HMAC512 area optimization, multi-block interface updates, and command/Key Vault write-back busy handling
+- CSR HMAC key lock
+- ECC area optimization, zeroization, and Key Vault operand clearing
+- ECC and ML-DSA verification-pass status
+- Hardware ICCM hash measurement and PCR4/PCR5 updates in subsystem mode
+- Dual iTRNG entropy combiner
+- Updated entropy source and health-test register map
+- Stash-measurement register bank
+- DMA transfer limit increased to 2 GiB, subject to route-specific limits
+- SHA512 mandatory zeroization and PCR hash-extend command sequencing
+- PCR signing digest reuse and lifetime clarification
+- AES sideload and GHASH state clearing updates
+- CSRNG counter updates
+- Mailbox and watchdog fixes
+- Keccak round-constant and SampleInBall zeroization fixes
+- AHB error-response tests and Key Vault/PCR Vault validation and coverage updates
+- Expanded directed DOE provisioning, JTAG DMI/SBA/mailbox, SHA3, entropy-combiner, TRNG, CSR HMAC key-lock, and interrupt-register tests
+- Tightened Key Vault, PCR Vault, SoC interface, and ML-DSA zeroization checks
+- Validation ROM copying, register-access prediction, random SRAM DMA overlap, and logging fixes
+
+## Previous Releases ##
+
+### Rev 2.2.0-rc2 ###
+
+#### Rev 2.2.0-rc2 release date: 2026/11/21 ###
 - Caliptra IP Specification: see docs/ folder
 - Caliptra Integration Specification: see docs/ folder
 - Caliptra testplan: see docs/ folder
@@ -32,9 +68,9 @@ _*Last Update: 2026/11/21*_
 - Mailbox and watchdog fixes
 - AHB error-response tests and Key Vault/PCR Vault validation and coverage updates
 
-### Rev 2.2-rc1 ###
+### Rev 2.2.0-rc1 ###
 
-#### Rev 2.2-rc1 release date: 2026/11/09 ###
+#### Rev 2.2.0-rc1 release date: 2026/11/09 ###
 - Caliptra IP Specification: see docs/ folder
 - Caliptra Integration Specification: see docs/ folder
 - Caliptra testplan: see docs/ folder
@@ -51,8 +87,6 @@ _*Last Update: 2026/11/21*_
 - Updated entropy source and health-test register map
 - Stash-measurement register bank
 - DMA transfer limit increased to 2 GiB, subject to route-specific limits
-
-## Previous Releases ##
 
 ### Rev 2.1 ###
 
