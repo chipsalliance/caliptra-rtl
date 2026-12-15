@@ -335,9 +335,9 @@ These registers follow the same access rules as the fuse registers:
 
 Control registers and fuses are documented on GitHub.
 
-* External Registers: [caliptra\_top\_reg — caliptra\_top\_reg Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/main/external-regs/?p=)
-* Internal Registers (Passive mode) - [clp — clp Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=)
-* Internal Registers (Subsystem mode) - [clp — clp Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs-ss/?p=)
+* External Registers: [caliptra\_top\_reg — caliptra\_top\_reg Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/v2_2/external-regs/?p=)
+* Internal Registers (Passive mode) - [clp — clp Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/v2_2/internal-regs/?p=)
+* Internal Registers (Subsystem mode) - [clp — clp Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/v2_2/internal-regs-ss/?p=)
 
 ## Fuses
 
@@ -607,7 +607,7 @@ Once LOCK is granted, the mailbox is locked until that device has concluded its 
 * Resets the soc_has_lock field of the mbox_status register to 0.
 * If the mailbox was in the ERROR state, internal hardware would continuously assert the error interrupt signals as described in [Caliptra mailbox errors](#Caliptra-mailbox-errors). The force unlock mechanism causes hardware to stop asserting these conditions, though any interrupts that are already asserted remain asserted and require firmware intervention to be cleared.
 
-To address these conditions, integrators may wish to add timeout handling logic to their implementation of the mailbox protocol. This timeout handling logic may determine that a pending mailbox request has been terminated by observing the deassertion of mbox_status.soc_has_lock, or by observing that mbox_status.mbox_fsm_ps indicates the IDLE state. Upon observing these conditions, SoC logic may check for any error conditions reported in [CPTRA_HW_ERROR_FATAL](https://chipsalliance.github.io/caliptra-rtl/main/external-regs/?p=caliptra_top_reg.generic_and_fuse_reg.CPTRA_HW_ERROR_FATAL) or [CPTRA_HW_ERROR_NON_FATAL](https://chipsalliance.github.io/caliptra-rtl/main/external-regs/?p=caliptra_top_reg.generic_and_fuse_reg.CPTRA_HW_ERROR_NON_FATAL), and may attempt a retry of the command depending on any SoC retry policies.
+To address these conditions, integrators may wish to add timeout handling logic to their implementation of the mailbox protocol. This timeout handling logic may determine that a pending mailbox request has been terminated by observing the deassertion of mbox_status.soc_has_lock, or by observing that mbox_status.mbox_fsm_ps indicates the IDLE state. Upon observing these conditions, SoC logic may check for any error conditions reported in [CPTRA_HW_ERROR_FATAL](https://chipsalliance.github.io/caliptra-rtl/v2_2/external-regs/?p=caliptra_top_reg.generic_and_fuse_reg.CPTRA_HW_ERROR_FATAL) or [CPTRA_HW_ERROR_NON_FATAL](https://chipsalliance.github.io/caliptra-rtl/v2_2/external-regs/?p=caliptra_top_reg.generic_and_fuse_reg.CPTRA_HW_ERROR_NON_FATAL), and may attempt a retry of the command depending on any SoC retry policies.
 
 The following figure shows the sender protocol flow.
 
@@ -1331,8 +1331,8 @@ As described in the Caliptra Hardware Specification, when operating in OCP LOCK 
   - Firmware shall execute the clear operation after any AES operation used to generate or load the MEK.
 - **Strap validation:**  
   Read and confirm valid values for:
-  - [SS_KEY_RELEASE_BASE_ADDR](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=clp.soc_ifc_reg.SS_KEY_RELEASE_BASE_ADDR_L)
-  - [KEY_RELEASE_KEY_SIZE](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=clp.soc_ifc_reg.SS_KEY_RELEASE_SIZE)
+  - [SS_KEY_RELEASE_BASE_ADDR](https://chipsalliance.github.io/caliptra-rtl/v2_2/internal-regs/?p=clp.soc_ifc_reg.SS_KEY_RELEASE_BASE_ADDR_L)
+  - [KEY_RELEASE_KEY_SIZE](https://chipsalliance.github.io/caliptra-rtl/v2_2/internal-regs/?p=clp.soc_ifc_reg.SS_KEY_RELEASE_SIZE)
 - **Firmware must clear any obfuscated MEK from memory immediately after use.**
 
 ## Integrator RTL modification requirements
