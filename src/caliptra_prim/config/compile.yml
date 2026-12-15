@@ -117,6 +117,19 @@ targets:
     waiver_files:
       - $MSFT_REPO_ROOT/src/caliptra_prim/config/design_lint/caliptra_prim/sglint_waivers
 ---
+provides: [caliptra_prim_trivium_tb]
+schema_version: 2.4.0
+requires:
+  - caliptra_prim_pkg
+targets:
+  tb:
+    directories: [$COMPILE_ROOT/rtl, $COMPILE_ROOT/dv]
+    files:
+      - $COMPILE_ROOT/rtl/caliptra_prim_trivium.sv
+      - $COMPILE_ROOT/dv/caliptra_prim_trivium_test_case.sv
+      - $COMPILE_ROOT/dv/caliptra_prim_trivium_tb.sv
+    tops: [caliptra_prim_trivium_tb]
+---
 provides: [caliptra_prim_secded]
 schema_version: 2.4.0
 requires:

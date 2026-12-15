@@ -1,0 +1,7 @@
++incdir+${CALIPTRA_ROOT}/src/libs/rtl
++incdir+${CALIPTRA_ROOT}/src/caliptra_prim/rtl
+${CALIPTRA_ROOT}/src/caliptra_prim/rtl/caliptra_prim_util_pkg.sv
+${CALIPTRA_ROOT}/src/caliptra_prim/rtl/caliptra_prim_trivium_pkg.sv
+${CALIPTRA_ROOT}/src/caliptra_prim/rtl/caliptra_prim_trivium.sv
+${CALIPTRA_ROOT}/src/caliptra_prim/dv/caliptra_prim_trivium_test_case.sv
+${CALIPTRA_ROOT}/src/caliptra_prim/dv/caliptra_prim_trivium_tb.sv
