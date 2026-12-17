@@ -161,7 +161,7 @@ interface axi_dma_top_cov_if
         (axi_dma_top.i_axi_dma_ctrl.wr_bytes_requested < axi_dma_top.i_axi_dma_ctrl.hwif_out.byte_count.count.value) &&
         ((AXI_LEN_BC_WIDTH-BW)'(axi_dma_top.i_axi_dma_ctrl.wr_credits) >= axi_dma_top.i_axi_dma_ctrl.wr_req_byte_count[AXI_LEN_BC_WIDTH-1:BW]);
 
-    // Pulse dma_xfer_start_pulse at beginning to DMA_WAIT_DATA state
+    // Pulse when a command leaves IDLE, including rejected commands.
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             dma_xfer_start_pulse <= 0;
@@ -413,6 +413,8 @@ interface axi_dma_top_cov_if
         // Covers entry into DMA_ERROR due to kv_read_en && kv_data_error_code != KV_SUCCESS
         //-------------------------------------------------------------
 
+        // DMA KV reads require subsystem-only OCP lock support.
+`ifdef CALIPTRA_MODE_SUBSYSTEM
         kv_read_error_only_causes_dma_error: coverpoint (
             (ctrl_fsm_ps == DMA_WAIT_DATA) && 
             (ctrl_fsm_ns == DMA_ERROR) &&
@@ -424,6 +426,7 @@ interface axi_dma_top_cov_if
         ) {
             bins kv_read_error_isolated = {1};
         }
+`endif
         
         //-------------------------------------------------------------
         // CMD Parse Error Coverpoints - Individual Error Isolation
@@ -563,21 +566,14 @@ interface axi_dma_top_cov_if
             bins mbox_lock_error_only = {1};
         }
 
-        cmd_inv_sha_lock_in_error: coverpoint (
-            cmd_inv_sha_lock && 
-            !cmd_inv_rd_route && !cmd_inv_wr_route && !cmd_inv_route_combo && 
-            !cmd_inv_aes_route_combo && !cmd_inv_aes_block_size && !cmd_inv_aes_fixed && 
-            !cmd_inv_src_addr && !cmd_inv_dst_addr && !cmd_inv_byte_count && !cmd_inv_block_size && 
-            !cmd_inv_rd_fixed && !cmd_inv_wr_fixed && !cmd_inv_mbox_lock
-        ) iff (ctrl_fsm_ps == DMA_ERROR) {
-            bins sha_lock_error_only = {1};
-        }
-        
+        // cmd_inv_sha_lock is tied low in the DMA controller in both modes.
+
         //-------------------------------------------------------------
         // Key Release Address Mismatch - Requirement 2
         // DMA_ERROR due to key_release_addr mismatch, with KEYVAULT route, no other cmd_inv active
         //-------------------------------------------------------------
         
+`ifdef CALIPTRA_MODE_SUBSYSTEM
         key_release_addr_mismatch_error: coverpoint (
             ctrl_fsm_ps == DMA_ERROR && 
             cmd_inv_dst_addr && 
@@ -589,6 +585,7 @@ interface axi_dma_top_cov_if
         ) {
             bins key_addr_mismatch_only = {1};
         }
+`endif
 
         //-------------------------------------------------------------
         // OCP Lock Not In Progress - Requirement 4
@@ -612,9 +609,10 @@ interface axi_dma_top_cov_if
         // Additional Interesting Coverpoints - Requirement 5
         //-------------------------------------------------------------
         
-        // Key Vault operation start when OCP lock is active
+`ifdef CALIPTRA_MODE_SUBSYSTEM
+        // Only accepted commands enter WAIT_DATA; rejected attempts enter ERROR.
         keyvault_operation_with_ocp_lock: coverpoint (
-            dma_xfer_start_pulse && 
+            dma_xfer_start_pulse && (ctrl_fsm_ps == DMA_WAIT_DATA) &&
             (wr_route == axi_dma_reg__ctrl__wr_route__wr_route_e__KEYVAULT) &&
             ocp_lock_in_progress
         ) {
@@ -624,7 +622,7 @@ interface axi_dma_top_cov_if
         
         // Key release address and size both match when starting KEYVAULT operation
         keyvault_perfect_match: coverpoint (
-            dma_xfer_start_pulse && 
+            dma_xfer_start_pulse && (ctrl_fsm_ps == DMA_WAIT_DATA) &&
             (wr_route == axi_dma_reg__ctrl__wr_route__wr_route_e__KEYVAULT) &&
             ocp_lock_in_progress &&
             (axi_dma_top.i_axi_dma_ctrl.dst_addr == key_release_addr) &&
@@ -632,14 +630,23 @@ interface axi_dma_top_cov_if
         ) {
             bins perfect_keyvault_match = {1};
         }
+`endif
 
         // OCP lock status during different DMA operations
         ocp_lock_status_during_operations: coverpoint ocp_lock_in_progress iff (dma_xfer_start_pulse) {
+`ifdef CALIPTRA_MODE_SUBSYSTEM
             bins lock_active = {1};
+`endif
             bins lock_inactive = {0};
         }
 
-        ocp_lock_in_progress_cp: coverpoint ocp_lock_in_progress;
+        // Passive mode cannot set LOCK_IN_PROGRESS.
+        ocp_lock_in_progress_cp: coverpoint ocp_lock_in_progress {
+`ifdef CALIPTRA_MODE_SUBSYSTEM
+            bins lock_active = {1};
+`endif
+            bins lock_inactive = {0};
+        }
 
         wr_route_cp: coverpoint wr_route {
             bins disabled = {axi_dma_reg__ctrl__wr_route__wr_route_e__DISABLE};
@@ -650,21 +657,24 @@ interface axi_dma_top_cov_if
             bins invalid_values = {[5:7]}; // Illegal bins, but still possible by error-injection test cases so mark these values as regular bins
         }
 
-        // Cross coverage: Route combination with OCP lock status
+        // Attempted KEYVAULT commands, including rejection without OCP lock.
         route_ocp_lock_cross: cross wr_route_cp, ocp_lock_in_progress_cp iff (dma_xfer_start_pulse) {
-            // Only interested in KEYVAULT route combinations
+`ifdef CALIPTRA_MODE_SUBSYSTEM
             bins keyvault_with_lock = binsof(wr_route_cp) intersect {axi_dma_reg__ctrl__wr_route__wr_route_e__KEYVAULT} &&
                                      binsof(ocp_lock_in_progress_cp) intersect {1};
+`endif
             bins keyvault_without_lock = binsof(wr_route_cp) intersect {axi_dma_reg__ctrl__wr_route__wr_route_e__KEYVAULT} &&
                                         binsof(ocp_lock_in_progress_cp) intersect {0};
+            // OCP lock policy applies to KEYVAULT, not the other DMA routes.
+            ignore_bins other_routes = !binsof(wr_route_cp.keyvault);
         }
 
+`ifdef CALIPTRA_MODE_SUBSYSTEM
+        // The DMA client always reads the fixed OCP key-release slot.
         kv_read_en_cp: coverpoint kv_read.read_entry iff (kv_read_en) {
-            bins kv_23 = {23};
-            bins kv_not_23 = {23};
+            bins key_release_slot = {OCP_LOCK_KEY_RELEASE_KV_SLOT};
         }
-        
-        kv_read_X_ocp_lock: cross kv_read_en_cp, ocp_lock_in_progress_cp;
+`endif
 
         //-------------------------------------------------------------
         // Edge Function Coverpoints

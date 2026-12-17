@@ -4,6 +4,12 @@ name: Register Documentation
 
 on:
   workflow_dispatch:
+    inputs:
+      build_ref:
+        description: 'Git ref to check out for the main docs build (defaults to "main")'
+        required: false
+        default: 'main'
+        type: string
   workflow_call:
     inputs:
       build_ref:
@@ -46,12 +52,13 @@ jobs:
         run: |
           export ADAMSBRIDGE_ROOT=./submodules/adams-bridge
           echo Running script
-          tools/scripts/reg_doc_gen.sh
+          bash -e tools/scripts/reg_doc_gen.sh
 
       - name: Stage documents
         run: |
           mkdir -p /tmp/pages-docs/main
           cp -R src/integration/docs/caliptra_reg_html /tmp/pages-docs/main/internal-regs
+          cp -R src/integration/docs/caliptra_reg_ss_html /tmp/pages-docs/main/internal-regs-ss
           cp -R src/soc_ifc/docs/caliptra_top_reg_html /tmp/pages-docs/main/external-regs
           find /tmp/pages-docs
 
@@ -60,6 +67,17 @@ jobs:
         with:
           name: pages_main
           path: /tmp/pages-docs/main
+
+      - name: Stage coverage snapshots
+        run: |
+          mkdir -p /tmp/pages-docs/coverage
+          cp -R docs/coverage/. /tmp/pages-docs/coverage/
+
+      - name: Upload coverage artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages_coverage
+          path: /tmp/pages-docs/coverage
 
   build-1_1:
     name: Build v1.1
@@ -87,12 +105,12 @@ jobs:
       - name: Generate docs for v1.1
         run: |
           echo Running script
-          tools/scripts/reg_doc_gen.sh
+          bash -e tools/scripts/reg_doc_gen.sh
 
       - name: Stage documents for v1.1
         run: |
           mkdir -p /tmp/pages-docs/v1_1
-          tools/scripts/reg_doc_gen.sh
+          bash -e tools/scripts/reg_doc_gen.sh
           cp -R src/integration/docs/caliptra_reg_html /tmp/pages-docs/v1_1/internal-regs
           cp -R src/soc_ifc/docs/caliptra_top_reg_html /tmp/pages-docs/v1_1/external-regs
           find /tmp/pages-docs
@@ -131,7 +149,7 @@ jobs:
         run: |
           export ADAMSBRIDGE_ROOT=./submodules/adams-bridge
           echo Running script
-          tools/scripts/reg_doc_gen.sh
+          bash -e tools/scripts/reg_doc_gen.sh
 
       - name: Stage documents for v2.0
         run: |
@@ -174,7 +192,7 @@ jobs:
         run: |
           export ADAMSBRIDGE_ROOT=./submodules/adams-bridge
           echo Running script
-          tools/scripts/reg_doc_gen.sh
+          bash -e tools/scripts/reg_doc_gen.sh
 
       - name: Stage documents for v2.1
         run: |
@@ -189,9 +207,52 @@ jobs:
           name: pages_v2_1
           path: /tmp/pages-docs/v2_1
 
+  build-2_2:
+    name: Build v2.2
+    if: github.repository == 'chipsalliance/caliptra-rtl'
+
+    runs-on: ubuntu-22.04
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          ref: "patch_v2.2"
+          submodules: 'true'
+
+      - name: Install peakrdl
+        run: |
+          python3 -m pip install \
+              systemrdl-compiler==1.27.3 \
+              peakrdl-systemrdl==0.3.0 \
+              peakrdl-regblock==0.21.0 \
+              peakrdl-uvm==2.3.0 \
+              peakrdl-ipxact==3.4.3 \
+              peakrdl-html==2.10.1 \
+              peakrdl-cheader==1.0.0 \
+              peakrdl==1.1.0
+
+      - name: Generate docs for v2.2
+        run: |
+          export ADAMSBRIDGE_ROOT=./submodules/adams-bridge
+          bash -e tools/scripts/reg_doc_gen.sh
+
+      - name: Stage documents for v2.2
+        run: |
+          mkdir -p /tmp/pages-docs/v2_2
+          cp -R src/integration/docs/caliptra_reg_html /tmp/pages-docs/v2_2/internal-regs
+          cp -R src/integration/docs/caliptra_reg_ss_html /tmp/pages-docs/v2_2/internal-regs-ss
+          cp -R src/soc_ifc/docs/caliptra_top_reg_html /tmp/pages-docs/v2_2/external-regs
+          find /tmp/pages-docs
+
+      - name: Upload artifacts for v2.2
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages_v2_2
+          path: /tmp/pages-docs/v2_2
+
   deploy:
     name: Deploy
-    needs: [build, build-1_1, build-2_0, build-2_1]
+    needs: [build, build-1_1, build-2_0, build-2_1, build-2_2]
     if: github.event_name == 'push'
 
     permissions:
@@ -230,6 +291,18 @@ jobs:
           name: pages_v2_1
           path: /tmp/pages-docs/v2_1
 
+      - name: Download v2.2 artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: pages_v2_2
+          path: /tmp/pages-docs/v2_2
+
+      - name: Download coverage artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: pages_coverage
+          path: /tmp/pages-docs/coverage
+
       - name: Checkout nightly-results-main for regression results
         uses: actions/checkout@v4
         with:
@@ -246,8 +319,11 @@ jobs:
       - name: Generate GitHub Pages artifacts
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: /tmp/pages-docs
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

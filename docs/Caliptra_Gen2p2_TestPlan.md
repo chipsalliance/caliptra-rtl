@@ -1,6 +1,6 @@
-# Caliptra 2.2 Feature Test Plan
+# Caliptra 2.2.0 Feature Test Plan
 
-This document tracks test content for the following Caliptra 2.2 release features.
+This document tracks test content for the following Caliptra 2.2.0 release features.
 Test listings identify implemented stimulus and expected checks, not recorded
 regression passes or coverage closure. A PASS from a skipped or unsupported
 configuration does not count as feature coverage.
@@ -27,6 +27,8 @@ implementation results.
 ---
 
 ## Key Vault Boot Flow Monitoring, Enforcement, and Key-Length Checks
+
+**Removed boot-flow tests:** The six monitor-specific tests and their dedicated regression suite were removed while the feature is disabled. Their descriptions below are historical reference; recover the sources from commit `f2d4641cfac33b46c3e484ddd226b0495364e49d` when reworking the feature. Independent KV access/key-length tests and `directed_kv_fw_update_reset_abort` remain active.
 
 ### Feature Summary
 
@@ -142,17 +144,17 @@ comparison of key contents.
 | `smoke_test_kv_len_mismatch_hmac` | Randomized | HMAC384/512 KEY lengths; short keys return length-mismatch status and do not start the engine |
 | `smoke_test_kv_len_mismatch_ecc` | Randomized | ECC seed/private-key lengths against the 12-dword requirement |
 | `smoke_test_kv_len_mismatch_aes` | Randomized | AES128/192/256 key lengths and read-versus-length-programming ordering |
-| `smoke_test_kv_len_mismatch_abr` | Randomized | ML-DSA seed and ML-KEM seed/message lengths |
+| `smoke_test_kv_len_mismatch_abr` | Randomized | ML-DSA seed and ML-KEM seed lengths |
 | `smoke_test_kv_len_mismatch_dma` | Incomplete | Skeleton only: no key-release trigger or checked counter comparison; not credited as length-mismatch coverage |
 | `smoke_test_kv_swwe_lock` | Directed | Busy HMAC/ECC KV control writes are blocked; idle writes and PCR hash-extend control protection |
-| `smoke_test_kv_wr_ctrl_zeroize` | Directed | HMAC/ECC zeroize clears stale KV write controls/VALID before the next operation |
+| `smoke_test_kv_wr_ctrl_zeroize` | Directed | HMAC/ECC/SHA512 zeroize clears stale KV write controls/VALID before the next operation |
 | `smoke_test_kv_lock_use_mid_read` | Directed | Set lock_use after starting a HMAC key read; require a read error and sticky lock |
 | `smoke_test_kv_entry_range` | Directed | HMAC key reads, HMAC block reads, and HMAC tag writes to entries 24 to 31 complete with a read or write error and leave the contents and KEY_CTRL of entries 0 to 23 unchanged; the same accesses to entry 23 succeed |
 | `smoke_test_kv_mldsa` / `smoke_test_mldsa_kv_ocp_progress` / `smoke_test_mlkem_kv_ocp_progress` | Compatibility | Existing KV-seed flows inherit checked success/error status and engine-not-started checks after rejected reads |
 | `smoke_test_kv_rules_ocp_lock` | Compatibility | Existing HMAC/ML-KEM cross-region flows inherit strict KV read-status and rejected-read readiness checks |
 
 The HMAC length test covers KEY reads, not BLOCK-length rejection. The write-control
-zeroize test covers HMAC and ECC, not AES. The mid-read test's transaction timing
+zeroize test covers HMAC, ECC and SHA512, not AES. The mid-read test's transaction timing
 must be confirmed with the bench/assertions; software delay alone does not prove
 the lock changed during an active transfer.
 
@@ -212,9 +214,8 @@ Covergroups verify enforcement correctness, flush source attribution, monitor pa
 
 ### Regression
 
-- `src/integration/stimulus/L0_regression.yml` -- boot-flow smoke and mid-read lock test
-- `src/integration/stimulus/testsuites/caliptra_top_nightly_directed_regression.yml` -- seven boot-flow programs plus the in-flight control tests
-- `src/integration/stimulus/testsuites/caliptra_top_kv_monitor_regression.yml` -- six boot-flow programs; does not include `directed_kv_fw_update_reset_abort`
+- `src/integration/stimulus/L0_regression.yml` -- normal KV tests; boot-flow tests removed
+- `src/integration/stimulus/testsuites/caliptra_top_nightly_directed_regression.yml` -- independent KV reset-abort and in-flight control tests; boot-flow tests removed
 - `src/integration/stimulus/testsuites/caliptra_top_tb_nightly_random_regression.yml` -- five length-test configurations, including the incomplete DMA entry
 
 ---
@@ -603,9 +604,6 @@ interchangeable verdicts.
 | Test / Check | Type | Checks |
 | :----------- | :--- | :----- |
 | `directed_fsm_glitch_inject` | Firmware + testbench | DOE, SHA accelerator, mailbox, and boot-FSM fault requests; fatal-observed markers checked across reset-separated cases |
-| `directed_kv_glitch_inject` | Firmware + testbench | MuBi glitch/recovery, shadow storage fault detection, write lockout, fatal-status persistence, and W1C after reset |
-| `directed_kv_iccm_region` | Firmware | Uncommitted/locked region writes, mismatched shadow writes, unlocked fetches, and out-of-range fetches |
-| `directed_kv_debug_scan_bypass` | Firmware + testbench | Monitor qualification through debug-unlock and scan-mode transitions |
 | `directed_dcls_reporting_qualifications` | VCS YAML variant | DCLS debug/reset qualification and invalid multi-bit control scenarios |
 | `verify-prim-swap.yml` | CI build check | Technology primitive substitution resolves and elaborates with the fake technology wrappers |
 
@@ -616,8 +614,7 @@ be evaluated together with the testbench's injection and fatal/reset verdicts.
 
 ### Regression and Build Checks
 
-- `src/integration/stimulus/testsuites/caliptra_top_nightly_directed_regression.yml` -- FSM and KV glitch/debug/region tests plus the DCLS qualification variant
-- `src/integration/stimulus/testsuites/caliptra_top_kv_monitor_regression.yml` -- KV glitch/debug/region tests
+- `src/integration/stimulus/testsuites/caliptra_top_nightly_directed_regression.yml` -- FSM and DCLS tests; boot-flow glitch/debug/region tests removed
 - `.github/workflows/verify-prim-swap.yml` -- Verilator build/elaboration using `tools/ci/fake_prim/rtl`
 
 The primitive-swap workflow runs `verilator-build`, not a simulation. It checks

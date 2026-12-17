@@ -381,7 +381,6 @@ always_comb hwif_in.HMAC512_KV_WR_CTRL.ecc_pkey_dest_valid.swwe   = !busy_o;
 always_comb hwif_in.HMAC512_KV_WR_CTRL.ecc_seed_dest_valid.swwe   = !busy_o;
 always_comb hwif_in.HMAC512_KV_WR_CTRL.aes_key_dest_valid.swwe    = !busy_o;
 always_comb hwif_in.HMAC512_KV_WR_CTRL.mlkem_seed_dest_valid.swwe = !busy_o;
-always_comb hwif_in.HMAC512_KV_WR_CTRL.mlkem_msg_dest_valid.swwe  = !busy_o;
 always_comb hwif_in.HMAC512_KV_WR_CTRL.dma_data_dest_valid.swwe   = !busy_o;
 always_comb hwif_in.HMAC512_KV_WR_CTRL.rsvd.swwe                  = 0;
 
@@ -483,7 +482,7 @@ assign hwif_in.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.hwset = co
 assign hwif_in.intr_block_rf.error_internal_intr_r.key_mode_error_sts.hwset = key_mode_error_edge;
 assign hwif_in.intr_block_rf.error_internal_intr_r.key_zero_error_sts.hwset = key_zero_error_edge;
 assign hwif_in.intr_block_rf.error_internal_intr_r.error2_sts.hwset = last_alone_error_edge | orphan_next_error_edge;
-assign hwif_in.intr_block_rf.error_internal_intr_r.error3_sts.hwset = 1'b0; // TODO
+assign hwif_in.intr_block_rf.error_internal_intr_r.error3_sts.hwset = 1'b0;
 
 assign error_intr = hwif_out.intr_block_rf.error_global_intr_r.intr;
 assign notif_intr = hwif_out.intr_block_rf.notif_global_intr_r.intr;
@@ -620,7 +619,11 @@ hmac_result_kv_write
   .dest_done(kv_write_done)
 );
 
-always_comb busy_o = ~kv_write_ready | ~kv_block_ready | ~kv_key_ready | ~core_ready;
+// core_ready is still high on the command-accept edge, and kv_write_ready
+// is still high on the final-tag edge before the KV write FSM starts; cover
+// both so busy_o has no gap from command accept to KV write completion.
+always_comb busy_o = ~kv_write_ready | ~kv_block_ready | ~kv_key_ready | ~core_ready |
+                     cmd_accepted | (core_tag_we & is_last_op_reg);
 
 // What: KV provenance is never released before the final tag of the operation.
 // Why: releasing it on an intermediate tag exposes the KV-keyed inner state in TAG.
@@ -651,6 +654,17 @@ always_comb busy_o = ~kv_write_ready | ~kv_block_ready | ~kv_key_ready | ~core_r
 // Timing: 0 cycles; both latch on the same accepted command at core IDLE.
 `CALIPTRA_ASSERT(HmacLastTracksCore_A,
     core_tag_we |-> (is_last_op_reg == core.is_last_block),
+    clk, !reset_n)
+
+// What: KV_WR_CTRL destination (entry, dest valids) cannot change and write_en
+//       cannot be armed from the command-accept edge until the KV write ends.
+// Why: a gap in busy_o on the accept edge or the final-tag edge would let a
+//      KV_WR_CTRL write change the KV write target of an operation in flight.
+// Timing: 1 cycle; a SW write in cycle t updates the register at t+1.
+`CALIPTRA_ASSERT(HmacKvWrCtrlStableInOp_A,
+    ((cmd_accepted | ~core_ready | ~kv_write_ready | (core_tag_we & is_last_op_reg)) & ~zeroize_reg)
+      |=> ($stable(kv_write_ctrl_reg.write_entry) && $stable(kv_write_ctrl_reg.write_dest_vld) &&
+           !$rose(kv_write_ctrl_reg.write_en)),
     clk, !reset_n)
 
 

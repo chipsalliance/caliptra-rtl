@@ -14,6 +14,7 @@
 //
 #include "caliptra_defines.h"
 #include "caliptra_isr.h"
+#include "caliptra_rtl_lib.h"
 #include "riscv_hw_if.h"
 #include "riscv-csr.h"
 #include <string.h>
@@ -40,6 +41,7 @@ enum ecc_error_mode_type {
 
 uint32_t test_mbox_sram_ecc() {
     uint32_t sts = 0;
+    uint32_t expected[64];
     volatile uint32_t * soc_ifc_error_mbox_ecc_unc_ctr = (uint32_t *) (CLP_SOC_IFC_REG_INTR_BLOCK_RF_ERROR_MBOX_ECC_UNC_INTR_COUNT_R);
     volatile uint32_t * soc_ifc_notif_mbox_ecc_cor_ctr = (uint32_t *) (CLP_SOC_IFC_REG_INTR_BLOCK_RF_NOTIF_MBOX_ECC_COR_INTR_COUNT_R);
 
@@ -48,13 +50,30 @@ uint32_t test_mbox_sram_ecc() {
 
     // Allocate a large array in Mailbox SRAM
     volatile uint32_t* myarray = (uint32_t*) CLP_MBOX_SRAM_BASE_ADDR;
-    for (uint32_t ii; ii < 64; ii++) {
-        myarray[ii] = 64-ii;
-    }
+    for (uint32_t pass = 0; pass < 4; pass++) {
+        VPRINTF(LOW, "Mailbox ECC mode %u, data pattern %u\n", ecc_error_mode, pass);
+        for (uint32_t ii = 0; ii < 64; ii++) {
+            if (pass == 0) {
+                expected[ii] = 64 - ii;
+            } else if (pass == 1) {
+                expected[ii] = 1u << (ii % 32);
+            } else if (pass == 2) {
+                expected[ii] = ~(1u << (ii % 32));
+            } else {
+                expected[ii] = xorshift32();
+            }
+            myarray[ii] = expected[ii];
+        }
 
-    // Read the array from the Mailbox and write to STDOUT
-    for (uint32_t ii; ii < 64; ii++) {
-        printf("[%d]:%x\n", ii, myarray[ii]); // no verbosity control -- dereferencing the array IS the test
+        for (uint32_t ii = 0; ii < 64; ii++) {
+            uint32_t actual = myarray[ii];
+            VPRINTF(MEDIUM, "[%u]:%x\n", ii, actual);
+            if (ecc_error_mode == SINGLE && actual != expected[ii]) {
+                VPRINTF(ERROR, "Mailbox ECC correction mismatch at word %u: got %x expected %x\n",
+                        ii, actual, expected[ii]);
+                sts |= 0x02;
+            }
+        }
     }
 
     // Check Interrupt Counts
@@ -124,6 +143,7 @@ void main(void) {
 
         // Initialize the counter
         intr_count = 0;
+        xorshift32_init(MY_RANDOM_SEED);
 
         // Enable Random ECC single-bit error injection
         SEND_STDOUT_CTRL( 0xfd);
@@ -143,7 +163,7 @@ void main(void) {
         // TODO Test SRAM single-bit errors corrected during a mailbox protocol operation
 
         // Disable Random ECC double-bit error injection
-        SEND_STDOUT_CTRL( 0x0);
+        SEND_STDOUT_CTRL( 0xe4);
         ecc_error_mode = NONE;
 
         // Disable interrutps

@@ -63,8 +63,10 @@ class soc_ifc_reg_delay_job_mbox_csr_mbox_unlock_unlock extends soc_ifc_reg_dela
                 end
             end
             else begin
-                #1ps // TODO this hack is needed because clearing mbox_lock ON the correct clock cycle creates a race condition where soc_ifc_predictor::valid_requester might incorrectly be evaluated.
-                     //      But waiting 1 additional clock cycle also doesn't work because the functional state signals must transition right away so that mailbox_data_avail can be predicted accurately.
+                // TODO: Replace this #1ps workaround with deterministic synchronization.
+                // Avoid racing valid_requester; a full clock delay would misalign
+                // mailbox_data_avail prediction.
+                #1ps
                 `uvm_info("SOC_IFC_REG_DELAY_JOB", "Predicting mbox_lock transition to 0", UVM_FULL)
                 rm.mbox_lock.lock.predict(0);
                 rm.mbox_fn_state_sigs = '{mbox_idle: 1'b1, default: 1'b0};

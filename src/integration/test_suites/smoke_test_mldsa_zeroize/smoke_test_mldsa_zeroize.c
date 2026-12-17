@@ -25,6 +25,9 @@
 volatile char*    stdout           = (char *)STDOUT;
 volatile uint32_t intr_count = 0;
 volatile uint32_t  rst_count __attribute__((section(".dccm.persistent"))) = 0;
+// Set only after the scan-mode checks pass, so the post-reset boot can tell a
+// completed scan phase from an unexpected reset.
+volatile uint32_t  scan_phase_done __attribute__((section(".dccm.persistent"))) = 0;
 
 #ifdef CPT_VERBOSITY
     enum printf_verbosity verbosity_g = CPT_VERBOSITY;
@@ -61,16 +64,43 @@ volatile caliptra_intr_received_s cptra_intr_rcv = {
     .axi_dma_error    = 0,
 };
 
+#define MLDSA_SCAN_POLL_LIMIT 10000u
+
+static void wait_for_mask(uintptr_t address, uint32_t mask, uint32_t expected,
+                          const char *phase) {
+    uint32_t status = 0;
+    for (uint32_t poll = 0; poll < MLDSA_SCAN_POLL_LIMIT; poll++) {
+        status = lsu_read_32(address);
+        if ((status & mask) == expected)
+            return;
+    }
+    VPRINTF(ERROR, "[FAIL] %s timed out: addr=0x%x status=0x%x\n",
+            phase, (uint32_t)address, status);
+    SEND_STDOUT_CTRL(0x1);
+    while (1);
+}
+
+static void request_scan_mode(void) {
+    VPRINTF(LOW, "Enable scan mode\n");
+    SEND_STDOUT_CTRL(0xef);
+}
+
+static void wait_for_scan_scrub(void) {
+    // The TB defers scan entry; an empty software delay cannot acknowledge it.
+    wait_for_mask(CLP_SOC_IFC_REG_CPTRA_SECURITY_STATE,
+                  SOC_IFC_REG_CPTRA_SECURITY_STATE_SCAN_MODE_MASK,
+                  SOC_IFC_REG_CPTRA_SECURITY_STATE_SCAN_MODE_MASK, "scan entry");
+    wait_for_mask(CLP_ABR_REG_MLDSA_STATUS, ABR_REG_MLDSA_STATUS_READY_MASK,
+                  0, "scan zeroize busy");
+}
+
 void inject_command(uint8_t cmd){
     if (cmd == 0){
         lsu_write_32(CLP_ABR_REG_MLDSA_CTRL, (1 << ABR_REG_MLDSA_CTRL_ZEROIZE_LOW) & ABR_REG_MLDSA_CTRL_ZEROIZE_MASK);
     }
     else{
-        VPRINTF(LOW, "Enable scan mode\n");
-        SEND_STDOUT_CTRL(0xef);
-
-        for(uint8_t i=0;i<100;i++);
-        SEND_STDOUT_CTRL(0xf6);
+        request_scan_mode();
+        wait_for_scan_scrub();
     }
 } 
 
@@ -79,7 +109,7 @@ void main() {
     VPRINTF(LOW, " KV Smoke Test With MLDSA Zeroize/ScanMode !!\n");
     VPRINTF(LOW, "---------------------------------------------\n");
 
-    /* Intializes random number generator */  //TODO    
+    /* Initializes random number generator */
     srand(time);
     xorshift32_init(time);
 
@@ -135,10 +165,20 @@ void main() {
         uint8_t test_mode = rand() % 16;
         if (test_mode == 0) {
             VPRINTF(LOW, "\nApplying MLDSA zeroize/scan_mode just before enabling MLDSA.\n");
-            inject_command(inject_cmd);
+            if (inject_cmd == 0) {
+                inject_command(inject_cmd);
 
-            VPRINTF(LOW, "\nMLDSA KEYGEN + SIGNING\n");
-            lsu_write_32(CLP_ABR_REG_MLDSA_CTRL, MLDSA_CMD_KEYGEN_SIGN);
+                VPRINTF(LOW, "\nMLDSA KEYGEN + SIGNING\n");
+                lsu_write_32(CLP_ABR_REG_MLDSA_CTRL, MLDSA_CMD_KEYGEN_SIGN);
+            }
+            else {
+                VPRINTF(LOW, "\nMLDSA KEYGEN + SIGNING\n");
+                // CTRL accepts commands only while READY is high, so issue the
+                // command inside the TB's 100-cycle scan-entry delay, before the scrub.
+                request_scan_mode();
+                lsu_write_32(CLP_ABR_REG_MLDSA_CTRL, MLDSA_CMD_KEYGEN_SIGN);
+                wait_for_scan_scrub();
+            }
         }
         else if (test_mode == 1){
             VPRINTF(LOW, "\nMLDSA KEYGEN + SIGNING\n");
@@ -201,12 +241,48 @@ void main() {
             reg_ptr++;
             offset++;
         }
+        VPRINTF(LOW, "Readback checked %d words while busy\n", offset);
+
+        if (inject_cmd != 0) {
+            // The scan scrub is still running when the readback starts, so at
+            // least one word must have been checked.
+            if (offset == 0) {
+                VPRINTF(ERROR, "[FAIL] no readback during scan zeroize\n");
+                SEND_STDOUT_CTRL(fail_cmd);
+                while (1);
+            }
+            wait_for_mask(CLP_ABR_REG_MLDSA_STATUS,
+                          ABR_REG_MLDSA_STATUS_READY_MASK | ABR_REG_MLDSA_STATUS_VALID_MASK |
+                          ABR_REG_MLDSA_STATUS_ERROR_MASK,
+                          ABR_REG_MLDSA_STATUS_READY_MASK, "scan zeroize completion");
+            SEND_STDOUT_CTRL(0xf0);
+            wait_for_mask(CLP_SOC_IFC_REG_CPTRA_SECURITY_STATE,
+                          SOC_IFC_REG_CPTRA_SECURITY_STATE_SCAN_MODE_MASK, 0, "scan exit");
+            scan_phase_done = 1;
+            // Restart only after leaving scan, preserving the normal shadow reset delay.
+            SEND_STDOUT_CTRL(0xf6);
+            while (1);
+        }
 
         cptra_intr_rcv.abr_notif = 0;
+    }
+    else if ((rst_count == 2) && (scan_phase_done == 1)) {
+        if ((lsu_read_32(CLP_SOC_IFC_REG_CPTRA_RESET_REASON) &
+             SOC_IFC_REG_CPTRA_RESET_REASON_WARM_RESET_MASK) == 0) {
+            VPRINTF(ERROR, "[FAIL] boot 2 is not a warm reset\n");
+            SEND_STDOUT_CTRL(fail_cmd);
+            while (1);
+        }
+        VPRINTF(LOW, "Warm reset after scan zeroize phase\n");
+    }
+    else {
+        VPRINTF(ERROR, "[FAIL] unexpected boot: rst_count=%d scan_phase_done=%d\n",
+                rst_count, scan_phase_done);
+        SEND_STDOUT_CTRL(fail_cmd);
+        while (1);
     }
 
     SEND_STDOUT_CTRL(0xff); //End the test
     
 }
-
 

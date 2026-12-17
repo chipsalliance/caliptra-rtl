@@ -170,13 +170,13 @@ void main() {
     // Call interrupt init
     init_interrupts();
 
-    hmac_io hmac384_key;
-    hmac_io hmac_block;
-    hmac_io hmac_lfsr_seed;
-    hmac_io hmac384_tag;
+    hmac_io hmac384_key = {0};
+    hmac_io hmac_block = {0};
+    hmac_io hmac_lfsr_seed = {0};
+    hmac_io hmac384_tag = {0};
 
-    hmac_io hmac512_key;
-    hmac_io hmac512_tag;
+    hmac_io hmac512_key = {0};
+    hmac_io hmac512_tag = {0};
 
     hmac384_key.kv_intf = FALSE;
     for (int i = 0; i < HMAC384_KEY_SIZE; i++)
@@ -228,9 +228,11 @@ void main() {
     hmac_block.kv_intf = FALSE;
     for (int i = 0; i < HMAC512_BLOCK_SIZE; i++)
         hmac_block.data[i] = block1[i];
-    hmac_block.exp_kv_err = TRUE; // just to avoid checking the results. TODO: remove this
+    // Skip the tag check for the first block; the intermediate tag has no expected value.
+    hmac_block.exp_kv_err = TRUE;
     hmac512_flow(hmac512_key, hmac_block, hmac_lfsr_seed, hmac512_tag, TRUE, FALSE);
     hmac_block.kv_intf = FALSE;
+    hmac_block.exp_kv_err = FALSE;
     for (int i = 0; i < HMAC512_BLOCK_SIZE; i++)
         hmac_block.data[i] = block2[i];
     hmac512_tag.kv_intf = FALSE;

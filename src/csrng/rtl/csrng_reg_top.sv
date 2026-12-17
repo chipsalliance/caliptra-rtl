@@ -2552,8 +2552,13 @@ module csrng_reg_top #(
   assign unused_be = ^reg_be;
 
   // Assertions for Register Interface
-  `CALIPTRA_ASSERT_PULSE(wePulse, reg_we, clk_i, !rst_ni)
-  `CALIPTRA_ASSERT_PULSE(rePulse, reg_re, clk_i, !rst_ni)
+  // The AHB adapter can accept a transfer on every cycle, so two back-to-back
+  // accesses give reg_we/reg_re high on two consecutive cycles. A plain pulse
+  // check ($rose |=> !sig) flags this legal case. Instead, make sure that each
+  // cycle with reg_we/reg_re high follows an accepted AHB address phase of the
+  // same direction. A stretched or spurious enable still fails.
+  `CALIPTRA_ASSERT(wePulse, reg_we |-> $past(hsel_i && htrans_i[1] && hready_i && hwrite_i), clk_i, !rst_ni)
+  `CALIPTRA_ASSERT(rePulse, reg_re |-> $past(hsel_i && htrans_i[1] && hready_i && !hwrite_i), clk_i, !rst_ni)
 
   `CALIPTRA_ASSERT(reAfterRv, $rose(reg_re || reg_we) |=> hreadyout_o, clk_i, !rst_ni)
 

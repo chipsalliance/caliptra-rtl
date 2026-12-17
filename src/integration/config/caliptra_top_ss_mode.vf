@@ -317,7 +317,9 @@ ${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_prim/rtl/abr_prim_mubi_pkg.sv
 ${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_prim/rtl/abr_prim_cipher_pkg.sv
 ${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_prim/rtl/abr_prim_pkg.sv
 ${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_prim/rtl/abr_prim_sparse_fsm_pkg.sv
+${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_prim/rtl/abr_prim_trivium_pkg.sv
 ${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_prim/rtl/abr_prim_lfsr.sv
+${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_prim/rtl/abr_prim_trivium.sv
 ${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_prim/rtl/abr_prim_sec_anchor_buf.sv
 ${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_prim/rtl/abr_prim_count.sv
 ${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_prim/rtl/abr_prim_sparse_fsm_flop.sv

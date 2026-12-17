@@ -62,6 +62,7 @@ int main(int argc, char** argv) {
       if (main_time % 50 == 0) tb->core_clk = !tb->core_clk;
       tb->eval();
   }
+  tb->final();
 
 #if VM_TRACE
   tfp->close();

@@ -1,0 +1,647 @@
+{
+  "bench": "caliptra-rtl",
+  "configuration": "Core / subsystem mode",
+  "exclusions": {
+    "errors": {},
+    "exclusion_warnings": 59,
+    "files": [
+      {
+        "name": "caliptra_top_ss_mode_review.el",
+        "sha256": null
+      },
+      {
+        "name": "caliptra_top_ss_mode_tb_unr_fsm.el",
+        "sha256": null
+      },
+      {
+        "name": "caliptra_top_ss_mode_tb_unr_line_cond.el",
+        "sha256": null
+      },
+      {
+        "name": "caliptra_top_ss_mode_tb_unr_toggle.el",
+        "sha256": null
+      },
+      {
+        "name": "caliptra_top_ss_mode_tb_unr_branch.el",
+        "sha256": null
+      },
+      {
+        "name": "caliptra_top_ss_mode_grp.el",
+        "sha256": null
+      }
+    ],
+    "refreshed": false,
+    "warnings": {
+      "LCA_FEATURES_ENABLED": 1,
+      "UCAPI-CSM": 170,
+      "UCAPI-DCGDF": 2,
+      "UCAPI-EL-ICV": 8,
+      "UCAPI-EL-INVMQI": 5,
+      "UCAPI-EL-MCM": 46,
+      "UCAPI-MAP-INSTMISMATCH": 6,
+      "UCAPI-MAP-SHAPEMISMATCH": 46,
+      "UCAPI-MMNF": 11,
+      "UCAPI-SNF": 2
+    }
+  },
+  "functional": {
+    "instance": 99.34,
+    "type": 92.97,
+    "verification_plan": 96.19
+  },
+  "generated_utc": "2026-12-14T18:47:56+00:00",
+  "hierarchy": {
+    "children": [
+      {
+        "metrics": {
+          "ASSERT": 100.0,
+          "BRANCH": 99.25,
+          "COND": 96.45,
+          "FSM": 93.6,
+          "LINE": 99.64,
+          "SCORE": 97.68,
+          "TOGGLE": 97.17
+        },
+        "name": "abr_inst"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 94.4,
+          "COND": 91.36,
+          "FSM": null,
+          "LINE": 97.22,
+          "SCORE": 94.34,
+          "TOGGLE": 94.4
+        },
+        "name": "aes_inst"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 100.0,
+          "COND": 88.74,
+          "FSM": null,
+          "LINE": 100.0,
+          "SCORE": 96.34,
+          "TOGGLE": 96.6
+        },
+        "name": "ahb_lite_bus_i"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 100.0,
+          "COND": 91.89,
+          "FSM": null,
+          "LINE": 100.0,
+          "SCORE": 97.9,
+          "TOGGLE": 99.7
+        },
+        "name": "cg"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 94.26,
+          "COND": 90.27,
+          "FSM": null,
+          "LINE": 97.33,
+          "SCORE": 93.35,
+          "TOGGLE": 91.55
+        },
+        "name": "csrng"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 100.0,
+          "COND": 99.93,
+          "FSM": null,
+          "LINE": 99.94,
+          "SCORE": 99.91,
+          "TOGGLE": 99.77
+        },
+        "name": "data_vault1"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 98.56,
+          "COND": 96.9,
+          "FSM": 100.0,
+          "LINE": 98.74,
+          "SCORE": 98.59,
+          "TOGGLE": 98.72
+        },
+        "name": "doe"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 98.56,
+          "COND": 93.67,
+          "FSM": 100.0,
+          "LINE": 99.66,
+          "SCORE": 97.76,
+          "TOGGLE": 96.91
+        },
+        "name": "ecc_top1"
+      },
+      {
+        "metrics": {
+          "ASSERT": 100.0,
+          "BRANCH": 96.54,
+          "COND": 92.45,
+          "FSM": null,
+          "LINE": 97.38,
+          "SCORE": 95.46,
+          "TOGGLE": 90.94
+        },
+        "name": "entropy_combiner"
+      },
+      {
+        "metrics": {
+          "ASSERT": 100.0,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": null
+        },
+        "name": "entropy_src"
+      },
+      {
+        "metrics": {
+          "ASSERT": 100.0,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": null
+        },
+        "name": "entropy_src1"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 96.5,
+          "COND": 94.75,
+          "FSM": 100.0,
+          "LINE": 99.27,
+          "SCORE": 97.71,
+          "TOGGLE": 98.04
+        },
+        "name": "hmac"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": 100.0,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 98.28,
+          "TOGGLE": 96.55
+        },
+        "name": "i_caliptra_top_cov_if"
+      },
+      {
+        "metrics": {
+          "ASSERT": 100.0,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": null
+        },
+        "name": "i_caliptra_top_cov_props"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 100.0,
+          "COND": 100.0,
+          "FSM": null,
+          "LINE": 100.0,
+          "SCORE": 99.71,
+          "TOGGLE": 98.86
+        },
+        "name": "imem"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "initiator_inst"
+      },
+      {
+        "metrics": {
+          "ASSERT": 100.0,
+          "BRANCH": 99.61,
+          "COND": 95.5,
+          "FSM": null,
+          "LINE": 99.99,
+          "SCORE": 98.91,
+          "TOGGLE": 99.46
+        },
+        "name": "key_vault1"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 98.81,
+          "TOGGLE": 98.81
+        },
+        "name": "lsu_ahb"
+      },
+      {
+        "metrics": {
+          "ASSERT": 100.0,
+          "BRANCH": 100.0,
+          "COND": 98.1,
+          "FSM": null,
+          "LINE": 99.99,
+          "SCORE": 99.53,
+          "TOGGLE": 99.56
+        },
+        "name": "pcr_vault1"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[0]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[10]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[11]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[12]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[13]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[14]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[15]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[16]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[17]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[18]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[1]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[2]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 97.69,
+          "TOGGLE": 97.69
+        },
+        "name": "responder_inst[3]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[4]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[5]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[6]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[7]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[8]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "responder_inst[9]"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": null,
+          "COND": null,
+          "FSM": null,
+          "LINE": null,
+          "SCORE": 98.68,
+          "TOGGLE": 98.68
+        },
+        "name": "sb_ahb"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 98.82,
+          "COND": 96.97,
+          "FSM": 100.0,
+          "LINE": 98.86,
+          "SCORE": 98.6,
+          "TOGGLE": 98.34
+        },
+        "name": "sha256"
+      },
+      {
+        "metrics": {
+          "ASSERT": 100.0,
+          "BRANCH": 94.66,
+          "COND": 94.19,
+          "FSM": 100.0,
+          "LINE": 97.04,
+          "SCORE": 96.75,
+          "TOGGLE": 94.62
+        },
+        "name": "sha3"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 98.93,
+          "COND": 93.55,
+          "FSM": 100.0,
+          "LINE": 99.49,
+          "SCORE": 97.92,
+          "TOGGLE": 97.63
+        },
+        "name": "sha512"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 98.45,
+          "COND": 97.94,
+          "FSM": 100.0,
+          "LINE": 98.67,
+          "SCORE": 96.87,
+          "TOGGLE": 89.28
+        },
+        "name": "soc_ifc_top1"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 93.33,
+          "COND": 89.84,
+          "FSM": null,
+          "LINE": 100.0,
+          "SCORE": 95.03,
+          "TOGGLE": 96.94
+        },
+        "name": "u_ahb_lite_2to1_mux"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 100.0,
+          "COND": null,
+          "FSM": null,
+          "LINE": 100.0,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "u_debug_locked_d_sender"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 100.0,
+          "COND": null,
+          "FSM": null,
+          "LINE": 100.0,
+          "SCORE": 100.0,
+          "TOGGLE": 100.0
+        },
+        "name": "u_debug_locked_f_sender"
+      },
+      {
+        "metrics": {
+          "ASSERT": null,
+          "BRANCH": 100.0,
+          "COND": 94.02,
+          "FSM": null,
+          "LINE": 100.0,
+          "SCORE": 98.48,
+          "TOGGLE": 99.92
+        },
+        "name": "u_sb_lsu_ahb_mux"
+      }
+    ],
+    "metrics": {
+      "ASSERT": 100.0,
+      "BRANCH": 98.17,
+      "COND": 95.74,
+      "FSM": 95.88,
+      "LINE": 99.08,
+      "SCORE": 97.47,
+      "TOGGLE": 95.94
+    },
+    "name": "caliptra_top"
+  },
+  "max_depth": 1,
+  "merged_inputs": 16,
+  "plan_sha256": null,
+  "project": "Caliptra",
+  "release": "v2.2.0",
+  "report_date": "2026-12-14 15:19:29",
+  "report_sha256": {
+    "dashboard.txt": "791295f0bca9cef8b45a9a76cad5b5575129424054547c04cf29bf95ca9b7a04",
+    "hierarchy.txt": "146183a1019eeafea5936ba67b799c4b56d427bce6ad68d82c6e79c92bed471b"
+  },
+  "report_source": "published-nightly",
+  "revision": null,
+  "revision_evidence": "not-recorded",
+  "schema_version": 1,
+  "status": "release",
+  "tool_version": "Y-2026.03-SP1"
+}

@@ -2,7 +2,7 @@
 
 <p style="text-align: center;">Caliptra Integration Specification</p>
 
-<p style="text-align: center;">Version 2.2</p>
+<p style="text-align: center;">Version 2.2.0</p>
 
 <div style="page-break-after: always"></div>
 
@@ -63,7 +63,7 @@ The following table describes integration parameters.
 | :--------- | :--------- | :--------- |
 | CALIPTRA_FUSE_GRANULARITY_32| config_defines.svh   | Defining this means fuse row granularity is 32-bits. If not defined it means fuse row granularity is 64 bits. If defined, the ``CPTRA_HW_CONFIG.CALIPTRA_FUSE_GRANULARITY_32`` SOC_IFC register bit is set to 1 for 32-bit granularity. Otherwise, it is set to 0 for 64-bit granularity. This is used by Caliptra ROM for UDS and Field Entropy provisioning.|
 | CALIPTRA_INTERNAL_TRNG      | config_defines.svh   | Defining this enables the internal TRNG source. This is recommended to be set to 1 in Core (Passive) mode and must be set to 1 in Subsystem mode. |
-| CALIPTRA_MODE_SUBSYSTEM     | config_defines.svh   | Defining this enables Caliptra to operate in Subsystem mode. This includes features such as the debug unlock flow, AXI DMA (for recovery flow), Subsystem-level straps, among other capabilites. See [Caliptra Subsystem Architectural Flows](https://github.com/chipsalliance/Caliptra/blob/main/doc/Caliptra.md#caliptra-subsystem-architectural-flows) for more details |
+| CALIPTRA_MODE_SUBSYSTEM     | config_defines.svh   | Defining this enables Caliptra to operate in Subsystem mode. This includes features such as the debug unlock flow, AXI DMA (for recovery flow), Subsystem-level straps, among other capabilities. See [Caliptra Subsystem Architectural Flows](https://github.com/chipsalliance/Caliptra/blob/main/doc/Caliptra.md#caliptra-subsystem-architectural-flows) for more details |
 | USER_ICG                    | config_defines.svh   | If added by an integrator, provides the name of the custom clock gating module that is used in [clk_gate.sv](../src/libs/rtl/clk_gate.sv). USER_ICG replaces the clock gating module, CALIPTRA_ICG, defined in [caliptra_icg.sv](../src/libs/rtl/caliptra_icg.sv). This substitution is only performed if integrators also define TECH_SPECIFIC_ICG. |
 | TECH_SPECIFIC_ICG           | config_defines.svh   | Defining this causes the custom, integrator-defined clock gate module (indicated by the USER_ICG macro) to be used in place of the native Caliptra clock gate module. |
 | USER_EC_RV_ICG              | config_defines.svh   | If added by an integrator, provides the name of the custom clock gating module that is used in the RISC-V core. USER_EC_RV_ICG replaces the clock gating module, TEC_RV_ICG, defined in [beh_lib.sv](../src/riscv_core/veer_el2/rtl/lib/beh_lib.sv). This substitution is only performed if integrators also define TECH_SPECIFIC_EC_RV_ICG. |
@@ -195,6 +195,9 @@ The table below details the interface required for each SRAM. Driver direction i
 | jtag_tdi | 1 | Input | Synchronous to jtag_tck | |
 | jtag_trst_n | 1 | Input | Asynchronous assertion<br>Synchronous deassertion to jtag_tck | |
 | jtag_tdo | 1 | Output | Synchronous to jtag_tck | |
+| jtag_tdoEn | 1 | Output | Synchronous to jtag_tck<br>Asynchronously forced low when jtag_trst_n is asserted | Active-high TDO output enable. High in the TAP Shift-IR and Shift-DR states; low otherwise. Use it to control a pad tri-state buffer or a chain-level TDO mux. |
+
+Connect `jtag_tdoEn` to the TDO pad output-enable control, with any required polarity conversion, or preserve its behavior through the SoC's JTAG routing logic. Caliptra exports `jtag_tdo` and `jtag_tdoEn` separately; the integrator must implement the inactive drive state (high impedance for a tri-state pad) outside Caliptra when its TDO output is not enabled.
 
 *Table 10: RISC-V Trace interface*
 Trace ports have been directly connected from Caliptra's instance of the VeeR-EL2 RISC-V core to the top-level. However, use of these ports has not been validated. Integrators shall leave these ports unconnected. Support for these ports may be added in a future release.
@@ -222,11 +225,11 @@ The mux only re-sources these observation-only ports; it does not affect functio
 |  strap_ss_caliptra_base_addr                              | 64  | Input Strap | Synchronous to clk | Used in Subsystem mode only. In Passive mode, integrators shall tie this input to 0.|
 |  strap_ss_mci_base_addr                                   | 64  | Input Strap | Synchronous to clk | Used in Subsystem mode only. In Passive mode, integrators shall tie this input to 0.|
 |  strap_ss_recovery_ifc_base_addr                          | 64  | Input Strap | Synchronous to clk | Used in Subsystem mode only. In Passive mode, integrators shall tie this input to 0.|
-|  strap_ss_external_staging_area_base_addr                 | 64  | Input Strap | Synchronous to clk | Used in Subsystem mode only. In Passive mode, integrators shall tie this input to 0.|
+|  strap_ss_external_staging_area_base_addr                 | 64  | Input Strap | Synchronous to clk | UNUSED IN DESIGN - In all modes, integrators shall tie this input to 0.|
 |  strap_ss_otp_fc_base_addr                                | 64  | Input Strap | Synchronous to clk | Used in Subsystem mode only. In Passive mode, integrators shall tie this input to 0.|
 |  strap_ss_uds_seed_base_addr                              | 64  | Input Strap | Synchronous to clk | Used in Subsystem mode only. In Passive mode, integrators shall tie this input to 0.|
 |  strap_ss_key_release_base_addr                           | 64  | Input Strap | Synchronous to clk | Used in Subsystem mode only. This is the full destination address for MEK generated via OCP LOCK flow. In Passive mode, integrators shall tie this input to 0.|
-|  strap_ss_key_release_key_size                            | 64  | Input Strap | Synchronous to clk | Used in Subsystem mode only. This is the size of MEK generated via OCP LOCK flow. In Passive mode, integrators shall tie this input to 0.|
+|  strap_ss_key_release_key_size                            | 16  | Input Strap | Synchronous to clk | Used in Subsystem mode only. This is the size of MEK generated via OCP LOCK flow. In Passive mode, integrators shall tie this input to 0.|
 |  strap_ss_prod_debug_unlock_auth_pk_hash_reg_bank_offset  | 32  | Input Strap | Synchronous to clk | Used in Subsystem mode only. In Passive mode, integrators shall tie this input to 0.|
 |  strap_ss_num_of_prod_debug_unlock_auth_pk_hashes         | 32  | Input Strap | Synchronous to clk | Used in Subsystem mode only. In Passive mode, integrators shall tie this input to 0.|
 |  strap_ss_caliptra_dma_axi_user                           | 32  | Input Strap | Synchronous to clk | Used in Subsystem mode only. In Passive mode, integrators shall tie this input to 0.|
@@ -246,7 +249,7 @@ The mux only re-sources these observation-only ports; it does not affect functio
 
 | Signal name | Width | Driver  | Synchronous (as viewed from Caliptra’s boundary) | Description |
 | :--------- | :--------- | :--------- | :--------- | :--------- |
-| dcls_en | 1 | Input | Synchronous to clk | Enables RISC-V dual-core lockstep (DCLS) in both Passive and Subsystem modes (1 = enabled, 0 = disabled), controlling normal mismatch reporting. May be tied low, tied high, or driven by a synchronous SoC register. The sampled requested enable is reflected read-only in `CPTRA_HW_CONFIG.DCLS_en`. |
+| dcls_en | 1 | Input Strap | Synchronous to clk | Sampled on noncore reset release. Used in both Passive and Subsystem modes. Enables normal RISC-V dual-core lockstep (DCLS) mismatch reporting (1 = enabled, 0 = disabled). Must be stable before `cptra_rst_b` deassertion and through capture. The sampled value is held until the next noncore reset and reflected read-only in `CPTRA_HW_CONFIG.DCLS_en`. |
 | cptra_obf_key | 256 | Input Strap | Asynchronous | Obfuscation key is driven by SoC at integration time. Ideally this occurs just before tape-in and the knowledge of this key must be protected unless PUF is driving this. The key is latched by Caliptra upon first deassertion of the warm reset following caliptra powergood assertion. It is not resampled during subsequent warm resets, therefore the value is only captured upon a cold boot. It is cleared after its use and can only re-latched on a power cycle (powergood deassertion to assertion). |
 | cptra_csr_hmac_key | 512 | Input Strap | Asynchronous | CSR HMAC key is driven by SoC at integration time. Ideally this occurs just before tape-in and the knowledge of this key must be protected. The key is latched by Caliptra following deassertion of the noncore warm reset during DEVICE_MANUFACTURING lifecycle state. This key input is ignored in all other lifecycle states.|
 | cptra_obf_field_entropy_vld | 1 | Input | Synchronous to clk | Used in Subsystem mode only. In Passive mode, integrators shall tie this input to 0. Valid signal used to sample cptra_obf_field_entropy if it is driven by wires from the fuse controller. |
@@ -262,9 +265,9 @@ The mux only re-sources these observation-only ports; it does not affect functio
 | BootFSM_BrkPoint | 1 | Input Strap | Asynchronous | Stops the BootFSM to allow TAP writes set up behavior. Examples of these behaviors are skipping or running ROM flows, or stepping through BootFSM. |
 | etrng0_req | 1 | Output | Synchronous to clk | External source mode: TRNG_REQ to SoC. SoC writes to TRNG architectural registers with a NIST-compliant entropy.<br> Internal source mode: request for the primary internal entropy source (ES0). SoC enables external RNG digital bitstream input into itrng0_data/itrng0_valid. |
 | etrng1_req | 1 | Output | Synchronous to clk | Internal source, dual-iTRNG mode only: request for the secondary internal entropy source (ES1). Only meaningful when the dual iTRNG entropy combiner is enabled (see itrng1_en); held 0 in External source mode and when dual iTRNG is disabled. |
-| itrng0_data | 4 | Input | Synchronous to clk | External source mode: Not used. Internal source mode only: primary Physical True Random Noise Source (PTRNG) digital bit stream from SoC, which is sampled when itrng0_valid is high. See the [Hardware Specification](https://github.com/chipsalliance/caliptra-rtl/blob/main/docs/CaliptraHardwareSpecification.md#integrated-trng) for details on PTRNG expectations and iTRNG entropy capabilities. |
+| itrng0_data | 4 | Input | Synchronous to clk | External source mode: Not used. Internal source mode only: primary Physical True Random Noise Source (PTRNG) digital bit stream from SoC, which is sampled when itrng0_valid is high. See the [Hardware Specification](./CaliptraHardwareSpecification.md#integrated-trng) for details on PTRNG expectations and iTRNG entropy capabilities. |
 | itrng0_valid | 1 | Input | Synchronous to clk | External source mode: Not used.<br> Internal source mode only: primary RNG bit valid. This is valid per transaction. itrng0_data can be sampled whenever this bit is high. The expected valid output rate is dependent on the process node technology. For 40nm, it is expected to be at least 50kHz. For latest industry standard, moderately advanced technology, it is expected to be greater than 400kHz. |
-| itrng1_data | 4 | Input | Synchronous to clk | Secondary PTRNG digital bit stream (ES1), used only when the dual iTRNG entropy combiner is enabled. Integrators using a single iTRNG shall tie this input to 0. See the [Hardware Specification](https://github.com/chipsalliance/caliptra-rtl/blob/main/docs/CaliptraHardwareSpecification.md#dual-itrng-entropy-combiner). |
+| itrng1_data | 4 | Input | Synchronous to clk | Secondary PTRNG digital bit stream (ES1), used only when the dual iTRNG entropy combiner is enabled. Integrators using a single iTRNG shall tie this input to 0. See the [Hardware Specification](./CaliptraHardwareSpecification.md#dual-itrng-entropy-combiner). |
 | itrng1_valid | 1 | Input | Synchronous to clk | Secondary RNG bit valid (ES1). itrng1_data is sampled whenever this bit is high. Used only in dual-iTRNG mode; tie to 0 if the secondary source is not present. |
 | itrng1_en | 1 | Input Strap | Synchronous to clk | Dual iTRNG enable strap. When set, enables the secondary entropy source (ES1) and the SHA3-384 entropy combiner (combine mode); when 0, the combiner is bypassed (ES0 only). Only takes effect in Subsystem mode with CALIPTRA_INTERNAL_TRNG. Must be tied to a constant value. For example, driving this input from a programmable register, a package pin, or any other source that can change while Caliptra is out of reset is not permitted. Integrators using a single iTRNG shall tie this input to 0. Reflected in CPTRA_HW_CONFIG.dual_iTRNG_en. |
 
@@ -273,7 +276,7 @@ The mux only re-sources these observation-only ports; it does not affect functio
 Integrators that need a second physical noise source (for example, a different
 noise-generation technology) can enable Caliptra's dual iTRNG feature, which adds
 a secondary entropy source (ES1) and a SHA3-384 entropy combiner ahead of the
-single CSRNG. See the [Hardware Specification](https://github.com/chipsalliance/caliptra-rtl/blob/main/docs/CaliptraHardwareSpecification.md#dual-itrng-entropy-combiner)
+single CSRNG. See the [Hardware Specification](./CaliptraHardwareSpecification.md#dual-itrng-entropy-combiner)
 for the architecture. When the feature is disabled the combiner is bypassed and
 behavior is identical to a single iTRNG, so single-source integrations need only
 tie off the unused inputs.
@@ -333,7 +336,8 @@ These registers follow the same access rules as the fuse registers:
 Control registers and fuses are documented on GitHub.
 
 * External Registers: [caliptra\_top\_reg — caliptra\_top\_reg Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/main/external-regs/?p=)
-* Internal Registers - [clp — clp Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=)
+* Internal Registers (Passive mode) - [clp — clp Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=)
+* Internal Registers (Subsystem mode) - [clp — clp Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs-ss/?p=)
 
 ## Fuses
 
@@ -537,25 +541,34 @@ The AXI_USER bits are used by the SoC to identify which device is accessing the 
 
 ## External Staging Area
 
-To save SRAM area when Caliptra operates in Subsystem mode, the mailbox (MBOX) SRAM is reduced to **16 KiB**.  
-Instead of passing images directly to Caliptra through the mailbox, the SoC can configure an external staging SRAM that Caliptra fetches from and processes.
 
-Caliptra Core receives the base address of this staging area through the **SOC_IFC** register `SS_EXTERNAL_STAGING_AREA_BASE_ADDR`. The address must be an AXI address accessable via the Caliptra DMA controller. This register is exposed as a strap ``strap_ss_external_staging_area_base_addr`` and is overridable by SW until ``FUSE_DONE`` is set. 
+To save SRAM area when Caliptra operates in Subsystem mode, the mailbox (MBOX) SRAM is reduced to 16 KiB. Instead of passing images directly to Caliptra through the MBOX, the SoC can configure an external staging SRAM that Caliptra fetches from and processes.
 
-For hitless updates or other image-processing operations, the Caliptra mailbox should be used to:
+The SoC must load the complete image into the external staging area and then assert an access lock before notifying Caliptra that the image is ready. The access lock must have the following properties:
+
+- Caliptra is the only agent permitted to read from or write to the external staging area when it is locked.
+- All other agents are prevented from reading from or writing to the external staging area when it is locked.
+- The lock is one-way, meaning SoC can set but not release the lock. Only Caliptra can release the access lock.
+- The access lock must remain asserted while Caliptra processes the image.
+- When Caliptra does NOT have access lock all Caliptra reads shall return either 0s or AXI error. 
+
+This ownership handoff should follow the MCU MBOX SRAM access-control architecture, in which the MCU transfers control of the SRAM to Caliptra and only Caliptra can release the access lock.
+
+Caliptra needs to be given the external staging-area base address, the staging-area unlock CSR address, and the value that must be written to the CSR to release the access lock. These values must be provided to Caliptra through a verified mechanism that prevents arbitrary address and value writes. These addresses must be an AXI address accessible by the Caliptra DMA controller.
+
+Since images are now provided and verified through the external staging area, the Caliptra MBOX will be used as the command interface to:
 
 1. Notify Caliptra that an image is available for processing.  
 2. Specify the command to run on the image.  
-3. Indicate the size of the image in the staging area.  
+3. Indicate the size of the image
+4. Indicate location of the staging area (must be verified by Caliptra Core)
+5. Indicate location and value of unlock CSR (must be verified by Caliptra Core)
 
 References:
 
 - [Caliptra ROM MBOX Commands](https://github.com/chipsalliance/caliptra-sw/blob/main/rom/dev/README.md#handling-commands-from-mailbox)
 - [Caliptra Runtime FW MBOX Commands](https://github.com/chipsalliance/caliptra-sw/blob/main/runtime/README.md#mailbox-commands)
 - [Caliptra HW API](#mailbox)
-
-
-The external staging area must be within the Caliptra crypto boundary. Meaning there must be access restrictions similar to the MBOX preventing trusted entities from manipulating or accessing the data being processed by Caliptra.
 
 ## Mailbox
 
@@ -594,7 +607,7 @@ Once LOCK is granted, the mailbox is locked until that device has concluded its 
 * Resets the soc_has_lock field of the mbox_status register to 0.
 * If the mailbox was in the ERROR state, internal hardware would continuously assert the error interrupt signals as described in [Caliptra mailbox errors](#Caliptra-mailbox-errors). The force unlock mechanism causes hardware to stop asserting these conditions, though any interrupts that are already asserted remain asserted and require firmware intervention to be cleared.
 
-To address these conditions, integrators may wish to add timeout handling logic to their implementation of the mailbox protocol. This timeout handling logic may determine that a pending mailbox request has been terminated by observing the deassertion of mbox_status.soc_has_lock, or by observing that mbox_status.mbox_fsm_ps indicates the IDLE state. Upon observing these conditions, SoC logic may check for any error conditions reported in [CPTRA_HW_ERROR_FATAL](https://chipsalliance.github.io/caliptra-rtl/main/external-regs/?p=clp.soc_ifc_reg.CPTRA_HW_ERROR_FATAL) or [CPTRA_HW_ERROR_NON_FATAL](https://chipsalliance.github.io/caliptra-rtl/main/external-regs/?p=clp.soc_ifc_reg.CPTRA_HW_ERROR_NON_FATAL), and may attempt a retry of the command depending on any SoC retry policies.
+To address these conditions, integrators may wish to add timeout handling logic to their implementation of the mailbox protocol. This timeout handling logic may determine that a pending mailbox request has been terminated by observing the deassertion of mbox_status.soc_has_lock, or by observing that mbox_status.mbox_fsm_ps indicates the IDLE state. Upon observing these conditions, SoC logic may check for any error conditions reported in [CPTRA_HW_ERROR_FATAL](https://chipsalliance.github.io/caliptra-rtl/main/external-regs/?p=caliptra_top_reg.generic_and_fuse_reg.CPTRA_HW_ERROR_FATAL) or [CPTRA_HW_ERROR_NON_FATAL](https://chipsalliance.github.io/caliptra-rtl/main/external-regs/?p=caliptra_top_reg.generic_and_fuse_reg.CPTRA_HW_ERROR_NON_FATAL), and may attempt a retry of the command depending on any SoC retry policies.
 
 The following figure shows the sender protocol flow.
 
@@ -1028,20 +1041,20 @@ the Adaptive Proportion Symbol test (`ADAPTPS`) and the Repetition Count
 Symbol test (`REPCNTS`), see
 [Adaptive proportion symbol test](#adaptive-proportion-symbol-test).
 
-## entropy_src register changes between Caliptra 2.1 and 2.2
+## entropy_src register changes between Caliptra 2.1 and 2.2.0
 
-Caliptra 2.2 updates `entropy_src` to a newer OpenTitan version. This changes
+Caliptra 2.2.0 updates `entropy_src` to a newer OpenTitan version. This changes
 the `entropy_src` register map.
 
 ### Removed registers
 
 The threshold registers of 2.1 had a `FIPS_THRESH` and a `BYPASS_THRESH`
-field. In 2.2, each test has a single threshold register that is used in FIPS
+field. In 2.2.0, each test has a single threshold register that is used in FIPS
 mode and in bypass mode. The watermark registers of 2.1 are replaced by
 `HT_WATERMARK`, which shows the watermark of the health test selected in
 `HT_WATERMARK_NUM`.
 
-| Register (2.1)          | Replacement in 2.2                         |
+| Register (2.1)          | Replacement in 2.2.0                       |
 | :---------------------- | :----------------------------------------- |
 | `REPCNT_THRESHOLDS`     | `REPCNT_THRESHOLD`                         |
 | `REPCNTS_THRESHOLDS`    | `REPCNTS_THRESHOLD`                        |
@@ -1083,7 +1096,7 @@ mode and in bypass mode. The watermark registers of 2.1 are replaced by
 
 ### Changed fields
 
-| Register              | Field                          | 2.1                    | 2.2                                                                                |
+| Register              | Field                          | 2.1                    | 2.2.0                                                                              |
 | :-------------------- | :----------------------------- | :--------------------- | :--------------------------------------------------------------------------------- |
 | `ALERT_TEST`          | `REGWEN`                       | -                      | [31], RW0C, reset 1. Once cleared, writes to `ALERT_TEST` are ignored until reset. |
 | `HEALTH_TEST_WINDOWS` | `BYPASS_WINDOW`                | In symbols, reset 0x60 | In bits over all tested lines, reset 0x180                                         |
@@ -1096,9 +1109,9 @@ mode and in bypass mode. The watermark registers of 2.1 are replaced by
 * Thresholds: one threshold per test is used in FIPS mode and in bypass mode.
   The thresholds have to be set for the window of the mode that is used.
 * Threshold one-way behavior: in 2.1, the thresholds could only be tightened.
-  In 2.2, this is only the case once `THRESHOLD_ONEWAY` is set.
+  In 2.2.0, this is only the case once `THRESHOLD_ONEWAY` is set.
 * `FIPS_WINDOW` in single-bit mode: in 2.1, the window size was multiplied by
-  4 in single-bit mode. In 2.2, it is used as is (see the note at the
+  4 in single-bit mode. In 2.2.0, it is used as is (see the note at the
   beginning of this chapter).
 * Adaptive Proportion Symbol test: new test (`ADAPTPS`), see
   [Adaptive proportion symbol test](#adaptive-proportion-symbol-test).
@@ -1324,6 +1337,7 @@ As described in the Caliptra Hardware Specification, when operating in OCP LOCK 
 
 ## Integrator RTL modification requirements
 
+### Permitted RTL modifications
 Several files contain code that may be specific to an integrator's implementation and should be overridden. This overridable code is either configuration parameters with integrator-specific values or modules that implement process-specific functionality. Code in these files should be modified or replaced by integrators using components from the cell library of their fabrication vendor. The following table describes recommended modifications for each file.
 
 *Table 21: Caliptra integrator custom RTL file list*
@@ -1337,6 +1351,9 @@ Several files contain code that may be specific to an integrator's implementatio
 | [beh_lib.sv](../src/riscv_core/veer_el2/rtl/lib/beh_lib.sv)                            | Replace rvsyncss (and rvsyncss_fpga if the design will be implemented on an FPGA) with a technology-specific sync cell. See [Synchronizers and dual-core lockstep](#synchronizers-and-dual-core-lockstep) for where these cells are placed relative to dual-core lockstep. |
 | [caliptra_prim_flop_2sync.sv](../src/caliptra_prim/rtl/caliptra_prim_flop_2sync.sv)    | Replace with a technology-specific sync cell.                            |
 | [dmi_jtag_to_core_sync.v](../src/riscv_core/veer_el2/rtl/dmi/dmi_jtag_to_core_sync.v)  | Replace with a technology-specific sync cell. This synchronizer implements edge detection logic using a delayed flip flop on the output domain to produce a pulse output. Integrators must take care to ensure logical equivalence when replacing this logic with custom cells. |
+
+### Prohibited RTL modifications
+All other modifications to Caliptra RTL are prohibited. Caliptra RTL must be integrated with the code as-is. In case any filename collisions are encountered, integrators are advised to use a synthesis flow that permits standalone or out-of-context synthesis flows on Caliptra. Integrators must not modify Caliptra RTL filenames, module references, function names, or any other applicable code to resolve filename collisions.
 
 ### Synchronizers and dual-core lockstep
 
@@ -1368,7 +1385,7 @@ The following Caliptra generic primitives require replacement with technology-sp
 *   `caliptra_prim_generic_flop`
 *   `caliptra_prim_generic_flop_en`
 
-The Adams Bridge accelerator shares this same primitive swap mechanism automatically: when compiled as part of Caliptra, Adams Bridge's `buf`/`flop`/`flop_en`/`xor2` primitives resolve to the identical `CALIPTRA_PRIM_MODULE_PREFIX`-named files listed above, so the technology-specific replacements above cover Adams Bridge too -- no separate Adams Bridge-specific primitives, path variables, or renaming are required. See [AdamsBridgeIntegrationSpecification.md](../submodules/adams-bridge/docs/AdamsBridgeIntegrationSpecification.md) for how this automatic resolution works.
+The Adams Bridge accelerator shares this same primitive swap mechanism automatically: when compiled as part of Caliptra, Adams Bridge's `buf`/`flop`/`flop_en`/`xor2` primitives resolve to the identical `CALIPTRA_PRIM_MODULE_PREFIX`-named files listed above, so the technology-specific replacements above cover Adams Bridge too -- no separate Adams Bridge-specific primitives, path variables, or renaming are required. See [AdamsBridgeIntegrationSpecification.md](https://github.com/chipsalliance/adams-bridge/blob/main/docs/AdamsBridgeIntegrationSpecification.md) for how this automatic resolution works.
 
 The VeeR EL2 core also reuses these primitives. Because VeeR does not depend on Caliptra RTL, its dual-core lockstep logic in [el2_veer_lockstep.sv](../src/riscv_core/veer_el2/rtl/el2_veer_lockstep.sv) instantiates VeeR-local wrappers whose implementation is selected by a define: `el2_prim_buf` (optimization barrier, selected by `RV_PRIM_BUF_IMPL`) and `el2_prim_rst_mux2` (shadow core reset mux, selected by `RV_PRIM_RST_MUX2_IMPL`). Standalone VeeR defaults these to `el2_prim_generic_buf` and `el2_prim_generic_rst_mux2`. [config_defines.svh](../src/integration/rtl/config_defines.svh) redirects them to `caliptra_prim_buf` and `caliptra_prim_rst_mux2`, so the technology-specific replacements above cover VeeR too. Integrators must not replace the `el2_prim_generic_*` modules or override the `RV_PRIM_*_IMPL` defines when integrating Caliptra.
 
@@ -1472,6 +1489,8 @@ Reset Domain Crossing (RDC) analysis is performed on the Caliptra core IP. The f
 
 In an unconstrained environment, several RDC violations are anticipated. RDC analysis requires the addition of constraints to identify valid synchronization mechanisms from one reset domain to another.
 
+The constraints and waivers in this section were reviewed with Real Intent Meridian RDC version 2022.A.P10.2. If a different tool or tool version is used, recheck that each waiver matches only the intended findings.
+
 ## Constraining reset domains
 
 ### Reset domains
@@ -1540,15 +1559,18 @@ The following set of constraints and assumptions must be provided before running
     - Deassertion of *jtag_trst_n* reset must be synchronized to *jtag_clk*. The signal can be asserted asynchronously.
 2. The following debug register, which is driven from JTAG, is not toggled during functional flow.
     - u_caliptra.rvtop.veer.dbg.dmcontrol_reg[0] = 0
+    - If the lockstep shadow core is present: u_caliptra.rvtop.lockstep.xshadow_core.dbg.dmcontrol_reg[0] = 0
 3. Set *scan_mode* to 0 for functional analysis.
 4. Stamp or create functional resets for *cptra_noncore_rst_b* and *cptra_uc_rst_b* at the definition points, as mentioned in *Table 22*.
-5. Create funtional reset grouping - This step must be customized as per the EDA tool, which is being used for RDC analysis. The goal of this customization is to achieve the following three sequencing requirements/constraints.
+5. Create functional reset grouping - This step must be customized as per the EDA tool, which is being used for RDC analysis. The goal of this customization is to achieve the following three sequencing requirements/constraints.
     - Gate all clocks when *cptra_noncore_rst_b* is asserted. This ensures that the capture flop clock is gated while the source flop's reset is getting asserted, thereby preventing the capture flop from becoming metastable. The result is when *cptra_noncore_rst_b* is going to be asserted, the following signals are constrained to be at 1 at around that time.
         - soc_ifc_top1.i_soc_ifc_boot_fsm.rdc_clk_dis
         - soc_ifc_top1.i_soc_ifc_boot_fsm.arc_IDLE
+    - Ensure there are no outstanding AXI transactions when *cptra_rst_b* or *cptra_noncore_rst_b* is asserted. The outstanding-transaction counter is constrained to be 0 at around that time.
+        - s_axi_active[2:0] = 3'b000
     - Gate Veer core clock when *cptra_uc_rst_b* is asserted. This ensures that the capture flop clock is gated while the source flop's reset is getting asserted, thereby preventing the capture flop from becoming metastable. The result is when *cptra_uc_rst_b* is going to be asserted, the following signal is constrained to be at 1 at around that time.
         - soc_ifc_top1.i_soc_ifc_boot_fsm.fw_update_rst_window
-    - Quiesce the AHB bus before *cptra_uc_rst_b* is asserted. Since the firmware reset request is triggered by software, it can ensure that all AHB transcations are flushed out before initiating a reset request. This is done by generating a signal, *fw_update_rst_window*, which is asserted (driven to 1) around the firmware reset assertion edge. When *fw_update_rst_window* is asserted, the *force_bus_idle* signal of the AHB decoder is driven to 1, which ensures that all AHB requestes are driven low. So when *cptra_uc_rst_b* is going to get asserted, the following signals are constrained to be at 0 at around that time.
+    - Quiesce the AHB bus before *cptra_uc_rst_b* is asserted. Since the firmware reset request is triggered by software, it can ensure that all AHB transactions are flushed out before initiating a reset request. This is done by generating a signal, *fw_update_rst_window*, which is asserted (driven to 1) around the firmware reset assertion edge. When *fw_update_rst_window* is asserted, the *force_bus_idle* signal of the AHB decoder is driven to 1, which ensures that all AHB requests are driven low. So when *cptra_uc_rst_b* is going to get asserted, the following signals are constrained to be at 0 at around that time.
         - doe.doe_inst.i_doe_reg.s_cpuif_req
         - ecc_top1.ecc_reg1.s_cpuif_req
         - hmac.hmac_inst.i_hmac_reg.s_cpuif_req
@@ -1562,14 +1584,17 @@ The following set of constraints and assumptions must be provided before running
         - entropy_src.u_reg.u_ahb_slv_sif.dv
         - aes_inst.ahb_slv_sif_inst.dv
         - aes_inst.aes_clp_reg_inst.s_cpuif_req
+        - sha3.hsel_i
+        - aes_inst.aes_cif_req_dv
     - The AES Core State Machine is assumed to be in the IDLE state
         - aes_inst.aes_inst.u_aes_core.u_aes_control.gen_fsm[0].gen_fsm_p.u_aes_control_fsm_i.u_aes_control_fsm.aes_ctrl_cs[5:0] = 6'b1001
 6. Constrain the RDC false paths as per *Table 23*.
+7. Recognize the two-stage synchronizers implemented by *caliptra_prim_flop_2sync* as valid synchronizers for data crossings.
 
 
 ## RDC violations and waivers
 
-Considering the given constraints, three sets of crossings were identified as RDC violations. All of them can be waived as explained in *Table 25*. Note that the report may differ across EDA tools due to variations in structural analysis, which can be influenced by a range of settings.
+Considering the given constraints, the crossings listed in *Table 25* and the lockstep shadow-core reset described below were identified as RDC violations. All of them can be waived as explained in this section. Note that the report may differ across EDA tools due to variations in structural analysis, which can be influenced by a range of settings.
 
 *Table 25: Reset domain crossing violations*
 
@@ -1580,6 +1605,7 @@ Considering the given constraints, three sets of crossings were identified as RD
 | 3 | cptra_uc_rst_b | rvtop.veer.Gen_AXI_To_AHB.lsu_axi4_to_ahb*        | cptra_noncore_rst_b | entropy_src.u_entropy_src_core.u_caliptra_prim_packer_fifo_bypass.data_q* |
 | 4 | cptra_uc_rst_b | rvtop.veer.Gen_AXI_To_AHB.lsu_axi4_to_ahb*        | cptra_noncore_rst_b | entropy_src.u_entropy_src_core.u_caliptra_prim_packer_fifo_precon.data_q* |
 | 5 | cptra_rst_b | s_axi_active        | cptra_pwrgood | cg.user_soc_ifc_icg.clk_slcg_0_generated_icg.p_clkgate.vudpi0.q |
+| 6 | cptra_uc_rst_b | rvtop.veer.Gen_AXI_To_AHB.lsu_axi4_to_ahb*        | cptra_noncore_rst_b | aes_inst.aes_inst.u_aes_core.key_init_q*                                  |
 
 <br>
 
@@ -1625,6 +1651,22 @@ The following scenarios can occur.
 Referring to the preceding table, if it can be ensured that *fw_ov_fifo_wr_pulse* is 0 when *cptra_uc_rst_b* is asserted, RDC crossings (Case #3) can be avoided. This condition is described in the preceding Constraints section.
 
 For violation in Sl No 5, SOC should ensure that there are no active transactions on the AXI interface while asserting *cptra_rst_b*.
+
+For violation in Sl No 6, bus data reaches the AES initial-key storage (*key_init_q*) only through a firmware write to the AES key-share registers while the AES Core State Machine is in the IDLE state. The storage also loads in the IDLE state on a sideloaded key from the key vault, and in the input-clear state with the clearing value; neither case loads bus data. When *cptra_uc_rst_b* is asserted, *fw_update_rst_window* is 1 and forces the AHB bus idle, so no AES register write can occur and the AES Core State Machine is in the IDLE state, as described in the preceding Constraints section. A change in the LSU bridge storage on reset therefore cannot be captured as a key. This waiver relies on any accepted write completing before *fw_update_rst_window* is asserted. It does not cover other AES storage, such as the IV or data registers.
+
+### Lockstep shadow-core reset
+
+When the lockstep shadow core is present with a non-zero delay, the following reset generated through combinational logic is reported:
+
+| Reset source | Reset destination |
+| ------------ | ----------------- |
+| rvtop.lockstep.delayed_input.rst_shadow_sr*<br>rvtop.lockstep.delayed_input.rst_dbg_shadow_sr* | rvtop.lockstep.xshadow_core.* |
+
+This violation can be waived because each shadow-core reset is the AND of a shift register whose length is the configured lockstep delay. The main-core reset (or the debug reset, for the debug shift register) clears the shift register asynchronously, and the register then fills with ones on the core clock, one bit per cycle. On assertion, all bits clear together, so the AND falls once. On release, only the last bit changes the AND, so the reset rises once, synchronously, a lockstep delay after the main core. In scan mode, a reset multiplexer selected by *scan_mode* passes the main-core reset directly. The mapped reset multiplexer must also be glitch-free when *scan_mode* changes; this waiver does not verify that.
+
+### Memory wrappers
+
+Integration-level analysis may also report findings whose source lies inside the implementation-specific SRAM wrappers. These wrappers are outside *caliptra_top*, so such findings are not covered by this section and must be reviewed against the actual memory implementation.
 
 # Synthesis findings
 

@@ -25,6 +25,10 @@ jobs:
     needs: pre_run
     with:
       run_vltr: ${{ needs.pre_run.outputs.run_vltr }}
+  verify_prim_swap:
+    uses: ./.github/workflows/verify-prim-swap.yml
+    needs: pre_run
+    if: ${{ needs.pre_run.outputs.run_vltr == 'true' }}
   interactive_dbg:
     uses: ./.github/workflows/interactive-debugging.yml
     needs: pre_run
@@ -42,7 +46,7 @@ jobs:
   post_run:
     name: Call Post Run Final
     runs-on: ubuntu-22.04
-    needs: [pre_run, verilator, interactive_dbg, doc_gen, ascii_check]
+    needs: [pre_run, verilator, verify_prim_swap, interactive_dbg, doc_gen, ascii_check]
     # Force to run even if the prerequisites are skipped for any reason
     if: ${{ !cancelled() }}
     steps:

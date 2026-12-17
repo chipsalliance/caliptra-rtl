@@ -194,7 +194,7 @@ void main(){
     //Call interrupt init
     init_interrupts();
 
-    /* Intializes random number generator */  //TODO    
+    /* Initializes random number generator */
     srand(time);
 
     ecc_io seed;

@@ -41,9 +41,8 @@ addrmap sha512_acc_csr {
         default sw = rw;
         default swwel = soc_req;
 
-        // Specific enables for the events defined in this
-        // event type in the instantiating peripheral.
-        // TODO add error events
+        // Events 0/1 report FSM faults and invalid mailbox execution.
+        // Hardware sources 2/3 are unassigned.
         field {desc = "Enable bit for Event 0";} error0_en = 1'b0;
         field {desc = "Enable bit for Event 1";} error1_en = 1'b0;
         field {desc = "Enable bit for Event 2";} error2_en = 1'b0;

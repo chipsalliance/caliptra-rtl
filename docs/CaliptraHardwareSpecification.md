@@ -2,7 +2,7 @@
 
 <p style="text-align: center;">Caliptra Hardware Specification</p>
 
-<p style="text-align: center;">Revision 2.2</p>
+<p style="text-align: center;">Revision 2.2.0</p>
 
 <div style="page-break-after: always"></div>
 
@@ -43,9 +43,9 @@ For information on the Caliptra Core, see the [High level architecture](https://
 * [SHA3](#sha3)
 * [ML-KEM](#adams-bridge-kyber-ml-kem)
 
-## Key Caliptra 2.2 Changes
+## Key Caliptra 2.2.0 Changes
 * [Dual-core lockstep (DCLS)](#dual-core-lockstep-dcls)
-* [Key Vault Boot Flow Transition Enforcement](#key-vault-boot-flow-transition-enforcement)
+* [Key Vault Boot Flow Transition Enforcement](#key-vault-boot-flow-transition-enforcement) (disabled for the v2.2.0 release; reference only)
 * [ICCM write hash measurement](#iccm-write-hash-measurement-pcr4pcr5)
 * [Dual iTRNG entropy combiner](#dual-itrng-entropy-combiner)
 * HMAC area optimization and multi-block interface updates
@@ -105,21 +105,23 @@ The RISC-V core is highly configurable and has the following settings.
 
 ### Embedded memory export
 
-Internal RISC-V SRAM memory components are exported from the Caliptra subsystem to support adaptation to various fabrication processes. For more information, see the [Caliptra Integration Specification](https://github.com/chipsalliance/caliptra-rtl/blob/main/docs/CaliptraIntegrationSpecification.md).
+Internal RISC-V SRAM memory components are exported from the Caliptra subsystem to support adaptation to various fabrication processes. For more information, see the [Caliptra Integration Specification](./CaliptraIntegrationSpecification.md).
 
 ### Memory map address regions
 
-The 32-bit address region is subdivided into 16 fixed-sized, contiguous 256 MB regions. The following table describes the address mapping for each of the AHB devices that the RISC-V core interfaces with.
+The 32-bit address space is subdivided into 16 fixed-sized, contiguous 256 MiB architectural regions, selected by address bits [31:28]. Devices occupy smaller address windows within these regions. The following table lists their address windows and enclosing subsystem allocations; all end addresses are inclusive. Enclosing allocations such as Cryptographic and Peripherals include reserved or unmapped gaps and do not imply continuously implemented storage or registers.
 
 | Subsystem           | Address size | Start address | End address |
 | :------------------ | :----------- | :------------ | :---------- |
-| ROM                 | 96 KiB       | 0x0000_0000   | 0x0000_BFFF |
+| ROM                 | 96 KiB       | 0x0000_0000   | 0x0001_7FFF |
 | Cryptographic       | 512 KiB      | 0x1000_0000   | 0x1007_FFFF |
 | Peripherals         | 32 KiB       | 0x2000_0000   | 0x2000_7FFF |
 | SoC IFC             | 512 KiB      | 0x3000_0000   | 0x3007_FFFF |
 | RISC-V Core ICCM    | 256 KiB      | 0x4000_0000   | 0x4003_FFFF |
 | RISC-V Core DCCM    | 256 KiB      | 0x5000_0000   | 0x5003_FFFF |
-| RISC-V MM CSR (PIC) | 256 MiB      | 0x6000_0000   | 0x6FFF_FFFF |
+| RISC-V MM CSR (PIC) | 32 KiB       | 0x6000_0000   | 0x6000_7FFF |
+
+AHB target numbers and decode windows are defined in the [AHB address map](../src/integration/rtl/config_defines.svh). The PIC is core-local, not an AHB responder: its configured 32 KiB window occupies only part of architectural region `0x6000_0000` through `0x6FFF_FFFF`. See the [VeeR configuration](../src/riscv_core/veer_el2/rtl/common_defines.sv) for its base address and size.
 
 #### Cryptographic subsystem
 
@@ -137,28 +139,35 @@ The following table shows the memory map address ranges for each of the IP block
 | SHA256                              | 10        | 32 KiB       | 0x1002_8000   | 0x1002_FFFF |
 | ABR (MLDSA/MLKEM)                   | 14        | 64 KiB       | 0x1003_0000   | 0x1003_FFFF |
 | AES                                 | 15        | 4 KiB        | 0x1001_1000   | 0x1001_1FFF |
-| SHA3                                | 16        | 4 KiB        | 0x1004_0000   | 0x1004_0FFF |
+| SHA3                                | 16        | 8 KiB        | 0x1004_0000   | 0x1004_1FFF |
 
 #### Peripherals subsystem
 
 The following table shows the memory map address ranges for each of the IP blocks in the peripherals’ subsystem.
 
-| IP/Peripheral | Target \# | Address size | Start address | End address |
-| :------------ | :-------- | :----------- | :------------ | :---------- |
-| CSRNG         | 12        | 4 KiB        | 0x2000_2000   | 0x2000_2FFF |
-| ENTROPY SRC   | 13        | 4 KiB        | 0x2000_3000   | 0x2000_3FFF |
+| IP/Peripheral      | Target \# | Address size | Start address | End address |
+| :----------------- | :-------- | :----------- | :------------ | :---------- |
+| CSRNG              | 12        | 4 KiB        | 0x2000_2000   | 0x2000_2FFF |
+| ENTROPY SRC (ES0)  | 13        | 4 KiB        | 0x2000_3000   | 0x2000_3FFF |
+| ENTROPY SRC1 (ES1) | 17        | 4 KiB        | 0x2000_4000   | 0x2000_4FFF |
+| ENTROPY COMBINER   | 18        | 4 KiB        | 0x2000_5000   | 0x2000_5FFF |
+
+These peripherals are instantiated only when `CALIPTRA_INTERNAL_TRNG` is defined. Their address-map entries do not imply that the blocks are present in external-TRNG builds.
 
 #### SoC interface subsystem
 
-The following table shows the memory map address ranges for each of the IP blocks in the SoC interface subsystem.
+The following table shows the memory map address ranges for each of the IP blocks in the SoC interface subsystem. All entries are subdecoded within AHB target 7. Register-window sizes describe decode apertures, not necessarily fully populated registers.
 
-| IP/Peripheral              | Target \# | Address size | Start address | End address |
-| :------------------------- | :-------- | :----------- | :------------ | :---------- |
-| Mailbox CSR                | 7         | 4 KiB        | 0x3002_0000   | 0x3002_0FFF |
-| SHA512 Accelerator         | 7         | 4 KiB        | 0x3002_1000   | 0x3002_1FFF |
-| AXI DMA                    | 7         | 4 KiB        | 0x3002_2000   | 0x3002_2FFF |
-| SOC IFC CSR                | 7         | 64 KiB       | 0x3003_0000   | 0x3003_FFFF |
-| Mailbox SRAM Direct Access | 7         | 256 KiB      | 0x3004_0000   | 0x3007_FFFF |
+| IP/Peripheral              | Mode      | Target \# | Address size | Start address | End address |
+| :------------------------- | :-------- | :-------- | :----------- | :------------ | :---------- |
+| Mailbox CSR                | Both      | 7         | 4 KiB        | 0x3002_0000   | 0x3002_0FFF |
+| SHA512 Accelerator         | Both      | 7         | 4 KiB        | 0x3002_1000   | 0x3002_1FFF |
+| AXI DMA                    | Both      | 7         | 4 KiB        | 0x3002_2000   | 0x3002_2FFF |
+| SOC IFC CSR                | Both      | 7         | 64 KiB       | 0x3003_0000   | 0x3003_FFFF |
+| Mailbox SRAM Direct Access | Passive   | 7         | 256 KiB      | 0x3004_0000   | 0x3007_FFFF |
+| Mailbox SRAM Direct Access | Subsystem | 7         | 16 KiB       | 0x3004_0000   | 0x3004_3FFF |
+
+Subsystem mailbox sizing is selected by `CALIPTRA_MODE_SUBSYSTEM`; see the [mailbox configuration and window definitions](../src/soc_ifc/rtl/soc_ifc_pkg.sv). Mailbox SRAM direct access is restricted to the Caliptra CPU and gated by the mailbox lock and ownership/state checks. The SoC cannot directly access this SRAM window.
 
 #### RISC-V core local memory blocks
 
@@ -190,7 +199,7 @@ Errors and notifications are allocated as interrupt events for each component, w
 
 Notification interrupts are used to alert the processor of normal operation activity, such as completion of requested operations or arrival of SoC requests through the shared interface.
 
-Vector 0 is reserved by the RISC-V processor and may not be used, so vector assignment begins with Vector 1. Bit 0 of the interrupt port to the processor corresponds with Vector 1. The following table shows assignment of interrupt vectors to the corresponding IP block. The illustrated interrupt priority assignment is only an example, and does not correspond with actual priorities assigned in the final Caliptra firmware. These interrupt priorities are used in the validation firmware that tests the RTL, and are defined in [caliptra_defines.h](https://github.com/chipsalliance/caliptra-rtl/blob/main/src/integration/test_suites/includes/caliptra_defines.h).
+Vector 0 is reserved by the RISC-V processor and may not be used, so vector assignment begins with Vector 1. Bit 0 of the interrupt port to the processor corresponds with Vector 1. The following table shows assignment of interrupt vectors to the corresponding IP block. The illustrated interrupt priority assignment is only an example, and does not correspond with actual priorities assigned in the final Caliptra firmware. These interrupt priorities are used in the validation firmware that tests the RTL, and are defined in [caliptra_defines.h](../src/integration/test_suites/includes/caliptra_defines.h).
 
 | IP/Peripheral                                       | Interrupt vector | Interrupt priority example<br> (Increasing, Max 15) |
 | :-------------------------------------------------- | :--------------- | :---------------------------------------------- |
@@ -225,7 +234,7 @@ The Caliptra VeeR EL2 configuration provides several fault-injection (FI) harden
 
 The RISC-V core is instantiated in a dual-core lockstep (DCLS) configuration. A redundant *shadow* core is driven with the same input stream as the main core, offset by a fixed number of pipeline stages. The main core's outputs are delayed by the same offset and compared cycle-by-cycle against the shadow core's outputs; any divergence indicates a fault in one of the cores. Tying `dcls_en` low may allow synthesis to remove the shadow core and comparison logic. The shadow core is not architecturally visible and drives no system state; it exists solely for comparison.
 
-The `dcls_en` input enables DCLS in both passive and subsystem profiles (`1` = enabled, `0` = disabled), controlling normal mismatch reporting. Integrators may tie it low or high, or drive it from a synchronous SoC register. The sampled enable is reflected read-only to firmware and the SoC in [CPTRA_HW_CONFIG](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=clp.soc_ifc_reg.CPTRA_HW_CONFIG)`.DCLS_en`. The comparison logic fails safe: an invalid multi-bit encoding on the internal disable control is treated as a detected corruption.
+The `dcls_en` input enables DCLS in both passive and subsystem profiles (`1` = enabled, `0` = disabled), controlling normal mismatch reporting. It is sampled once after each noncore reset release, independently of `CPTRA_FUSE_WR_DONE`, and held until the next noncore reset. The input must be stable before `cptra_rst_b` deassertion and through capture. Later input changes are ignored, and a CPU-only firmware-update reset does not resample it. The captured enable is reflected read-only to firmware and the SoC in [CPTRA_HW_CONFIG](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=clp.soc_ifc_reg.CPTRA_HW_CONFIG)`.DCLS_en`. The comparison logic fails safe: an invalid multi-bit encoding on the internal disable control is treated as a detected corruption.
 
 In scan mode (`scan_mode` = 1), the shadow core's resets are driven directly by the reset inputs so that they are controllable for scan test. The shadow core is then no longer aligned to the main core. Corruption detection is therefore suspended while `scan_mode` is set, and remains suspended until the next Caliptra reset after `scan_mode` is cleared.
 
@@ -297,7 +306,14 @@ Each IP component in the Caliptra system uses a native AHB data width of 32-bits
 
 As a result of this implementation, 64-bit data transfers are not supported on the Caliptra AHB fabric. Firmware running on the internal microprocessor may only access memory and registers using a 32-bit or smaller request size, as 64-bit transfer requests will be corrupted.
 
-All AHB requests internal to Caliptra must be to an address that is aligned to the native data width of 4-bytes. Any AHB read or write by the Caliptra RISC-V processor that is not aligned to this boundary will fail to decode to the targeted register, will fail to write the submitted data, and will return read data of all zeroes. All AHB requests must also use the native size of 4 bytes (encoded in the hsize signal with a value of 2). The only exception to this is when the RISC-V processor performs byte-aligned, single-byte reads to the Mailbox SRAM using the direct-access mechanism described in [SoC Mailbox](#SoC-mailbox). In this case, a byte-aligned address must be accompanied by the correct size indicator for a single-byte access. Read addresses for byte accesses are aligned to the 4-byte boundary in hardware, and will successfully complete with the correct data at the specified byte offset. Direct mode SRAM writes must be 4-bytes in size and must be aligned to the 4-byte boundary. Hardware writes the entire dword of data to the aligned address, so attempts to write a partial word of data may result in data corruption.
+Except for the accesses described below, AHB requests internal to Caliptra must use an address aligned to the native data width of 4 bytes and the native transfer size of 4 bytes (`hsize = 2`). Behavior of unsupported accesses is target-dependent; firmware must not rely on a particular readback value, error response, or absence of side effects.
+
+The supported exceptions are:
+
+- **Mailbox SRAM direct-access reads:** The RISC-V processor may perform byte-aligned, single-byte reads using the direct-access mechanism described in [SoC Mailbox](#SoC-mailbox). A byte-aligned address must be accompanied by the single-byte size indicator (`hsize = 0`). Hardware aligns the read address to the 4-byte boundary, and the processor selects the data at the requested byte offset.
+- **SHA3 message-FIFO writes:** SHA3 message input uses the KMAC [`MSG_FIFO`](#message-fifo) window (`CLP_KMAC_MSG_FIFO_BASE_ADDR`), not the duplicate `CLP_SHA3_MSG_FIFO_BASE_ADDR` window, which is not connected to the hash engine. The KMAC window supports 1-byte, 2-byte, and 4-byte writes (`hsize = 0`, `1`, and `2`, respectively), but the destination address must be 4-byte aligned for all three sizes. Firmware may repeatedly write to the same aligned FIFO address. Firmware must write message bytes after `Start` and before `Process`, following the [software sequence](#software-initiated-sha3-process). Writes before `Start` are discarded and record `ERR_SW_PUSHED_MSGFIFO` in KMAC `ERR_CODE`, even if the AHB transfer completes. During the message-input phase, each write appends only the requested number of message bytes, which hardware packs internally. This allows messages whose length is not a multiple of 4 bytes without adding unwanted padding bytes. This exception applies only to writes to the KMAC `MSG_FIFO`; other SHA3 register accesses must remain 4-byte transfers at 4-byte-aligned addresses, and `MSG_FIFO` is write-only.
+
+Mailbox SRAM direct-access writes must still be 4 bytes in size and aligned to the 4-byte boundary. Hardware writes the entire dword of data to the aligned address, so attempts to write a partial word of data may result in data corruption.
 
 ## Cryptographic subsystem
 
@@ -305,7 +321,7 @@ For details, see the [Cryptographic subsystem architecture](#cryptographic-subsy
 
 ## SoC mailbox
 
-For more information on the mailbox protocol, see [Mailbox](https://github.com/chipsalliance/caliptra-rtl/blob/main/docs/CaliptraIntegrationSpecification.md#mailbox) in the Caliptra Integration Specification. Mailbox registers accessible to the Caliptra microcontroller are defined in [internal-regs/mbox_csr](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=clp.mbox_csr).
+For more information on the mailbox protocol, see [Mailbox](./CaliptraIntegrationSpecification.md#mailbox) in the Caliptra Integration Specification. Mailbox registers accessible to the Caliptra microcontroller are defined in [internal-regs/mbox_csr](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=clp.mbox_csr).
 
 The RISC-V processor is able to access the SoC mailbox SRAM using a direct access mode (which bypasses the defined mailbox protocol). The addresses for performing this access are described in [SoC interface subsystem](#SoC-interface-subsystem) and in [mbox_sram](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=clp.mbox_sram). In this mode, firmware must first acquire the mailbox lock. Then, reads and writes to the direct access address region will go directly to the SRAM block. Firmware must release the mailbox lock by writing to the [mbox_unlock](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=clp.mbox_csr.mbox_unlock) register after direct access operations are completed.
 
@@ -1018,6 +1034,10 @@ The following pseudocode demonstrates how the SHA512 interface can be implemente
 
 ![](./images/SHA512_pseudo.png)
 
+### Command sequencing
+
+Only one hash operation, started by an “init” command, a “next” command (with or without “restore”), or a PCR hash generation start, is accepted between zeroize commands. FW must send a zeroize after each hash operation completes (and after reading the digest) before starting a new one; the first operation after reset does not require a prior zeroize. A zeroize also clears the PCR hash used for PCR signing, so after a PCR hash generation, FW must complete all PCR signing operations that use it before sending the zeroize (see [PCR signing](#pcr-signing)). An “init” sent without an intervening zeroize is ignored: the digest registers are cleared, and the VALID status bit stays low and “next” and “restore” commands are ignored until the next zeroize. The PCR hash generation VALID status bit is cleared by a zeroize and by every PCR hash generation start command written while the engine is ready, including one that is ignored because no zeroize preceded it. FW must poll READY before sending each command; commands other than zeroize are ignored while the engine is not ready.
+
 ### SCA countermeasure
 
 We do not propose any countermeasure to protect the hash functions. Inherently, hash functions do not work like other cryptographic engines. Hash functions target integrity without requiring a secret key. Hence, the attacker can target only messages. Also, the attacker cannot build a CPA or DPA platform on the hash function because the same message ideally gives the same side-channel behavior.
@@ -1128,7 +1148,7 @@ The SHA256 architecture inputs and outputs are described as follows.
 | digest\[255:0\] | output          | The hashed value of the given block.                                                         |
 | digest_valid    | output          | When HIGH, the signal indicates the result is ready.                                         |
 
-\* For more imformation about these inputs, please refer to LMS accelerator section.
+\* For more information about these inputs, please refer to LMS accelerator section.
 
 ### Address map
 
@@ -1581,7 +1601,7 @@ The HMAC_DRBG is embedded into ECC architecture, since there is no address map t
 
 ### SCA countermeasure
 
-For information, see SCA countermeasure in the [HMAC384](#hmac384) section.
+For information, see SCA countermeasure in the [HMAC512/HMAC384](#hmac512hmac384) section.
 
 ## ECC
 
@@ -1954,6 +1974,9 @@ Please refer to the [Adams-bridge specification](https://github.com/chipsallianc
 ### Address map
 Address map of ML-KEM accelerator is shown here:  [ML-KEM\_reg -- clp Reference (chipsalliance.github.io)](https://chipsalliance.github.io/caliptra-rtl/main/internal-regs/?p=clp.abr_reg)
 
+### Key vault usage
+ML-KEM reads only the KEYGEN/KEYGEN\_DECAPS seed from the key vault and can write the shared key to the key vault. The ENCAPS message is supplied only through the MLKEM\_MSG registers; there is no key vault read path for it.
+
 ## AES
 
 The AES unit is a cryptographic accelerator that processes requests from the processor to encrypt or decrypt 16-byte data blocks. It supports AES-128/192/256 in various modes, including Electronic Codebook (ECB), Cipher Block Chaining (CBC), Cipher Feedback (CFB) with a fixed segment size of 128 bits (CFB-128), Output Feedback (OFB), Counter (CTR), and Galois/Counter Mode (GCM).
@@ -1994,7 +2017,7 @@ The AES architecture inputs and outputs are described in the following table.
 | TRIGGER.DATA_OUT_CLEAR             | input           | Clears the DATA_OUT registers with pseudo-random data.      |
 | TRIGGER.KEY_IV_DATA_IN_CLEAR       | input           | Clears the Key, IV, and DATA_INT registers with pseudo-random data.      |
 | TRIGGER.START                      | input           | Triggers the encryption/decryption of one data block if in manual operation mode.      |
-| STATUS.ALERT_FATAL_FAULT           | output          | A fatal fault has ocurred and the AES unit needs to be reset.      |
+| STATUS.ALERT_FATAL_FAULT           | output          | A fatal fault has occurred and the AES unit needs to be reset.      |
 | STATUS.ALERT_RECOV_CTRL_UPDATE_ERR | output          | An update error has occurred in the shadowed Control Register. AES operation needs to be restarted by re-writing the Control Register.      |
 | STATUS.INPUT_READY                 | output          | The AES unit is ready to receive new data input via the DATA_IN registers.      |
 | STATUS.OUTPUT_VALID                | output          | The AES unit has alid output data.      |
@@ -2052,7 +2075,7 @@ We use them to increase our confidence in our SCA countermeasures and to close c
 
 ##### Prerequisites
 
-The [Alma-based formal masking verification flow together with a Howto](https://github.com/vogelpi/opentitan/tree/aes-gcm-review/hw/ip/aes/pre_sca/alma#readme) (including installation instructions) as well an [open source Yosys synthesis flow](https://github.com/vogelpi/opentitan/tree/aes-gcm-review/hw/ip/aes/pre_syn) are available open soure.
+The [Alma-based formal masking verification flow together with a Howto](https://github.com/vogelpi/opentitan/tree/aes-gcm-review/hw/ip/aes/pre_sca/alma#readme) (including installation instructions) as well as an [open source Yosys synthesis flow](https://github.com/vogelpi/opentitan/tree/aes-gcm-review/hw/ip/aes/pre_syn) are available open source.
 The tool can both run on generic Yosys netlists or on proprietary and technology-specific netlists.
 For the latter, a [slightly modified verification flow with an additional translation step](https://github.com/vogelpi/opentitan/tree/aes-gcm-review/hw/ip/aes/pre_sca/alma_post_syn#readme) is required.
 To verify the GHASH SCA countermeasure, the generic flow was used with the following tool versions:
@@ -2736,14 +2759,19 @@ FW provides the PCR entry to use as source and destination of the hash extend. H
 
 FW must set a last cycle flag before running the last iteration of the SHA engine. This could be the first “init” cycle, or the Nth “next” cycle. This flag allows HW to copy the final resulting hash output back to the source PCR.
 
+While a hash extend is in progress, HW accepts “next” commands only after the “init” command and ignores any command after the last cycle has been sent. “Restore” and the PCR hash generation start command are ignored until the hash extend completes. To abandon a hash extend before completion, FW must send a zeroize. The SHA512 key vault read controls cannot be written while the core, the key vault read, or the key vault write is busy, so the hash extend target cannot change while the result is written back. As for any SHA512 operation, a zeroize is required before a new “init” is accepted.
+
 ### PCR signing
 
 * PCR signing uses the key in key slot index 7 for PCR signing
 * HW implements a HW function called GEN\_PCR\_HASH
      * HW reads all the PCRs from all the PCR slots and hash extends them along with the NONCE that Caliptra FW provides
      * PCR Hash = Hash(PCR[0], …, PCR[31], Nonce)
+     * The PCR hash is held in the SHA512 engine and is used directly by the ECC and ML-DSA PCR signing functions. A SHA512 zeroize clears it. FW must complete all ECC and ML-DSA PCR signing operations before sending the SHA512 zeroize. Because a zeroize is required before the next SHA512 operation (see [Command sequencing](#command-sequencing)), PCR signing must also complete before any other SHA512 operation is started. The required order is: GEN\_PCR\_HASH, then ECC and/or ML-DSA PCR signing, then SHA512 zeroize.
 * HW also implements a HW function called SIGN\_PCR. This function takes the PCR digest that was generated by the previous routine and signs it using the key in key slot 7, following the same ECC sign flow defined in the [ECC](#ecc) section.
-     * The resulting PCR DIGEST is used only once for signing by the HW. If a new PCR signing is required, GEN\_PCR\_HASH needs to be redone.
+     * The generated PCR digest may be used for multiple ECC and/or ML-DSA PCR signing operations before the SHA512 zeroize. Signing does not consume or invalidate the digest. The mandatory zeroize of each signing engine is separate from the SHA512 zeroize and does not clear the digest held in SHA512.
+     * The digest is a snapshot of the PCR values and nonce used by GEN\_PCR\_HASH; subsequent PCR or nonce changes do not update it. To sign a fresh snapshot, FW must send a SHA512 zeroize and rerun GEN\_PCR\_HASH with the required nonce before signing.
+     * The generated digest is retained across FW-update reset. FW-update reset does not establish freshness: a quote requiring post-reset PCR values or a new nonce requires a SHA512 zeroize followed by a new GEN\_PCR\_HASH.
      * `ECC_CTRL.PCR_SIGN` must be written in the same write as the Signing command; otherwise ECC reports an error. Hardware clears the key loaded from key slot 7 when the PCR signing completes or fails.
      * Writing `ECC_CTRL.PCR_SIGN` locks the ECC engine (`ECC_STATUS.READY` de-asserted) until firmware issues zeroize, so the key loaded from key slot 7 can only be used to sign the hardware-generated PCR digest. See [ECC zeroize](#ecc-zeroize).
 
@@ -2816,7 +2844,7 @@ The destination valid field is programmed by FW in the cryptographic block gener
 | Clear\[2\]                | cptra_rst_b       | If unlocked, setting the clear bit causes KV to clear the associated entry. The clear bit is reset after entry is cleared.                                                                              |
 | rsvd0\[3\]                 |       |                                                                                                     |
 | rsvd1\[8:4\]          |       |                                                                                                                                                    |
-| Dest_valid\[16:9\]        | hard_reset_b      | KV entry can be used with the associated cryptographic block if the appropriate index is set.  <br>\[0\] - HMAC KEY  <br>\[1\] - HMAC BLOCK  <br>\[2\] - MLDSA SEED  <br>\[3\] - ECC PRIVKEY  <br>\[4\] - ECC SEED  <br>\[5\] - AES KEY <br>\[6\] - MLKEM SEED <br>\[7\] - MLKEM MSG <br>\[8\] - AXI DMA DATA |
+| Dest_valid\[16:9\]        | hard_reset_b      | KV entry can be used with the associated cryptographic block if the appropriate index is set.  <br>\[0\] - HMAC KEY  <br>\[1\] - HMAC BLOCK  <br>\[2\] - MLDSA SEED  <br>\[3\] - ECC PRIVKEY  <br>\[4\] - ECC SEED  <br>\[5\] - AES KEY <br>\[6\] - MLKEM SEED <br>\[7\] - Reserved (no read client) <br>\[8\] - AXI DMA DATA |
 | last_dword\[20:19\] | hard_reset_b      | Store the offset of the last valid dword, used to indicate the last cycle for read operations.                                                                                                          |
 
 ### Key vault cryptographic functional block 
@@ -2866,7 +2894,7 @@ consumed with undefined-tail bits) by a wider engine.
   FSM's `KV_DONE` state), comparing `stored_last_dword` to the fixed
   `expected_key_size` the consumer wires. Used by consumers whose
   expected size is stable at KV-read time (ECC privkey/seed, AXI-DMA
-  MEK, MLDSA/MLKEM seeds and message).
+  MEK, MLDSA/MLKEM seeds).
 - `LEN_CHECK_AT_KEY_USE=1` — check fires on the consumer's
   `check_key_size` strobe (typically at `INIT`/`START`/op-commit).
   Used by consumers whose expected size is not stable until the op
@@ -2914,7 +2942,7 @@ The following tables describe read, write, and status values for key vault block
 | ecc_seed_dest_valid\[10\]  | ECC SEED is a valid destination. |
 | aes_key_dest_valid\[11\]   | AES KEY is a valid destination. |
 | mlkem_seed_dest_valid\[12\]| MLKEM SEED is a valid destination. |
-| mlkem_msg_dest_valid\[13\] | MLKEM MSG is a valid destination. |
+| rsvd0\[13\]                | Reserved field |
 | dma_data_dest_valid\[14\]  | DMA DATA is a valid destination. |
 | rsvd\[31:15\]              | Reserved field |
 
@@ -3008,6 +3036,8 @@ The following tables describe DOE register and control fields.
 
 ## Key vault boot flow transition enforcement
 
+**Disabled until reworked:** the monitor instance is commented out and its KV/control/fault connections are tied inactive in all builds. Monitor-specific tests, assertions, coverage, and TB enable hooks are disabled. ICCM region CSRs remain but cannot raise feature faults. The policy below is reference only.
+
 The Key Vault Boot Flow Transition Enforcement feature provides hardware-enforced integrity monitoring and access control for DICE key derivation across boot phase transitions (ROM->FMC->RT). It detects ICCM code execution transitions, validates key vault state at each boundary, and atomically applies lock/clear enforcement to key slots.
 
 ### Overview
@@ -3072,7 +3102,7 @@ In simulation, `boot_flow_monitor_en` defaults to 0 (disabled). The testbench ov
 
 ### KV monitor
 
-At each boot phase transition, the KV monitor validates that the expected DICE key slots are correctly populated. The monitor checks **only DICE derivation key slots** (0–9) — optional feature keys (Stable Owner Key, OCP Lock keys) are excluded from monitoring because they are conditionally derived and do not participate in the DICE trust chain. A mismatch triggers `kv_monitor_alert`, which escalates to `CPTRA_HW_ERROR_FATAL.kv_error[4]` and flushes all key entries.
+At each boot phase transition, the KV monitor validates that the listed DICE and PCR quote key slots are correctly populated. Optional feature keys (Stable Owner Key, OCP Lock keys) are excluded from monitoring because they are conditionally derived and do not participate in the DICE trust chain. A mismatch triggers `kv_monitor_alert`, which escalates to `CPTRA_HW_ERROR_FATAL.kv_error[4]` and flushes all key entries.
 
 #### ROM->FMC checks (on `enter_fmc`)
 
@@ -3082,13 +3112,17 @@ At each boot phase transition, the KV monitor validates that the expected DICE k
 | 1 | SI_LDEV | AES_KEY |
 | 2 | KEY_LADDER | HMAC_KEY |
 | 6 | FMC_CDI | HMAC_KEY \| MLDSA_SEED \| ECC_SEED |
-| 7 | FMC_ECDSA | ECC_PKEY |
-| 8 | FMC_MLDSA | MLDSA_SEED |
+| 7 | PCR_ECDSA | ECC_PKEY |
+| 8 | PCR_MLDSA | MLDSA_SEED |
+| 13 | FMC_ECDSA | ECC_PKEY |
+| 14 | FMC_MLDSA | MLDSA_SEED |
 
 Additionally, per-slot crypto write counters verify **exact** expected derivation counts:
 - Slot 6 (FMC_CDI): == 4 writes (IDevID CDI + LDevID intermediate + LDevID CDI + FMC Alias CDI)
-- Slot 7 (FMC_ECDSA): == 2 writes (IDevID ECC keygen + FMC Alias ECC keygen)
-- Slot 8 (FMC_MLDSA): == 2 writes (IDevID MLDSA keygen + FMC Alias MLDSA keygen)
+- Slot 7 (PCR_ECDSA): == 2 writes (IDevID ECC keygen + PCR quote ECC keygen)
+- Slot 8 (PCR_MLDSA): == 2 writes (IDevID MLDSA keygen + PCR quote MLDSA keygen)
+
+The existing counters remain on accumulators 6/7/8, not the relocated FMC aliases. Slots 13/14 are checked for their final permissions and protected by phase locks; slot 14 may also hold temporary HEK material earlier in ROM. This policy requires the ROM allocation with dedicated quote keys in 7/8 and FMC aliases in 13/14.
 
 An exact match (rather than a minimum threshold) detects both truncated DICE chains (too few writes, indicating a skipped derivation step) and glitch-replayed operations (too many writes, which could overwrite the final safe key with an earlier intermediate value such as raw UDS).
 
@@ -3110,15 +3144,20 @@ Enforcement is applied continuously based on the current boot phase and atomical
 
 | Condition | Slots affected | Action |
 | :-------- | :------------- | :----- |
-| `boot_flow_fmc` = True | 0, 1, 2, 6, 7, 8 | `lock_wr` asserted via hwset (HW-driven, cannot be cleared by SW) |
+| `boot_flow_fmc` = True | 0, 1, 2, 6, 7, 8, 13, 14 | `lock_wr` asserted via hwset (HW-driven, cannot be cleared by SW) |
+| `boot_flow_fmc` = True | 7, 8 | `lock_use` asserted via hwset (PCR quote-only keys) |
 | `boot_flow_rt` = True | 4, 5, 9 | `lock_wr` asserted via hwset |
-| `boot_flow_rt` = True | 6, 7, 8 | `lock_use` asserted via hwset (FMC keys cannot be used in RT) |
+| `boot_flow_rt` = True | 6, 13, 14 | `lock_use` asserted via hwset (FMC keys cannot be used in RT) |
+
+PCR quote keys in slots 7/8 remain accessible through the dedicated PCR signing ports, which are unchanged. Their `lock_use` bits block ordinary KV client access from FMC onward, while the FMC aliases in 13/14 remain usable by FMC until the RT transition.
 
 The `lock_wr` and `lock_use` fields have `hwset` property in the register definition, allowing hardware to set them without firmware intervention. Once set, they can only be cleared by `core_only_rst_b` de-assertion.
 
-#### Slot clearing (atomic, on transition edge)
+#### Slot clearing (atomic, on cold-boot transition edges)
 
-**DICE slots** — unconditionally cleared or preserved at each transition:
+Unused-slot clearing runs only during cold boot, identified by both read-only `CPTRA_RESET_REASON.WARM_RESET` and `CPTRA_RESET_REASON.FW_UPD_RESET` being zero. Warm-reset and firmware-update transitions do not generate `boot_flow_key_clear` requests for any slot. Their key data, `dest_valid`, and `last_dword` are not modified by transition cleanup; firmware operations and independent clear/flush paths may still change them. Monitor checks, phase tracking, and lock enforcement remain active independently of this cold-boot gate.
+
+**DICE and runtime slots** — cold-boot transition behavior:
 
 | Slot | Purpose | ROM→FMC | FMC→RT |
 | :--- | :------ | :------ | :----- |
@@ -3129,12 +3168,15 @@ The `lock_wr` and `lock_use` fields have `hwset` property in the register defini
 | 4 | RT_CDI | Cleared | Preserved |
 | 5 | RT_ECDSA | Cleared | Preserved |
 | 6 | FMC_CDI | Preserved | Preserved |
-| 7 | FMC_ECDSA | Preserved | Preserved |
-| 8 | FMC_MLDSA | Preserved | Preserved |
+| 7 | PCR_ECDSA | Preserved | Preserved |
+| 8 | PCR_MLDSA | Preserved | Preserved |
 | 9 | RT_MLDSA | Cleared | Preserved |
-| 10–14 | Unused | Cleared | Cleared |
+| 10–11 | DPE scratch | Cleared | Cleared |
+| 12 | Exported DPE CDI | Cleared | Cleared |
+| 13 | FMC_ECDSA | Preserved | Preserved |
+| 14 | FMC_MLDSA | Preserved | Preserved |
 
-**Conditionally-preserved slots** — behavior depends on active mode:
+**Conditionally-preserved slots** — cold-boot behavior depends on active mode:
 
 | Slot | Purpose | Default (no optional features) | `stable_owner_key_en` | `ocp_lock_mode_en` |
 | :--- | :------ | :----------------------------- | :-------------------- | :----------------- |
@@ -3142,13 +3184,13 @@ The `lock_wr` and `lock_use` fields have `hwset` property in the register defini
 | 16 | MDK | Cleared | Cleared | Preserved |
 | 17–21 | Unused OCP range | Cleared | Cleared | Cleared |
 | 22 | HEK seed | Cleared | Cleared | Preserved |
-| 23 | MEK | Cleared | Cleared | **Always cleared** (DMA-accessible) |
+| 23 | MEK | Cleared | Cleared | Cleared (DMA-accessible) |
 
 Clearing destroys the key data and resets `dest_valid` and `last_dword` for the affected slots.
 
 #### Conditional slot preservation
 
-Two optional Caliptra features populate KV slots that must survive boot transitions when the feature is active, but must be cleared when inactive. These slots are **not monitored** (no dest_valid checks, no write counters) — the monitor is exclusively for DICE keys. Only the enforcement block (slot clearing) handles them conditionally.
+Two optional Caliptra features populate KV slots that must survive cold-boot transitions when the feature is active, but must be cleared when inactive. These slots are **not monitored** (no dest_valid checks, no write counters) — the monitor is exclusively for DICE keys. Only the enforcement block (slot clearing) handles them conditionally. Warm and firmware-update re-entry skip unused-slot clearing regardless of these feature enables.
 
 **Stable Owner Key (Slot 15)**
 
@@ -3158,7 +3200,7 @@ The Stable Owner Root Key is conditionally derived by ROM when all three conditi
 - `OCP_LOCK_MODE_en` = 0 (OCP Lock feature is not active)
 - `SS_FW_FEATURE_CFG.STABLE_OWNER_KEY_EN` = 1 (SoC configuration, written prior to `CPTRA_FUSE_WR_DONE`, enabling the stable owner key feature)
 
-The combined signal `stable_owner_key_en` is computed in `soc_ifc_top` and routed to the Key Vault. When active, slot 15 is excluded from `boot_flow_key_clear` at both ROM-to-FMC and FMC-to-RT transitions. When inactive, slot 15 is cleared normally.
+The combined signal `stable_owner_key_en` is computed in `soc_ifc_top` and routed to the Key Vault. When active, slot 15 is excluded from `boot_flow_key_clear` at both cold-boot ROM-to-FMC and FMC-to-RT transitions. When inactive, slot 15 is cleared at those cold-boot transitions.
 
 **OCP Lock Keys (Slots 16 and 22)**
 
@@ -3166,13 +3208,13 @@ OCP Lock mode is supported only when `CALIPTRA_MODE_SUBSYSTEM` is defined. In Pa
 
 When OCP Lock mode is enabled (`ocp_lock_mode_en` = 1 from the `ss_ocp_lock_en` strap), DOE populates slot 16 (MDK) and slot 22 (HEK seed) before ROM runs. FMC and RT firmware require these keys for EPK, VEK, and MEK derivation in OCP Lock flows.
 
-When `ocp_lock_mode_en` is active, slots 16 and 22 are excluded from clearing at both transitions. When inactive, they are cleared normally.
+When `ocp_lock_mode_en` is active, slots 16 and 22 are excluded from clearing at both cold-boot transitions. When inactive, they are cleared at those cold-boot transitions.
 
-**Slot 23 (MEK) is always cleared** regardless of `ocp_lock_mode_en`. MEK has `DMA_DATA` in its `dest_valid` (it is DMA-accessible for key release), making it a security risk if it persists across transitions. RT firmware re-derives MEK when needed during OCP Lock key release flows.
+**Slot 23 (MEK) is always cleared at cold-boot transitions** regardless of `ocp_lock_mode_en`. This prevents early-stage key material from surviving in a DMA-accessible slot. Warm and firmware-update transitions do not clear it through this mechanism; runtime firmware remains responsible for its OCP Lock key lifecycle.
 
-Only the specific slots that ROM or FMC actually derive (16 and 22) are preserved — not the entire OCP Lock range (16–23). Slots 17–21 and 23 are always cleared.
+Only the specific slots that ROM or FMC actually derive (16 and 22) are preserved during cold boot — not the entire OCP Lock range (16–23). Slots 17–21 and 23 are cleared on cold-boot transitions.
 
-**Mutual exclusion**: Stable Owner Key and OCP Lock are mutually exclusive by construction — `stable_owner_key_en` includes `~OCP_LOCK_MODE_en` in its definition. When OCP Lock is enabled, slot 15 is always cleared even if `SS_FW_FEATURE_CFG.STABLE_OWNER_KEY_EN` = 1.
+**Mutual exclusion**: Stable Owner Key and OCP Lock are mutually exclusive by construction — `stable_owner_key_en` includes `~OCP_LOCK_MODE_en` in its definition. When OCP Lock is enabled, slot 15 is cleared at cold-boot transitions even if `SS_FW_FEATURE_CFG.STABLE_OWNER_KEY_EN` = 1.
 
 #### Error escalation
 
@@ -3209,9 +3251,11 @@ The following table documents the key vault slot assignments used by the DICE ke
 | 4 | KV_SLOT_RT_CDI | Runtime CDI |
 | 5 | KV_SLOT_RT_ECDSA | Runtime ECDSA private key |
 | 6 | KV_SLOT_FMC_CDI | FMC CDI (accumulates through DICE chain) |
-| 7 | KV_SLOT_FMC_ECDSA | FMC ECDSA private key |
-| 8 | KV_SLOT_FMC_MLDSA | FMC MLDSA private key |
+| 7 | KV_SLOT_PCR_ECDSA | PCR quote ECDSA private key |
+| 8 | KV_SLOT_PCR_MLDSA | PCR quote MLDSA seed |
 | 9 | KV_SLOT_RT_MLDSA | Runtime MLDSA private key |
+| 13 | KV_SLOT_FMC_ECDSA | FMC ECDSA private key |
+| 14 | KV_SLOT_FMC_MLDSA | FMC MLDSA seed |
 
 ### Conditionally-preserved slot assignments
 
@@ -3279,7 +3323,7 @@ The following hardware and ROM/FW enhancements support the OCP L.O.C.K. (a.k.a. 
   - **Address strap** (`strap_ss_key_release_base_addr`): full destination address for key release; in OCP LOCK this is the destination for the MEK to be written. Firmware can derive the SFR base from this value as needed.
   - **Size strap** (`strap_ss_key_release_key_size`): byte-count (dword-aligned count is required by HW) of the key to program to the destination address via the key release operation. Strap input values are forced to a dword value by hardware. If control firmware updates this value (prior to FUSE_WR_DONE being set), it must use a dword-aligned value.
 
-Refer to the [Caliptra Integration Spec](https://github.com/chipsalliance/caliptra-rtl/blob/main/docs/CaliptraIntegrationSpecification.md) for more details about macros and strap pins.
+Refer to the [Caliptra Integration Spec](./CaliptraIntegrationSpecification.md) for more details about macros and strap pins.
 
 ---
 
@@ -3371,8 +3415,8 @@ The `CPTRA_HW_ERROR_FATAL` register aggregates all fatal hardware error conditio
 | 1 | dccm_ecc_unc | Yes (`mask_dccm_ecc_unc`) | Uncorrectable double-bit ECC error in DCCM |
 | 2 | nmi_pin | Yes (`mask_nmi_pin`) | NMI asserted by WDT Timer2 timeout |
 | 3 | crypto_err | No | Multiple concurrent cryptographic operations using the Key Vault |
-| 4 | kv_error | No | KV boot-flow monitor `dest_valid` mismatch or boot-flow error |
-| 5 | shadow_storage_err | No | ICCM region shadow-register storage fault (register/shadow corrupted) |
+| 4 | kv_error | No | Inactive: boot-flow monitoring is hard-disabled |
+| 5 | shadow_storage_err | No | Inactive: ICCM boot-flow region fault reporting is disabled |
 | 6 | fsm_error | No | Sparse-encoded security FSM entered an invalid/illegal state (fault-injection/glitch detection) |
 | 7 | rv_dcls_err | No | RISC-V dual-core lockstep (DCLS) mismatch; normal reporting enabled by `CPTRA_HW_CONFIG.DCLS_en` in both profiles |
 | 8 | dccm_wr_readback_err | Yes (`mask_dccm_wr_readback_err`) | DCCM write-readback mismatch — data read back after a store did not match what was written |
@@ -3382,7 +3426,7 @@ The `CPTRA_HW_ERROR_FATAL` register aggregates all fatal hardware error conditio
 
 **`fsm_error` — sparse-FSM glitch detection:** Security-critical FSMs (for example, the mailbox FSM) are sparse-encoded with Hamming-distance-separated state values. If a fault-injection/glitch drives an FSM into an unused encoding, the sparse-FSM guard forces the machine to its error state and asserts `fsm_error`. This is an unmaskable, reset-only fatal error.
 
-The recoverable counterpart, `CPTRA_HW_ERROR_NON_FATAL`, aggregates non-fatal conditions (mailbox protocol violations, mailbox uncorrectable ECC, and the ICCM region shadow-register phase mismatch `shadow_update_err`); firmware may deassert `cptra_error_non_fatal` by clearing or masking all set non-fatal bits.
+The recoverable counterpart, `CPTRA_HW_ERROR_NON_FATAL`, aggregates non-fatal conditions including mailbox protocol violations and mailbox uncorrectable ECC; firmware may deassert `cptra_error_non_fatal` by clearing or masking all set non-fatal bits. The ICCM region `shadow_update_err` source is inactive while boot-flow monitoring is disabled.
 
 ## Cryptographic blocks fatal and non-fatal errors
 

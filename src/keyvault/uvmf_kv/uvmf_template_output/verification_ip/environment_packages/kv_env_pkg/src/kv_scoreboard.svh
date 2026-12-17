@@ -244,24 +244,24 @@ class kv_scoreboard #(
                               ahb_lite_slave_0_params::AHB_NUM_SLAVES,
                               ahb_lite_slave_0_params::AHB_ADDRESS_WIDTH,
                               ahb_lite_slave_0_params::AHB_WDATA_WIDTH,
-                              ahb_lite_slave_0_params::AHB_RDATA_WIDTH)     ahb_expected_q       [$]; // FIXME
+                              ahb_lite_slave_0_params::AHB_RDATA_WIDTH)     ahb_expected_q       [$];
 
     // Variables used to report transaction matches and mismatches
-  int match_count; // FIXME
-  int mismatch_count; // FIXME
-  int nothing_to_compare_against_count; // FIXME
+  int match_count;
+  int mismatch_count;
+  int nothing_to_compare_against_count;
 
   // Variables used for report_phase summary output formatting using report_message()
-  int report_variables[]; // FIXME
-  string report_hdr = "SCOREBOARD_RESULTS: "; // FIXME
+  int report_variables[];
+  string report_hdr = "SCOREBOARD_RESULTS: ";
 
   // Variable used to enable end of test scoreboard empty check
-  bit end_of_test_empty_check=1; // FIXME
-  int transaction_count; // FIXME
+  bit end_of_test_empty_check=1;
+  int transaction_count;
 
   // Variable used to delay run phase completion until scoreboard empty
-  bit wait_for_scoreboard_empty; // FIXME
-  event entry_received; // FIXME
+  bit wait_for_scoreboard_empty;
+  event entry_received;
 
   extern function void disable_wait_for_scoreboard_empty();
   extern function void enable_wait_for_scoreboard_empty();
@@ -963,7 +963,7 @@ function void kv_scoreboard::disable_wait_for_scoreboard_empty();
     wait_for_scoreboard_empty=1;
  endfunction
 
- // TASK: wait_for_scoreboard_drain FIXME
+ // TASK: wait_for_scoreboard_drain
  // This task is used to implement a mechanism to delay run_phase termination to allow the scoreboard time to drain.  
  // Extend a scoreboard to override this task based on project requirements.  The delay mechanism can be for instance 
  // a mechanism that ends when the last entry is removed from the scoreboard.
@@ -980,7 +980,7 @@ function void kv_scoreboard::disable_wait_for_scoreboard_empty();
      if (kv_dma_read_expected_hash.size() != 0) entries_remaining |= 1;
      if (ahb_expected_q.size() != 0)        entries_remaining |= 1;
      while (entries_remaining) begin : while_entries_remaining
-         @entry_received; // FIXME
+         @entry_received;
          entries_remaining=0;
          if (kv_hmac_key_read_expected_hash.size() != 0) entries_remaining |= 1;
          if (kv_hmac_block_read_expected_hash.size() != 0) entries_remaining |= 1;
@@ -995,7 +995,7 @@ function void kv_scoreboard::disable_wait_for_scoreboard_empty();
     end : while_entries_remaining
  endtask
 
- // FUNCTION: phase_ready_to_end FIXME
+ // FUNCTION: phase_ready_to_end
   // This function is executed at the end of the run_phase.  
   // It allows the simulation to continue so that remaining transactions on the scoreboard can be removed.
  function void kv_scoreboard::phase_ready_to_end( uvm_phase phase );

@@ -138,7 +138,7 @@ module soc_ifc_top
     output kv_read_t    kv_read,
     input  kv_rd_resp_t kv_rd_resp,
 
-    // DCLS enable in both profiles; synchronous to clk.
+    // DCLS enable strap, captured after each noncore reset
     input  logic         dcls_en,
 
     // Subsystem mode straps
@@ -217,6 +217,8 @@ module soc_ifc_top
     output logic cptra_noncore_rst_b,
     //uC reset
     output logic cptra_uc_rst_b,
+    // Hardware reset context for cold-boot-only key clearing
+    output logic cold_boot,
     //Clock gating
     output logic clk_gating_en,
     output logic rdc_clk_dis,
@@ -352,6 +354,8 @@ logic t1_timeout_p;
 logic t2_timeout;
 logic t2_timeout_f; //To generate interrupt pulse
 logic t2_timeout_p;
+logic wdt_error_t1_intr_sts_f;
+logic wdt_error_t2_intr_sts_f;
 logic wdt_error_t1_intr_serviced;
 logic wdt_error_t2_intr_serviced;
 
@@ -579,7 +583,9 @@ always_comb soc_ifc_reg_hwif_in.CPTRA_HW_CONFIG.LMS_acc_en.next = 1'b1;
     always_comb soc_ifc_reg_hwif_in.CPTRA_HW_CONFIG.OCP_LOCK_MODE_en.next = 1'b0;
     always_comb soc_ifc_reg_hwif_in.CPTRA_HW_CONFIG.dual_iTRNG_en.next = 1'b0;
 `endif
-always_comb soc_ifc_reg_hwif_in.CPTRA_HW_CONFIG.DCLS_en.next = dcls_en;
+// Capture on every noncore reset
+always_comb soc_ifc_reg_hwif_in.CPTRA_HW_CONFIG.DCLS_en.next =
+    strap_we ? dcls_en : soc_ifc_reg_hwif_out.CPTRA_HW_CONFIG.DCLS_en.value;
 // dual_iTRNG_en stored value exported to drive the entropy combiner's combine_en
 // (0 unless subsystem mode + internal TRNG).
 always_comb dual_itrng_en_o = soc_ifc_reg_hwif_out.CPTRA_HW_CONFIG.dual_iTRNG_en.value;
@@ -710,6 +716,9 @@ always_comb begin
          soc_ifc_reg_hwif_in.CPTRA_RESET_REASON.WARM_RESET.next = soc_ifc_reg_hwif_out.CPTRA_RESET_REASON.WARM_RESET.value;
     end
 end
+
+always_comb cold_boot = ~(soc_ifc_reg_hwif_out.CPTRA_RESET_REASON.WARM_RESET.value |
+                          soc_ifc_reg_hwif_out.CPTRA_RESET_REASON.FW_UPD_RESET.value);
 
 
 // Generate a pulse to set the interrupt bit
@@ -1343,8 +1352,11 @@ assign iccm_shadow_soc_re[3] = soc_ifc_reg_hwif_out.internal_iccm_rt_end_addr.re
 logic iccm_all_shadows_committed;
 assign iccm_all_shadows_committed = &iccm_shadow_committed;
 assign iccm_region_lock = iccm_region_lock_reg & iccm_all_shadows_committed;
-assign shadow_storage_err = |iccm_shadow_err_storage;
-assign shadow_update_err  = |iccm_shadow_err_update;
+// Retain the CSR interface, but disabled boot-flow registers cannot raise faults.
+assign shadow_storage_err = 1'b0;
+assign shadow_update_err  = 1'b0;
+logic unused_iccm_shadow_errors;
+assign unused_iccm_shadow_errors = ^{iccm_shadow_err_storage, iccm_shadow_err_update};
 
 // Shadow register instances
 caliptra_prim_subreg_shadow #(.DW(ICCM_ADDR_WIDTH), .SwAccess(caliptra_prim_subreg_pkg::SwAccessRW), .RESVAL('0)) u_shadow_fmc_start (
@@ -1712,25 +1724,22 @@ end
 always_comb t1_timeout_p = t1_timeout & ~t1_timeout_f;
 always_comb t2_timeout_p = t2_timeout & ~t2_timeout_f;
 
-// NOTE: Since error_internal_intr_r is Write-1-to-clear, capture writes to the
-//       WDT interrupt bits to detect the interrupt being serviced.
-//       It would be preferable to decode this from interrupt signals somehow,
-//       but that would require modifying interrupt register RDL which has been
-//       standardized.
-always_ff @(posedge soc_ifc_clk_cg or negedge cptra_noncore_rst_b) begin
+// Only an accepted Caliptra W1C can clear these sticky status bits outside reset.
+always_ff @(posedge rdc_clk_cg or negedge cptra_noncore_rst_b) begin
     if(!cptra_noncore_rst_b) begin
-        wdt_error_t1_intr_serviced <= 1'b0;
-        wdt_error_t2_intr_serviced <= 1'b0;
-    end
-    else if (soc_ifc_reg_req_dv && soc_ifc_reg_req_data.write && (soc_ifc_reg_req_data.addr[SOC_IFC_REG_ADDR_WIDTH-1:0] == SOC_IFC_REG_ADDR_WIDTH'(`SOC_IFC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R))) begin
-        wdt_error_t1_intr_serviced <= soc_ifc_reg_req_data.wdata[`SOC_IFC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R_ERROR_WDT_TIMER1_TIMEOUT_STS_LOW];
-        wdt_error_t2_intr_serviced <= soc_ifc_reg_req_data.wdata[`SOC_IFC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R_ERROR_WDT_TIMER2_TIMEOUT_STS_LOW];
+        wdt_error_t1_intr_sts_f <= 1'b0;
+        wdt_error_t2_intr_sts_f <= 1'b0;
     end
     else begin
-        wdt_error_t1_intr_serviced <= 1'b0;
-        wdt_error_t2_intr_serviced <= 1'b0;
+        wdt_error_t1_intr_sts_f <= soc_ifc_reg_hwif_out.intr_block_rf.error_internal_intr_r.error_wdt_timer1_timeout_sts.value;
+        wdt_error_t2_intr_sts_f <= soc_ifc_reg_hwif_out.intr_block_rf.error_internal_intr_r.error_wdt_timer2_timeout_sts.value;
     end
 end
+
+assign wdt_error_t1_intr_serviced = wdt_error_t1_intr_sts_f &
+                                  ~soc_ifc_reg_hwif_out.intr_block_rf.error_internal_intr_r.error_wdt_timer1_timeout_sts.value;
+assign wdt_error_t2_intr_serviced = wdt_error_t2_intr_sts_f &
+                                  ~soc_ifc_reg_hwif_out.intr_block_rf.error_internal_intr_r.error_wdt_timer2_timeout_sts.value;
 
 wdt #(
     .WDT_TIMEOUT_PERIOD_NUM_DWORDS(SOC_IFC_WDT_TIMEOUT_PERIOD_NUM_DWORDS)
@@ -1761,7 +1770,7 @@ always_comb soc_ifc_reg_hwif_in.CPTRA_HW_ERROR_FATAL.nmi_pin     .we = nmi_intr;
 always_comb soc_ifc_reg_hwif_in.CPTRA_HW_ERROR_FATAL.kv_error    .we = cptra_hw_fatal_errors.kv_error;
 always_comb soc_ifc_reg_hwif_in.CPTRA_HW_ERROR_FATAL.shadow_storage_err.we = shadow_storage_err;
 always_comb soc_ifc_reg_hwif_in.CPTRA_HW_ERROR_FATAL.fsm_error   .we = boot_fsm_error | mbox_fsm_error | sha_fsm_error | cptra_hw_fatal_errors.fsm_error;
-always_comb soc_ifc_reg_hwif_in.CPTRA_HW_ERROR_FATAL.rv_dcls_err        .we = cptra_hw_fatal_errors.rv_dcls_error;
+always_comb soc_ifc_reg_hwif_in.CPTRA_HW_ERROR_FATAL.rv_dcls_err        .we = cptra_hw_fatal_errors.rv_dcls_error & ~fw_update_rst_window;
 always_comb soc_ifc_reg_hwif_in.CPTRA_HW_ERROR_FATAL.dccm_wr_readback_err.we = cptra_hw_fatal_errors.dccm_wr_readback_error & ~fw_update_rst_window;
 // Using we+next instead of hwset allows us to encode the reserved fields in some fashion
 // other than bit-hot in the future, if needed (e.g. we need to encode > 32 FATAL events)
@@ -1961,6 +1970,16 @@ end
 `CALIPTRA_ASSERT      (AXI_SUB_DATA_WIDTH, SOC_IFC_DATA_W == AXI_DATA_WIDTH, clk, !cptra_noncore_rst_b)
 `CALIPTRA_ASSERT      (AXI_SUB_USER_WIDTH, SOC_IFC_USER_W == AXI_USER_WIDTH, clk, !cptra_noncore_rst_b)
 `CALIPTRA_ASSERT      (AXI_SUB_ID_WIDTH  , SOC_IFC_ID_W   == AXI_ID_WIDTH,   clk, !cptra_noncore_rst_b)
+
+// Service is sampled on the first RDC edge after the corresponding status clears.
+`CALIPTRA_ASSERT(WdtT1ServiceRequiresStatusClear_A,
+    wdt_error_t1_intr_serviced |->
+        $fell(soc_ifc_reg_hwif_out.intr_block_rf.error_internal_intr_r.error_wdt_timer1_timeout_sts.value),
+    rdc_clk_cg, !cptra_noncore_rst_b)
+`CALIPTRA_ASSERT(WdtT2ServiceRequiresStatusClear_A,
+    wdt_error_t2_intr_serviced |->
+        $fell(soc_ifc_reg_hwif_out.intr_block_rf.error_internal_intr_r.error_wdt_timer2_timeout_sts.value),
+    rdc_clk_cg, !cptra_noncore_rst_b)
 
 `CALIPTRA_ASSERT_KNOWN(ERR_AHB_INF_X, {hreadyout_o,hresp_o}, clk, !cptra_noncore_rst_b)
 endmodule

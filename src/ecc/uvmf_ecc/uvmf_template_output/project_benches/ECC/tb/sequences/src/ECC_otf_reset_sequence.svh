@@ -52,7 +52,8 @@ class ECC_otf_reset_sequence #(int AHB_DATA_WIDTH = 64,
       ECC_out_agent_config.wait_for_num_clocks(50);
     join
 
-    if (1) // TODO -- how to properly choose which to print?
+    if (uvm_report_server::get_server().get_severity_count(UVM_ERROR) == 0 &&
+        uvm_report_server::get_server().get_severity_count(UVM_FATAL) == 0)
         $display("* TESTCASE PASSED");
     else
         $display("* TESTCASE FAILED");

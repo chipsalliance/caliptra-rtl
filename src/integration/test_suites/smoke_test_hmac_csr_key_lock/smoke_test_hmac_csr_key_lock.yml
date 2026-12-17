@@ -13,5 +13,8 @@
 # limitations under the License.
 #
 ---
+plusargs:
+  # Original three boots, then warm-reset P/~P/P capture and original-key restore.
+  - +CALIPTRA_TEST_CSR_KEY_INPUTS
 seed: 1
 testname: smoke_test_hmac_csr_key_lock

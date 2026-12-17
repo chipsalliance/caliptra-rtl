@@ -15,7 +15,7 @@
 proc compare {x y} {
     puts "'$x' vs. '$y'"
 
-    if {[llength $y] != [llength $y]} {
+    if {[llength $x] != [llength $y]} {
         puts "length mismatch!"
         return -1
     }
@@ -28,6 +28,25 @@ proc compare {x y} {
     }
 
     return 0
+}
+
+# A failed check must unwind the payload, not merely schedule OpenOCD shutdown.
+proc mbox_expect {actual expected context} {
+    if {[compare $actual $expected] != 0} {
+        error "$context: expected '$expected', got '$actual'"
+    }
+}
+
+# Each DMI transaction advances the simulated TAP; no wall-clock sleeps.
+set mbox_poll_limit 2048
+proc mbox_poll {addr mask expected context} {
+    global mbox_poll_limit
+    for {set n 0} {$n < $mbox_poll_limit} {incr n} {
+        set actual [riscv dmi_read $addr]
+        if {[llength $actual] != 1} {error "$context: empty/non-scalar DMI read"}
+        if {($actual & $mask) == $expected} {return $actual}
+    }
+    error "$context: timeout after $mbox_poll_limit reads, last=$actual"
 }
 
 set STDOUT 0x300300cc
@@ -55,3 +74,5 @@ set mbox_cmd_dmi_addr 0x76
 set mbox_execute_dmi_addr 0x77
 
 set dmstatus_addr 0x11
+set mbox_sync_dmi_addr 0x60
+set mbox_service_rsp_dmi_addr 0x71

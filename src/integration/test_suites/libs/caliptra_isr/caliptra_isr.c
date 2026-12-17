@@ -79,8 +79,7 @@ static void nonstd_veer_isr_axi_dma_notif (void) __attribute__ ((interrupt ("mac
 static void nonstd_veer_isr_aes_error     (void) __attribute__ ((interrupt ("machine")));
 static void nonstd_veer_isr_aes_notif     (void) __attribute__ ((interrupt ("machine")));
 
-// Could be much more fancy with C preprocessing to pair up the ISR with Vector
-// numbers as defined in caliptra_defines.h.... TODO
+// Keep these explicit vector slots aligned with caliptra_defines.h.
 static void          nonstd_veer_isr_0   (void) __attribute__ ((interrupt ("machine"))); // Empty function instead of function pointer for Vec 0
 static void (* const nonstd_veer_isr_1 ) (void) = nonstd_veer_isr_doe_error   ;    // -------.
 static void (* const nonstd_veer_isr_2 ) (void) = nonstd_veer_isr_doe_notif   ;    //        |
@@ -164,7 +163,9 @@ static void (* __attribute__ ((aligned(4))) nonstd_veer_isr_vector_table [RV_PIC
 // This table is only consulted when MTVEC[1:0] indicates a vectored mode
 static void std_rv_isr_vector_table(void) __attribute__ ((naked));
 
-// TODO args to control per-component enables
+// Tests may override individual interrupt enables after this common setup.
+// TODO: Accept per-component/source enable masks so tests can select interrupts
+// before this routine enables global delivery.
 void init_interrupts(void) {
 
     volatile uint32_t * const mpiccfg        = (uint32_t*) VEER_MM_PIC_MPICCFG;
@@ -282,7 +283,7 @@ void init_interrupts(void) {
 
     // Enable Interrupts for each component
     // DOE
-    // TODO error interrupt enables
+    // Error IRQ tests must configure per-source enables and expected-fault handling.
     doe_reg[DOE_REG_INTR_BLOCK_RF_NOTIF_INTR_EN_R /sizeof(uint32_t)] = DOE_REG_INTR_BLOCK_RF_NOTIF_INTR_EN_R_NOTIF_CMD_DONE_EN_MASK;
     doe_reg[DOE_REG_INTR_BLOCK_RF_GLOBAL_INTR_EN_R/sizeof(uint32_t)] = DOE_REG_INTR_BLOCK_RF_GLOBAL_INTR_EN_R_ERROR_EN_MASK |
                                                                        DOE_REG_INTR_BLOCK_RF_GLOBAL_INTR_EN_R_NOTIF_EN_MASK;
@@ -303,13 +304,12 @@ void init_interrupts(void) {
                                                                          HMAC_REG_INTR_BLOCK_RF_GLOBAL_INTR_EN_R_NOTIF_EN_MASK;
 
     // SHA512
-    // TODO error interrupt enables
+    // Hardware error inputs are inactive; software-trigger tests set their own enables.
     sha512_reg[SHA512_REG_INTR_BLOCK_RF_NOTIF_INTR_EN_R /sizeof(uint32_t)] = SHA512_REG_INTR_BLOCK_RF_NOTIF_INTR_EN_R_NOTIF_CMD_DONE_EN_MASK;
     sha512_reg[SHA512_REG_INTR_BLOCK_RF_GLOBAL_INTR_EN_R/sizeof(uint32_t)] = SHA512_REG_INTR_BLOCK_RF_GLOBAL_INTR_EN_R_ERROR_EN_MASK |
                                                                              SHA512_REG_INTR_BLOCK_RF_GLOBAL_INTR_EN_R_NOTIF_EN_MASK;
 
     // SHA256
-    // TODO error interrupt enables
     sha256_reg[SHA256_REG_INTR_BLOCK_RF_ERROR_INTR_EN_R /sizeof(uint32_t)] = SHA256_REG_INTR_BLOCK_RF_ERROR_INTR_EN_R_ERROR0_EN_MASK |
                                                                              SHA256_REG_INTR_BLOCK_RF_ERROR_INTR_EN_R_ERROR1_EN_MASK;
     sha256_reg[SHA256_REG_INTR_BLOCK_RF_NOTIF_INTR_EN_R /sizeof(uint32_t)] = SHA256_REG_INTR_BLOCK_RF_NOTIF_INTR_EN_R_NOTIF_CMD_DONE_EN_MASK;
@@ -369,13 +369,14 @@ void init_interrupts(void) {
                                                                                SOC_IFC_REG_INTR_BLOCK_RF_GLOBAL_INTR_EN_R_NOTIF_EN_MASK;
 
     // SHA Accelerator
-    // TODO error interrupt enables
+    // Error IRQ tests must configure per-source enables and expected-fault handling.
     sha512_acc_csr[SHA512_ACC_CSR_INTR_BLOCK_RF_NOTIF_INTR_EN_R /sizeof(uint32_t)] = SHA512_ACC_CSR_INTR_BLOCK_RF_NOTIF_INTR_EN_R_NOTIF_CMD_DONE_EN_MASK;
     sha512_acc_csr[SHA512_ACC_CSR_INTR_BLOCK_RF_GLOBAL_INTR_EN_R/sizeof(uint32_t)] = SHA512_ACC_CSR_INTR_BLOCK_RF_GLOBAL_INTR_EN_R_ERROR_EN_MASK |
                                                                                      SHA512_ACC_CSR_INTR_BLOCK_RF_GLOBAL_INTR_EN_R_NOTIF_EN_MASK;
 
     // AXI DMA
-    // TODO
+    // TODO: Decide whether AES_CIF, KV_RD, and KV_RD_LARGE errors belong in
+    // this default mask or require test-specific enables; all three are masked here.
     axi_dma_reg[AXI_DMA_REG_INTR_BLOCK_RF_ERROR_INTR_EN_R /sizeof(uint32_t)] = AXI_DMA_REG_INTR_BLOCK_RF_ERROR_INTR_EN_R_ERROR_CMD_DEC_EN_MASK        |
                                                                                AXI_DMA_REG_INTR_BLOCK_RF_ERROR_INTR_EN_R_ERROR_AXI_RD_EN_MASK         |
                                                                                AXI_DMA_REG_INTR_BLOCK_RF_ERROR_INTR_EN_R_ERROR_AXI_WR_EN_MASK         |
@@ -468,7 +469,7 @@ void nonstd_veer_mtvec_mcei(void) {
 
 static void std_rv_isr(void) {
     void (* isr) (void); // Function pointer to source-specific ISR
-    SEND_STDOUT_CTRL(0xfb); //FIXME
+    SEND_STDOUT_CTRL(0xfb); // Increment TB nesting count.
     uint_xlen_t this_cause = csr_read_mcause();
     VPRINTF(LOW,"In:Std ISR\nmcause:%x\n", this_cause);
     if (this_cause &  MCAUSE_INTERRUPT_BIT_MASK) {
@@ -481,13 +482,10 @@ static void std_rv_isr(void) {
             //timestamp = mtimer_get_raw_time();
             break;
         case RISCV_INT_MASK_MEI :
-            // Read MIP register - should have MEIP set
-            // Read MEIPX register - should != 0
-            //uint32_t * const meipx      = (uint32_t*) VEER_MM_PIC_MEIPX;      // FIXME
-            // External Interrupt, branch to the VeeR handler
-            // (TODO) in a loop until all interrupts at current priority level
-            // are handled (aka Interrupt Chaining is supported)
-            //   * NOTE: incompatible with Fast Redirect
+            // Legacy direct-mode dispatch handles one claim per entry.
+            // Fast redirect uses the per-source handlers below.
+            // TODO: Implement interrupt chaining if legacy direct mode remains supported;
+            // it must remain separate from the fast-redirect path.
             do {
                 // Capture the priority and ID
                 __asm__ volatile ("csrwi    %0, 0" \
@@ -508,11 +506,7 @@ static void std_rv_isr(void) {
                     //  * enable mstatus.mei
                     //  * Restore meicurpl prev. value
                     //  * disable mstatus.mei
-                // Re-read MIP.MEIP
-                // Check MIE.MEIE
-                // Re-read MEIPX
-                // Check MEIES
-            } while (0); // FIXME
+            } while (0);
             break;
         }
     } else {
@@ -533,7 +527,7 @@ static void std_rv_isr(void) {
             break;
         }
     }
-    SEND_STDOUT_CTRL(0xfc); //FIXME
+    SEND_STDOUT_CTRL(0xfc); // Decrement TB nesting count.
     return;
 }
 
@@ -589,7 +583,7 @@ static void std_rv_isr_vector_table(void) {
 
 // Exception handler for Standard RISC-V Vectored operation
 void std_rv_mtvec_exception(void) {
-    SEND_STDOUT_CTRL( 0xfb); //FIXME
+    SEND_STDOUT_CTRL( 0xfb); // Increment TB nesting count.
     uint_xlen_t this_cause = csr_read_mcause();
     VPRINTF(WARNING,"In:Std Excptn\nmcause:%x\n", this_cause);
     if (this_cause &  MCAUSE_INTERRUPT_BIT_MASK) {
@@ -630,7 +624,7 @@ void std_rv_mtvec_exception(void) {
                 // Bail immediately instead of killing the sim.
                 // Caliptra RESET is expected due to FATAL Error, but if it's
                 // masked the originating test should decide what to do.
-                SEND_STDOUT_CTRL(0xfc); //FIXME
+                SEND_STDOUT_CTRL(0xfc); // Decrement TB nesting count.
                 return;
             }
             #endif
@@ -641,7 +635,7 @@ void std_rv_mtvec_exception(void) {
                 // Bail immediately instead of killing the sim.
                 // Caliptra RESET is expected due to FATAL Error, but if it's
                 // masked the originating test should decide what to do.
-                SEND_STDOUT_CTRL(0xfc); //FIXME
+                SEND_STDOUT_CTRL(0xfc); // Decrement TB nesting count.
                 return;
             }
             #endif
@@ -649,7 +643,7 @@ void std_rv_mtvec_exception(void) {
         case RISCV_EXCP_INSTRUCTION_ACCESS_FAULT :
             #ifdef RV_EXCEPTION_STRUCT
             if (exc_flag.mscause == RISC_EXCP_MSCAUSE_ICCM_INST_UNC_ECC_ERR) {
-                SEND_STDOUT_CTRL(0xfc); //FIXME
+                SEND_STDOUT_CTRL(0xfc); // Decrement TB nesting count.
 
                 // Reset uC instead of killing the sim.
                 // Caliptra RESET is expected due to FATAL Error, but if it's
@@ -676,16 +670,16 @@ void std_rv_mtvec_exception(void) {
         }
     }
     SEND_STDOUT_CTRL(0x1 ); // KILL THE SIMULATION with "ERROR"
-    SEND_STDOUT_CTRL(0xfc); //FIXME
+    SEND_STDOUT_CTRL(0xfc); // Decrement TB nesting count.
     return;
 }
 
 // Non-Standard Vectored Interrupt Handler (vector 0)
 // ISR 0 is, by definition, not implemented and simply returns
 static void nonstd_veer_isr_0 (void) {
-    SEND_STDOUT_CTRL(0xfb); //FIXME
+    SEND_STDOUT_CTRL(0xfb); // Increment TB nesting count.
     VPRINTF(MEDIUM, "In:0\n");
-    SEND_STDOUT_CTRL(0xfc); //FIXME
+    SEND_STDOUT_CTRL(0xfc); // Decrement TB nesting count.
     return;
 }
 
@@ -698,7 +692,7 @@ static void nonstd_veer_isr_0 (void) {
 // calls
 #define stringify(text) #text
 #define nonstd_veer_isr(name) static void nonstd_veer_isr_##name (void) {                             \
-    SEND_STDOUT_CTRL(0xfb); /*FIXME*/                                                                 \
+    SEND_STDOUT_CTRL(0xfb); /* Increment TB nesting count. */                                          \
                                                                                                       \
     /* Print msg before enabling nested interrupts so it                                              \
      * completes printing and is legible                                                              \
@@ -775,7 +769,7 @@ static void nonstd_veer_isr_0 (void) {
     csr_set_bits_mie(prev_mie & (MIE_MSI_BIT_MASK | MIE_MTI_BIT_MASK | MIE_MEI_BIT_MASK));            \
                                                                                                       \
     /* Done */                                                                                        \
-    SEND_STDOUT_CTRL(0xfc); /*FIXME */                                                                \
+    SEND_STDOUT_CTRL(0xfc); /* Decrement TB nesting count. */                                          \
     return;                                                                                           \
 }
 

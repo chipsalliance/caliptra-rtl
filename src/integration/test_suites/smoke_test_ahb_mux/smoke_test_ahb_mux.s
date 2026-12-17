@@ -19,6 +19,7 @@
 
 // Code to execute
 .section .text
+.option norelax
 .global _start
 _start:
 
@@ -99,6 +100,20 @@ _start:
     nop
     nop
 
+    // Selected LSU ROM reads must capture both upper address bits and return low.
+    la t1, rom_upper_bit15
+    li t2, 0x35a5c96a
+    jal t3, check_rom_word
+    la t1, rom
+    li t2, 0x11111111
+    jal t3, check_rom_word
+    la t1, rom_upper_bit16
+    li t2, 0xca5a3695
+    jal t3, check_rom_word
+    la t1, rom
+    li t2, 0x11111111
+    jal t3, check_rom_word
+
 // Write 0xff to STDOUT for TB to terminate test.
 _finish:
     li x3, STDOUT
@@ -108,6 +123,17 @@ _finish:
 .rept 100
     nop
 .endr
+
+check_rom_word:
+    lw t4, 0(t1)
+    bne t4, t2, _fail
+    jr t3
+
+_fail:
+    li t0, STDOUT
+    li t1, 0x1
+    sb t1, 0(t0)
+    j _fail
 
 print_startup:
     li x3, STDOUT
@@ -192,6 +218,13 @@ rom:
 my_print:
 .ascii "-"
 
+.org 0x8000
+rom_upper_bit15:
+.word 0x35a5c96a
+.org 0x10000
+rom_upper_bit16:
+.word 0xca5a3695
+
 .section .dccm
 .global stdout
 stdout: .word STDOUT
@@ -224,5 +257,5 @@ early_trap_vector:
 csrr t0, mcause
 csrr t1, mepc
 csrr t2, mtval
-j early_trap_vector
+j _fail
 .cfi_endproc

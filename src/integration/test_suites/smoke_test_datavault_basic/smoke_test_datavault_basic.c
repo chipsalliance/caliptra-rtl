@@ -42,7 +42,7 @@ volatile caliptra_intr_received_s cptra_intr_rcv = {0};
 unsigned seed = (unsigned) MY_RANDOM_SEED;
 ptrdiff_t expected_alias_offset = 1U << 11;
 
-int wr_regs_per_pfx(widereg_t *dv_reg, uint32_t rmask) {
+int wr_regs_per_pfx(widereg_t *dv_reg, uint32_t rmask, const uint32_t *pattern) {
 
     volatile uint32_t *baseaddr;
     volatile uint32_t *tmpreg;
@@ -58,7 +58,7 @@ int wr_regs_per_pfx(widereg_t *dv_reg, uint32_t rmask) {
     for (int j = 0; j < dv_reg->width; j++) {
         tmpreg = baseaddr + j; 
 
-        wdata = xorshift32();
+        wdata = pattern ? *pattern : xorshift32();
         *tmpreg = wdata;
 
         rdata = *tmpreg;
@@ -102,19 +102,27 @@ void main() {
 
     VPRINTF(LOW,"\nINFO. Using random seed = %d\n", seed);
 
-    VPRINTF(LOW,"\n** Phase 1. Basic random writes and reads **\n"); 
+    VPRINTF(LOW,"\n** Phase 1. Pattern and random writes and reads **\n");
 
     widereg_t *dvreg_ptr;
 
     if (rst_count == 0) {
+        static const uint32_t patterns[] = {
+            0xffffffff, 0x00000000, 0xaaaaaaaa, 0x55555555
+        };
 
         // Write data entry registers only - skipping control 
         VPRINTF(LOW,"\n-- Performing WR followed by RD to data (non-control) registers only; printing once per prefix --\n\n"); 
 
         dvreg_ptr = dv_regs; 
         for (int i = 0; i < DV_PFX_COUNT; i++, dvreg_ptr++) {
-            if (!str_contains(dvreg_ptr->pfx, "CTRL"))
-                err_count += wr_regs_per_pfx(dvreg_ptr, DV_ONES);
+            if (!str_contains(dvreg_ptr->pfx, "CTRL")) {
+                for (size_t pattern = 0; pattern < sizeof(patterns) / sizeof(patterns[0]); pattern++) {
+                    VPRINTF(LOW, "Data-vault pattern 0x%08x\n", patterns[pattern]);
+                    err_count += wr_regs_per_pfx(dvreg_ptr, DV_ONES, &patterns[pattern]);
+                }
+                err_count += wr_regs_per_pfx(dvreg_ptr, DV_ONES, NULL);
+            }
         }
 
         // Write only control registers 
@@ -123,7 +131,7 @@ void main() {
         dvreg_ptr = dv_regs; 
         for (int i = 0; i < DV_PFX_COUNT; i++, dvreg_ptr++) {
             if (str_contains(dvreg_ptr->pfx, "CTRL"))
-                err_count += wr_regs_per_pfx(dvreg_ptr, 0x1);
+                err_count += wr_regs_per_pfx(dvreg_ptr, 0x1, NULL);
         }
 
         VPRINTF(LOW,"\n\n-- Done w/test; %d errors found -- \n", err_count);

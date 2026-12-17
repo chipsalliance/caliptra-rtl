@@ -20,6 +20,7 @@
 # UDS, key, IV, ciphertext
 # FE, key, IV, ciphertext
 #********************************************************************************
+import argparse
 import os
 import subprocess
 import re
@@ -159,8 +160,39 @@ def generate_doe_testvector():
     os.remove("ciphertext")
     os.remove("temp")
 
-def main():
-    generate_doe_testvector()
+def check_provisioning_inputs():
+    fields = Path("doe_input_ciphertext.txt").read_text().splitlines()
+    widths = (64, 32, 128, 32, 64, 32, 64)
+    if len(fields) != len(widths) or any(
+        len(value) != width or re.fullmatch(r"[0-9a-fA-F]+", value) is None
+        for value, width in zip(fields, widths)
+    ):
+        raise ValueError("Malformed DOE provisioning-input fixture")
 
-main()
+    key = fields[0]
+    plaintexts = []
+    for offset in (1, 3, 5):
+        decrypted = subprocess.run(
+            ["openssl", "enc", "-aes-256-cbc", "-d", "-nopad",
+             "-K", key, "-iv", fields[offset]],
+            input=bytes.fromhex(fields[offset + 1]),
+            stdout=subprocess.PIPE, check=True,
+        )
+        plaintexts.append(decrypted.stdout.hex())
+    Path("doe_input_plaintext.txt").write_text("\n".join(plaintexts) + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check-inputs", action="store_true",
+                        help="derive plaintext from the BFM's accepted input fixture")
+    args = parser.parse_args()
+    if args.check_inputs:
+        check_provisioning_inputs()
+    else:
+        generate_doe_testvector()
+
+
+if __name__ == "__main__":
+    main()
     

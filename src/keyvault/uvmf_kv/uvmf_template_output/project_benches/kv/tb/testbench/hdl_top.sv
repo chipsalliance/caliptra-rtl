@@ -271,6 +271,7 @@ import uvmf_base_pkg_hdl::*;
       .fw_update_rst_window(kv_rst_agent_bus.fw_update_rst_window),
 
       //Boot flow signals - tied to inactive defaults for unit-level testing
+      .cold_boot(1'b1),
       .boot_flow_fmc (caliptra_prim_mubi_pkg::MuBi4False),
       .boot_flow_rt  (caliptra_prim_mubi_pkg::MuBi4False),
       .boot_flow_error(caliptra_prim_mubi_pkg::MuBi4False),
@@ -282,8 +283,8 @@ import uvmf_base_pkg_hdl::*;
       .kv_write(kv_write),
       .kv_rd_resp(kv_rd_resp),
       .kv_wr_resp(kv_wr_resp),
-      .pcr_ecc_signing_key(), //TODO
-      .pcr_mldsa_signing_key() //TODO
+      .pcr_ecc_signing_key(), // Exercised by the integration PCR signing tests
+      .pcr_mldsa_signing_key() // Exercised by the integration PCR signing tests
   );
 
   keyvault_cov_bind i_keyvault_cov_bind();

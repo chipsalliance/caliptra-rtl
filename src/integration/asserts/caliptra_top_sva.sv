@@ -170,7 +170,6 @@ module caliptra_top_sva
     end
   end
 
-  //TODO: add disable condition based on doe cmd reg
   DOE_lock_uds_set:        assert property (
                                             @(posedge `SVA_RDC_CLK)
                                             disable iff (~`SVA_RST)
@@ -837,10 +836,19 @@ module caliptra_top_sva
   MLDSA_signature_comprehensive: assert property (
     @(posedge `SVA_RDC_CLK)
     disable iff (`CPTRA_TOP_PATH.scan_mode || debug_unlocked_input || `SERVICES_PATH.disable_mldsa_sva)
-    (((`SERVICES_PATH.mldsa_signing || `SERVICES_PATH.mldsa_keygen_signing || `SERVICES_PATH.check_pcr_mldsa_signing) && `ABR_PATH.abr_status_done) |=> 
+    (((`SERVICES_PATH.mldsa_signing || `SERVICES_PATH.mldsa_keygen_signing) && `ABR_PATH.abr_status_done) |=> 
      check_mldsa_signature())
   )
   else $display("SVA ERROR: [MLDSA signing] Signature verification failed");
+
+  // FW requests the PCR check after the completion interrupt, so compare the
+  // held signature when requested rather than on abr_status_done.
+  MLDSA_pcr_signature: assert property (
+    @(posedge `SVA_RDC_CLK)
+    disable iff (`CPTRA_TOP_PATH.scan_mode || debug_unlocked_input || `SERVICES_PATH.disable_mldsa_sva)
+    `SERVICES_PATH.check_pcr_mldsa_signing |-> check_mldsa_signature()
+  )
+  else $display("SVA ERROR: [MLDSA PCR signing] Signature verification failed");
 
   // Timing: |=> because abr_status_done pulses in the cycle MLDSA_STATUS.VALID
   // is being registered; VERIFY_RES is final by then and held until zeroize.
@@ -1325,9 +1333,6 @@ module caliptra_top_sva
   //KV read error check
   //If ocp_lock_in_progress = 1, kv23 read is not allowed. Other slots can be read
   //If ocp_lock_in_progress = 0, kv23 read is allowed
-  // localparam KV_SUCCESS = 0; //TODO: resolve pkg warning during build
-  // localparam KV_READ_FAIL = 1;
-  // localparam KV_WRITE_FAIL = 2;
 
   hmac_key_kv23_read_error_check: assert property (
                                             @(posedge `SVA_RDC_CLK)
@@ -1425,7 +1430,7 @@ module caliptra_top_sva
   //VALID flag SVA
   sha512_valid_flag:        assert property (
                                     @(posedge `SVA_RDC_CLK)
-                                    `SHA512_PATH.digest_valid_reg |-> `SHA512_PATH.ready_reg
+                                    `SHA512_PATH.digest_valid_reg |-> `SHA512_PATH.core_ready_q
                                     )
                         else $display("SVA ERROR: SHA512 VALID flag mismatch!");
                           
@@ -1598,7 +1603,7 @@ module caliptra_top_sva
   else $display("SVA ERROR: SHA512 KV write_entry changed while engine busy");
 
   // What: SHA512 KV WR_CTRL write_en must not be SW-re-enabled while busy
-  // Note: write_en.hwclr = ~kv_dest_ready legitimately clears 1→0; only 0→1 is an attack
+  // Note: write_en.hwclr = (~kv_dest_ready | zeroize) legitimately clears 1→0; only 0→1 is an attack
   Sha512KvWrEnNoRiseWhileBusy_A: assert property (
       @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
       $past(~`SHA512_PATH.ready_reg || ~`SHA512_PATH.kv_dest_ready || `SHA512_PATH.gen_hash_ip) &&
@@ -1643,6 +1648,25 @@ module caliptra_top_sva
          `AES_CLP_PATH.aes_clp_reg_inst.hwif_in.AES_KV_WR_CTRL.write_en.swwe)) |=>
       !`AES_CLP_PATH.kv_write_ctrl_reg.write_en)
   else $display("SVA ERROR: AES KV write_en not cleared by zeroize");
+
+  // SHA512 only runs the KV write FSM on LAST, so an operation abandoned before
+  // LAST leaves write_en armed in the same way as a failed HMAC/ECC operation.
+  Sha512KvWrEnClearedByZeroize_A: assert property (
+      @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
+      (`SHA512_PATH.zeroize_reg &&
+       !(`SHA512_PATH.i_sha512_reg.decoded_reg_strb.SHA512_KV_WR_CTRL &&
+         `SHA512_PATH.i_sha512_reg.decoded_req_is_wr &&
+         `SHA512_PATH.i_sha512_reg.hwif_in.SHA512_KV_WR_CTRL.write_en.swwe)) |=>
+      !`SHA512_PATH.kv_write_ctrl_reg.write_en)
+  else $display("SVA ERROR: SHA512 KV write_en not cleared by zeroize");
+
+  // VALID is SW read-only; zeroize must clear it even when the KV write FSM
+  // reports done in the same cycle.
+  Sha512KvWrStatusValidClearedByZeroize_A: assert property (
+      @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
+      `SHA512_PATH.zeroize_reg |=>
+      !`SHA512_PATH.i_sha512_reg.field_storage.SHA512_KV_WR_STATUS.VALID.value)
+  else $display("SVA ERROR: SHA512 KV_WR_STATUS.VALID not cleared by zeroize");
 
   // ===========================================================================
   // KV Read Client Error Code Priority Assertion
@@ -1775,15 +1799,6 @@ module caliptra_top_sva
       @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
       `ABR_PATH.kv_mlkem_seed_read_inst.length_mismatch);
 
-  // MLKEM msg path
-  KV_mlkem_msg_len_match_C: cover property (
-      @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
-      `ABR_PATH.kv_mlkem_msg_read_inst.read_done &&
-      !`ABR_PATH.kv_mlkem_msg_read_inst.length_mismatch);
-  KV_mlkem_msg_len_mismatch_C: cover property (
-      @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
-      `ABR_PATH.kv_mlkem_msg_read_inst.length_mismatch);
-
   // DMA key-release path (MEK)
   KV_dma_len_match_C: cover property (
       @(posedge `SVA_RDC_CLK) disable iff (~`SVA_RST)
@@ -1796,9 +1811,11 @@ module caliptra_top_sva
 
 `ifdef RV_LOCKSTEP_ENABLE
   `define DCLS_ASSERT_PATH `CPTRA_TOP_PATH.rvtop.lockstep
+  // disable iff is unsampled; require sampled reset high before checking capture.
   DCLS_enable_sampled: assert property (
       @(posedge `SVA_RDC_CLK) disable iff (!`SOC_IFC_TOP_PATH.cptra_noncore_rst_b)
-      `SOC_IFC_TOP_PATH.cptra_noncore_rst_b |=> `SOC_IFC_TOP_PATH.soc_ifc_reg_hwif_out.CPTRA_HW_CONFIG.DCLS_en.value ==
+      (`SOC_IFC_TOP_PATH.cptra_noncore_rst_b && `SOC_IFC_TOP_PATH.strap_we) |=>
+        `SOC_IFC_TOP_PATH.soc_ifc_reg_hwif_out.CPTRA_HW_CONFIG.DCLS_en.value ==
                  $past(`CPTRA_TOP_PATH.dcls_en))
     else $error("SVA ERROR: DCLS input was not sampled into read-only HW_CONFIG");
 

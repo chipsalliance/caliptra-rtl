@@ -92,9 +92,6 @@ void main() {
                     ((mldsa_seed[i]>> 8) & 0x0000ff00) |
                     ((mldsa_seed[i]>>24) & 0x000000ff); //mldsa_seed[i];
 
-    // for (int i = 0; i < 8; i++)
-    //     sign_rnd[7-i] = mldsa_sign_rnd[i]; //TODO: add byte swap - not doing now to save sim time
-
     for (int i = 0; i < 16; i++) {
         entropy[i] = ((mldsa_entropy[i]<<24) & 0xff000000) |
                         ((mldsa_entropy[i]<< 8) & 0x00ff0000) |

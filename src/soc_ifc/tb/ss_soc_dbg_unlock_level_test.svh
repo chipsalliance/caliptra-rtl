@@ -23,6 +23,8 @@
   task ss_soc_dbg_unlock_level_test;
 
     dword_t read_data;
+    dword_t expected_data;
+    word_addr_t addr;
     automatic int tid = 0;
     
     dword_t ss_debug_intent_exp; 
@@ -97,7 +99,55 @@
 
         repeat (10) @(posedge clk_tb);
 
-        
+        if (subsystem_mode_tb == 1) begin
+          print_banner("2. Sweep debug unlock values and both read buses after allowed/denied writes.");
+
+          foreach (ss_soc_dbg_unlock_level_regnames[i]) begin
+            addr = socregs.get_addr(ss_soc_dbg_unlock_level_regnames[i]);
+            for (int bucket = 0; bucket < 64; bucket++) begin
+              for (int polarity = 0; polarity < 2; polarity++) begin
+                // The 64 auto bins select bits [31:26]. Complement the entire
+                // word as well, so accepted replacement writes toggle all bits.
+                expected_data = (dword_t'(bucket) << 26) | 32'h03ff_ffff;
+                if (polarity == 1)
+                  expected_data = ~expected_data;
+
+                for (int write_bus = 0; write_bus < 2; write_bus++) begin
+                  if (write_bus == 0)
+                    write_single_word_ahb(addr, expected_data);
+                  else
+                    // A denied AXI write must leave the AHB-written value intact.
+                    write_single_word_axi_sub(addr, ~expected_data, FAIL);
+
+                  repeat (10) @(posedge clk_tb);
+
+                  // Alternate the first read bus, covering all four write/read
+                  // pairs with idle samples and no intervening access to this bank.
+                  for (int read_bus = 0; read_bus < 2; read_bus++) begin
+                    if (read_bus == polarity) begin
+                      read_single_word_ahb(addr);
+                      read_data = addr[2] ? hrdata_o_tb[`AHB64_HI] : hrdata_o_tb[`AHB64_LO];
+                    end else begin
+                      read_single_word_axi_sub(addr, read_data);
+                    end
+
+                    // Compare actual readback with the stimulus, not a mirror.
+                    if (read_data !== expected_data) begin
+                      $display("TB ERROR. %s %s read after %s write: expected 0x%08x, got 0x%08x",
+                               ss_soc_dbg_unlock_level_regnames[i],
+                               (read_bus == polarity) ? "AHB" : "AXI",
+                               (write_bus == 0) ? "AHB" : "rejected AXI",
+                               expected_data, read_data);
+                      error_ctr += 1;
+                    end
+                    repeat (10) @(posedge clk_tb);
+                  end
+                end
+              end
+            end
+          end
+        end
+
         error_ctr += sb.err_count;
     end
 

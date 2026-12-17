@@ -33,6 +33,7 @@ module ecc_top_tb
 ();
 
   string      ecc_test_vector_file; // Input test vector file
+  string      ecc_verify_test_vector_file; // Input verify-only test vector file
   string      ecc_test_to_run;      // ECC tests - default, ECC_normal_test, ECC_otf_reset_test
 
   localparam ECC_CMD_KEYGEN              = 2'b01;
@@ -67,7 +68,13 @@ module ecc_top_tb
       operand_t     DH_sharedkey;
   } test_vector_t;
 
+  typedef struct {
+      test_vector_t vector;
+      bit           expected_valid;
+  } verify_test_vector_t;
+
   test_vector_t [TEST_VECTOR_NUM-1:0] test_vectors;
+  verify_test_vector_t                verify_test_vectors[$];
   //----------------------------------------------------------------
   // Internal constant and parameter definitions.
   //----------------------------------------------------------------
@@ -133,6 +140,13 @@ module ecc_top_tb
       $display("%m: Using ECC test vectors from file specified via plusarg: %s", ecc_test_vector_file);
     end else begin
       $display("%m: Please re-run with a valid test vector file.");
+      $finish;
+    end
+
+    if ($value$plusargs("ECC_VERIFY_TEST_VECTOR_FILE=%s", ecc_verify_test_vector_file)) begin
+      $display("%m: Using ECC verify test vectors from file specified via plusarg: %s", ecc_verify_test_vector_file);
+    end else begin
+      $display("%m: Please re-run with a valid verify test vector file.");
       $finish;
     end
 
@@ -604,15 +618,20 @@ module ecc_top_tb
   //----------------------------------------------------------------
   // ecc_verifying_test()
   //
-  // Perform a single verifying operation test.
+  // Perform a single verifying operation test. A signature is
+  // accepted when ECC_VERIFY_R equals the supplied R; an invalid
+  // signature is rejected either by a mismatch or by the input range
+  // check (error).
   //----------------------------------------------------------------
   task ecc_verifying_test(input [7 : 0]  tc_number,
-                        input test_vector_t test_vector);
+                        input test_vector_t test_vector,
+                        input bit expected_valid = 1'b1);
     reg [31  : 0]   start_time;
     reg [31  : 0]   end_time;
     operand_t       verify_r;
     reg             hw_verify_pass;
     reg             fw_verify_pass;
+    reg             input_error;
     
     begin
       wait_ready();
@@ -636,7 +655,14 @@ module ecc_top_tb
       $display("*** TC %0d starting ECC verify flow", tc_number);
       trig_ECC(ECC_CMD_VERIFYING);
 
-      wait_ready();
+      // An out-of-range input raises an error and keeps ECC_STATUS at 0 until zeroize,
+      // so wait for either completion or the error flag.
+      read_single_word(`ECC_REG_ECC_STATUS);
+      while ((read_data == 0) && (dut.ecc_dsa_ctrl_i.error_flag_reg !== 1'b1))
+        begin
+          read_single_word(`ECC_REG_ECC_STATUS);
+        end
+      input_error = dut.ecc_dsa_ctrl_i.error_flag_reg;
 
       $display("*** TC %0d reading ECC_CMD_VERIFYING R value", tc_number);
       read_block(`ECC_REG_ECC_VERIFY_R_0);
@@ -652,16 +678,22 @@ module ecc_top_tb
       $display("*** verifying test processing time = %01d cycles.", end_time);
       $display("privkey    : 0x%96x", test_vector.privkey);
 
-      fw_verify_pass = (verify_r == test_vector.R);
+      fw_verify_pass = !input_error && (verify_r == test_vector.R);
 
-      if (fw_verify_pass)
+      if (fw_verify_pass == expected_valid)
         begin
-          $display("*** TC %0d verifying successful.", tc_number);
+          if (expected_valid)
+            $display("*** TC %0d verifying successful.", tc_number);
+          else
+            $display("*** TC %0d invalid signature rejected as expected.", tc_number);
           $display("");
         end
       else
         begin
-          $display("*** ERROR: TC %0d verifying NOT successful.", tc_number);
+          if (expected_valid)
+            $display("*** ERROR: TC %0d verifying NOT successful.", tc_number);
+          else
+            $display("*** ERROR: TC %0d invalid signature accepted.", tc_number);
           $display("Expected_R: 0x%96x", test_vector.R);
           $display("Got:        0x%96x", verify_r);
           $display("");
@@ -1159,6 +1191,12 @@ module ecc_top_tb
       continuous_cmd_test(test_vectors[0]);
       zeroize_test(test_vectors[1]);
       ecc_fault_test();
+
+      for (int i = 0; i < verify_test_vectors.size(); i++) begin: verify_test_vector_loop
+        ecc_verifying_test(TEST_VECTOR_NUM + i, verify_test_vectors[i].vector, verify_test_vectors[i].expected_valid);
+      end
+      // An out-of-range verify vector leaves the error interrupt status set
+      reset_dut();
     end
   endtask // ecc_test
 
@@ -1229,6 +1267,66 @@ module ecc_top_tb
       $fclose(fin);
 
       $display("Read %0d test vectors from %s", test_vector_cnt, fname);
+  endtask
+
+
+  //----------------------------------------------------------------
+  // read_verify_test_vectors()
+  //
+  // Read verify-only test vectors, e.g. signatures with R'x >= n from
+  // Wycheproof ecdsa_secp384r1_sha384_test.json, where the message is
+  // the SHA-384 digest. Each vector is 7 lines: hashed message, public
+  // key x, public key y, R, S, expected result (1 = valid, 0 = invalid)
+  // and the vector index.
+  //----------------------------------------------------------------
+  task read_verify_test_vectors(input string fname);
+      integer values_per_test_vector;
+      integer line_cnt;
+      integer fin;
+      integer rv;
+      r_t val;
+      verify_test_vector_t verify_test_vector;
+
+      values_per_test_vector = 7;
+      line_cnt = 0;
+      verify_test_vectors.delete();
+
+      fin = $fopen(fname, "r");
+      if (fin == 0)
+          $fatal(1, "Can't open file %s", fname);
+      while (!$feof(fin)) begin
+          rv = $fscanf(fin, "%h\n", val);
+          if (rv != 1)
+              $fatal(1, "Failed to read a matching string from %s", fname);
+          case (line_cnt % values_per_test_vector)
+              0: begin
+                 verify_test_vector.vector = '0;
+                 verify_test_vector.vector.hashed_msg = val;
+              end
+              1: verify_test_vector.vector.pubkey.x = val;
+              2: verify_test_vector.vector.pubkey.y = val;
+              3: verify_test_vector.vector.R        = val;
+              4: verify_test_vector.vector.S        = val;
+              5: begin
+                 if (val > 1)
+                     $fatal(1, "Invalid expected result %0h in %s", val, fname);
+                 verify_test_vector.expected_valid = val[0];
+              end
+              6: begin
+                 if (val != verify_test_vectors.size())
+                     $fatal(1, "Unexpected verify test vector index %0h in %s", val, fname);
+                 verify_test_vectors.push_back(verify_test_vector);
+              end
+          endcase
+
+          line_cnt++;
+      end
+      $fclose(fin);
+
+      if ((line_cnt == 0) || ((line_cnt % values_per_test_vector) != 0))
+          $fatal(1, "Incomplete verify test vector in %s", fname);
+
+      $display("Read %0d verify test vectors from %s", verify_test_vectors.size(), fname);
   endtask
 
 
@@ -1369,6 +1467,7 @@ module ecc_top_tb
 
       //fname = "/home/mojtabab/workspace_aha_poc/ws1/Caliptra/src/ecc/tb/test_vectors/ecc_drbg_mbedtls.hex";
       read_test_vectors(ecc_test_vector_file);
+      read_verify_test_vectors(ecc_verify_test_vector_file);
 
       init_sim();
       reset_dut();

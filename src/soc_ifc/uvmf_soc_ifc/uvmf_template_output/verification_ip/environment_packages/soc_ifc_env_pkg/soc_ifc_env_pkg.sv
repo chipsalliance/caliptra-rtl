@@ -148,17 +148,12 @@ package soc_ifc_env_pkg;
 
   // pragma uvmf custom package_item_additional begin
   typedef soc_ifc_env_configuration  soc_ifc_env_configuration_t;
-  // UVMF_CHANGE_ME : When adding new environment level sequences to the src directory
-  //    be sure to add the sequence file here so that it will be
-  //    compiled as part of the environment package.  Be sure to place
-  //    the new sequence after any base sequence of the new sequence.
-  // TODO: Also declare the 'typedef'
 
   ///////////////////// Base Sequence - do not run /////////////////////
   typedef soc_ifc_env_sequence_base #( .CONFIG_T(soc_ifc_env_configuration_t)) soc_ifc_env_sequence_base_t;
 
   ///////////////////// Sequences usable from Caliptra_top /////////////////////
-  /* TODO: If desired in top-level rand sequence, add this to the rand_seq_idx enum/avail_env_seqs_c constraint */
+  /* If desired in top-level rand sequence, add this to the rand_seq_idx enum/avail_env_seqs_c constraint */
   `include "sequences/bringup/soc_ifc/soc_ifc_env_reset_sequence_base.svh"
   typedef soc_ifc_env_reset_sequence_base soc_ifc_env_reset_sequence_base_t;
   `include "sequences/bringup/soc_ifc/soc_ifc_env_bringup_sequence.svh"

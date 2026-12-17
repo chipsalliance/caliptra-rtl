@@ -1085,11 +1085,8 @@ class soc_ifc_predictor #(
                     end
                 end
                 else begin
-                    if (ahb_txn.resp[0] != AHB_OKAY) begin
-                        do_reg_prediction = 1'b0;
-                        // "Expected" read data is 0
-                        soc_ifc_sb_ahb_ap_output_transaction.data[0] = 0;
-                    end
+                    do_reg_prediction = 1'b0;
+                    soc_ifc_sb_ahb_ap_output_transaction.data[0] = 0;
                 end
             end
             "mbox_dataout": begin
@@ -1575,12 +1572,14 @@ class soc_ifc_predictor #(
                 "CPTRA_GENERIC_OUTPUT_WIRES[0]": begin
                     if (ahb_txn.RnW == AHB_WRITE) begin
                         case (data_active[7:0]) inside
-                            8'h0,[8'h2:8'h5],8'h7F,[8'h80:8'hf7]:
+                            8'h0,[8'h2:8'h5],8'h7F,[8'h80:8'hc4],[8'hc6:8'hf7]:
                                 `uvm_warning("PRED_AHB", $sformatf("Observed write to CPTRA_GENERIC_OUTPUT_WIRES with an unassigned value: 0x%x", data_active))
                             8'h1:
                                 `uvm_fatal("PRED_AHB", "Observed write to CPTRA_GENERIC_OUTPUT_WIRES to Kill Simulation with Error!") /* TODO put this in the scoreboard? */
                             [8'h6:8'h7E]:
                                 `uvm_info("PRED_AHB", $sformatf("Observed write to CPTRA_GENERIC_OUTPUT_WIRES and translating as ASCII character: %c", data_active[7:0]), UVM_MEDIUM)
+                            8'hc5:
+                                `uvm_info("PRED_AHB", "Observed write to CPTRA_GENERIC_OUTPUT_WIRES [Re-run DCCM preload from dccm.hex]", UVM_MEDIUM)
                             8'hf8:
                                 `uvm_info("PRED_AHB", "Observed write to CPTRA_GENERIC_OUTPUT_WIRES [Assert interrupt flags at fixed intervals to wake up halted core]", UVM_MEDIUM)
                             8'hf9:
@@ -2407,11 +2406,10 @@ class soc_ifc_predictor #(
                     end
                 end
                 else begin
+                    do_reg_prediction = 1'b0;
+                    soc_ifc_sb_axi_ap_output_transaction.data = {0,0,0,0};
+                    soc_ifc_sb_axi_ap_output_transaction.beatQ = {0};
                     if (!(axi_txn.aruser inside {mbox_valid_users})) begin
-                        do_reg_prediction = 1'b0;
-                        // "Expected" read data is 0
-                        soc_ifc_sb_axi_ap_output_transaction.data = {0,0,0,0};
-                        soc_ifc_sb_axi_ap_output_transaction.beatQ = {0};
                         // "Expected" resp is SLVERR
                         soc_ifc_sb_axi_ap_output_transaction.resp = AAXI_RESP_SLVERR;
                     end
@@ -3993,7 +3991,7 @@ task soc_ifc_predictor::wdt_counter_task();
                     if (this.t2_count == wdt_t2_period) begin
                         if (!this.wdt_nmi_intr_sent) begin
                             `uvm_info("PRED_WDT", "Timer2 expired in cascade mode. Expecting NMI to be handled", UVM_MEDIUM);
-                            p_soc_ifc_rm.soc_ifc_reg_rm.CPTRA_HW_ERROR_FATAL.nmi_pin.predict(1'b1, -1, UVM_PREDICT_READ, UVM_PREDICT, p_soc_ifc_AHB_map); //TODO: use default map?
+                            p_soc_ifc_rm.soc_ifc_reg_rm.CPTRA_HW_ERROR_FATAL.nmi_pin.predict(1'b1, -1, UVM_PREDICT_READ, UVM_PREDICT, p_soc_ifc_AHB_map);
                             p_soc_ifc_rm.soc_ifc_reg_rm.CPTRA_WDT_STATUS.t2_timeout.predict(1'b1, -1, UVM_PREDICT_READ, UVM_PREDICT, p_soc_ifc_AHB_map);
                             
                             //Sending cptra_status_txn in the same clock as NMI
@@ -4699,7 +4697,6 @@ function void soc_ifc_predictor::predict_reset(input string kind = "HARD");
         nmi_intr_pending = 1'b0; //Reset nmi_intr on reset assertion
         reset_wdt_count = 1'b1;
 
-        // FIXME get rid of this variable?
         mbox_valid_users        = '{p_soc_ifc_rm.soc_ifc_reg_rm.CPTRA_MBOX_VALID_AXI_USER[0].AXI_USER.get_reset(kind),
                                     p_soc_ifc_rm.soc_ifc_reg_rm.CPTRA_MBOX_VALID_AXI_USER[1].AXI_USER.get_reset(kind),
                                     p_soc_ifc_rm.soc_ifc_reg_rm.CPTRA_MBOX_VALID_AXI_USER[2].AXI_USER.get_reset(kind),

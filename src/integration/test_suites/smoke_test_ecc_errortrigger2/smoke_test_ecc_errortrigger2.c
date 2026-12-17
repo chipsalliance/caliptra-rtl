@@ -326,7 +326,7 @@ void main() {
             SEND_STDOUT_CTRL(0x1);
             while(1);
         }
-        VPRINTF(LOW, "\nECC PCR without Signing reported an error and locked ECC until zeroize.\n");
+        VPRINTF(LOW, "\nECC PCR without Signing rejected as expected; ECC locked until zeroize.\n");
 
         ecc_zeroize();
         while((lsu_read_32(CLP_ECC_REG_ECC_STATUS) & ECC_REG_ECC_STATUS_READY_MASK) == 0);

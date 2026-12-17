@@ -130,6 +130,7 @@ module ecc_dsa_ctrl
     logic ecc_cmd_start;
     logic ecc_verify_start;
     logic ecc_verify_res_match;
+    logic [REG_NUM_DWORDS-1 : 0][DATA_WIDTH-1:0] verify_r_reduced;
     logic ecc_verify_pass_reg;
 
     logic ecc_valid_reg;
@@ -445,7 +446,7 @@ module ecc_dsa_ctrl
             //Preload with the complement of the supplied signature R at the start of a
             //VERIFY operation so an aborted verification cannot leave a stale match
             hwif_in.ECC_VERIFY_R[dword].VERIFY_R.we = (hw_verify_r_we | ecc_verify_start) & !zeroize_reg;
-            hwif_in.ECC_VERIFY_R[dword].VERIFY_R.next = ecc_verify_start ? ~r_reg[11-dword] : read_reg[11-dword];
+            hwif_in.ECC_VERIFY_R[dword].VERIFY_R.next = ecc_verify_start ? ~r_reg[11-dword] : verify_r_reduced[11-dword];
             hwif_in.ECC_VERIFY_R[dword].VERIFY_R.hwclr = zeroize_reg;
         end
 
@@ -535,7 +536,6 @@ module ecc_dsa_ctrl
     always_comb hwif_in.ecc_kv_wr_pkey_ctrl.ecc_seed_dest_valid.swwe   = !busy_o;
     always_comb hwif_in.ecc_kv_wr_pkey_ctrl.aes_key_dest_valid.swwe    = !busy_o;
     always_comb hwif_in.ecc_kv_wr_pkey_ctrl.mlkem_seed_dest_valid.swwe = !busy_o;
-    always_comb hwif_in.ecc_kv_wr_pkey_ctrl.mlkem_msg_dest_valid.swwe  = !busy_o;
     always_comb hwif_in.ecc_kv_wr_pkey_ctrl.dma_data_dest_valid.swwe   = !busy_o;
     always_comb hwif_in.ecc_kv_wr_pkey_ctrl.rsvd.swwe                  = 0;
 
@@ -721,7 +721,7 @@ module ecc_dsa_ctrl
     
     assign error_flag_edge = error_flag & (!error_flag_reg);
 
-    assign privkey_input_outofrange = signing_process & ((privkey_reg == 0) | (privkey_reg >= GROUP_ORDER));
+    assign privkey_input_outofrange = (signing_process | sharedkey_process) & ((privkey_reg == 0) | (privkey_reg >= GROUP_ORDER));
     assign r_output_outofrange      = signing_process & (hw_r_we & ((read_reg == 0) | (read_reg >= GROUP_ORDER)));
     assign s_output_outofrange      = signing_process & (hw_s_we & ((read_reg == 0) | (read_reg >= GROUP_ORDER)));
 
@@ -758,7 +758,11 @@ module ecc_dsa_ctrl
     //----------------------------------------------------------------
     always_comb ecc_cmd_start    = (prog_cntr == ECC_NOP) & (|cmd_reg);
     always_comb ecc_verify_start = (prog_cntr == ECC_NOP) & (cmd_reg == VERIFY);
-    always_comb ecc_verify_res_match = (read_reg == r_reg) & (|r_reg);
+    // r' = R'x mod n (FIPS 186-5 6.4.2). The affine x-coordinate read back from the
+    // arithmetic unit is only reduced mod p; since p < 2n, one conditional subtraction
+    // of the group order completes the reduction (same scheme as msg_reduced_reg).
+    always_comb verify_r_reduced = (read_reg >= GROUP_ORDER) ? (read_reg - GROUP_ORDER) : read_reg;
+    always_comb ecc_verify_res_match = (verify_r_reduced == r_reg) & (|r_reg);
 
     always_ff @(posedge clk or negedge reset_n)
     begin : ecc_verify_result

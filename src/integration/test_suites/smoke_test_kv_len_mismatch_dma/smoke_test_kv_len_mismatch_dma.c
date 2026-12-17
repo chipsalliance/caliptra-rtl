@@ -77,10 +77,9 @@ void main(void) {
     uint32_t before = lsu_read_32(CLP_AXI_DMA_REG_INTR_BLOCK_RF_ERROR_KV_RD_INTR_COUNT_R);
     VPRINTF(LOW, "DMA ERROR_KV_RD_INTR_COUNT before = %u\n", before);
 
-    // TODO: invoke OCP LOCK key-release flow here. Until wired, this test
-    // exits successfully after documenting the current counter value.
-    // Once the release flow is added, expect `after > before` and validate
-    // that DMA does NOT commit a bad-length key to the endpoint FIFO.
+    // The OCP LOCK key-release flow is not invoked, so the counter is only
+    // reported, not checked. With the release flow, expect `after > before`
+    // and no bad-length key committed by DMA to the endpoint FIFO.
     for (volatile int i = 0; i < 8000; i++) __asm__ volatile("nop");
 
     uint32_t after = lsu_read_32(CLP_AXI_DMA_REG_INTR_BLOCK_RF_ERROR_KV_RD_INTR_COUNT_R);

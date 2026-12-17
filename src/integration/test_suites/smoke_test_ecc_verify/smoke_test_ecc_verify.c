@@ -42,6 +42,52 @@ volatile caliptra_intr_received_s cptra_intr_rcv = {0};
     IV       = 3401CEFAE20A737649073AC1A351E32926DB9ED0DB6B1CFFAB0493DAAFB93DDDD83EDEA28A803D0D003B2633B9D0F1BF
 */
 
+static void ecc_verify_busy_writes(void) {
+    static const uint32_t bases[] = {
+        CLP_ECC_REG_ECC_MSG_0, CLP_ECC_REG_ECC_PUBKEY_X_0,
+        CLP_ECC_REG_ECC_PUBKEY_Y_0, CLP_ECC_REG_ECC_SIGN_R_0,
+        CLP_ECC_REG_ECC_SIGN_S_0, CLP_ECC_REG_ECC_IV_0,
+        CLP_ECC_REG_ECC_NONCE_0
+    };
+    uint32_t status = 0;
+    uint32_t poll;
+    for (poll = 0; poll < 1024; poll++) {
+        status = lsu_read_32(CLP_ECC_REG_ECC_STATUS);
+        if ((status & ECC_REG_ECC_STATUS_READY_MASK) == 0)
+            break;
+    }
+    if (poll == 1024 || (status & ECC_REG_ECC_STATUS_VALID_MASK)) {
+        VPRINTF(ERROR, "ECC verification did not enter busy state\n");
+        SEND_STDOUT_CTRL(0x1);
+        while (1);
+    }
+    uint32_t saved[4][ECC_INPUT_SIZE];
+    for (uint32_t range = 0; range < 4; range++)
+        for (uint32_t word = 0; word < ECC_INPUT_SIZE; word++)
+            saved[range][word] = lsu_read_32(bases[range + 1] + 4 * word);
+    for (uint32_t range = 0; range < sizeof(bases) / sizeof(bases[0]); range++) {
+        for (uint32_t word = 0; word < ECC_INPUT_SIZE; word++) {
+            status = lsu_read_32(CLP_ECC_REG_ECC_STATUS);
+            if (status & (ECC_REG_ECC_STATUS_READY_MASK | ECC_REG_ECC_STATUS_VALID_MASK)) {
+                VPRINTF(ERROR, "ECC not actively busy during rejected-write sweep\n");
+                SEND_STDOUT_CTRL(0x1);
+                while (1);
+            }
+            lsu_write_32(bases[range] + 4 * word,
+                         range >= 1 && range <= 4 ? ~saved[range - 1][word] : 0xffffffff);
+        }
+    }
+    for (uint32_t word = 0; word < ECC_INPUT_SIZE; word++) {
+        for (uint32_t range = 0; range < 4; range++) {
+            if (lsu_read_32(bases[range + 1] + 4 * word) != saved[range][word]) {
+                VPRINTF(ERROR, "ECC accepted busy write at range %u word %u\n", range, word);
+                SEND_STDOUT_CTRL(0x1);
+                while (1);
+            }
+        }
+    }
+}
+
 void main() {
     VPRINTF(LOW, "----------------------------------\n");
     VPRINTF(LOW, " Running ECC Smoke Test !!\n");
@@ -251,7 +297,8 @@ void main() {
     for (int i = 0; i < 12; i++)
         sharedkey_dh.data[i] = ecc_sharedkey_dh[i];
 
-    ecc_verifying_flow(msg, pubkey_x, pubkey_y, sign_r, sign_s);
+    ecc_verifying_flow_with_busy_hook(msg, pubkey_x, pubkey_y, sign_r, sign_s,
+                                      ecc_verify_busy_writes);
     cptra_intr_rcv.ecc_notif = 0;
 
     // The verification above passed, so the hardware result bit must be set
