@@ -183,7 +183,7 @@ module caliptra_top_sva
   //pwrgood is also 0, so SVA is disabled.
   DOE_lock_uds_cold_reset: assert property (
                                             @(posedge `SVA_CLK)
-                                            ~`DOE_PATH.hard_rst_b |-> (`DOE_PATH.lock_uds_flow == 0)
+                                            ~`DOE_PATH.hard_rst_b |=> (`DOE_PATH.lock_uds_flow == 0)
                                           )
                             else $display("SVA ERROR: lock_uds_flow was not reset on hard reset");
 
@@ -202,7 +202,7 @@ module caliptra_top_sva
 
   DOE_lock_fe_cold_reset:    assert property (
                                             @(posedge `SVA_CLK)
-                                            ~`DOE_PATH.hard_rst_b |-> (`DOE_PATH.lock_fe_flow == 0)
+                                            ~`DOE_PATH.hard_rst_b |=> (`DOE_PATH.lock_fe_flow == 0)
                                           )
                             else $display("SVA ERROR: lock_fe_flow was not reset on hard reset");
 
@@ -222,7 +222,7 @@ module caliptra_top_sva
 
   DOE_lock_hek_cold_reset:   assert property (
                                             @(posedge `SVA_CLK)
-                                            ~`DOE_PATH.hard_rst_b |-> (`DOE_PATH.lock_hek_flow == 0)
+                                            ~`DOE_PATH.hard_rst_b |=> (`DOE_PATH.lock_hek_flow == 0)
                                           )
                             else $display("SVA ERROR: lock_hek_flow was not reset to expected value on hard reset");
 
