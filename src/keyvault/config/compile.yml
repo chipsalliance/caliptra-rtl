@@ -31,6 +31,19 @@ targets:
       - $COMPILE_ROOT/coverage/kv_boot_flow_cov.sv
       - $COMPILE_ROOT/coverage/keyvault_cov_bind.sv
 ---
+provides: [keyvault_sva]
+schema_version: 2.4.0
+requires:
+  - libs
+  - kv_defines_pkg
+  - keyvault
+targets:
+  tb:
+    directories:
+      - $COMPILE_ROOT/asserts
+    files:
+      - $COMPILE_ROOT/asserts/kv_sva.sv
+---
 provides: [keyvault]
 schema_version: 2.4.0
 requires: 
