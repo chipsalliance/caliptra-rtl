@@ -1,0 +1,2 @@
++incdir+${CALIPTRA_ROOT}/src/keyvault/asserts
+${CALIPTRA_ROOT}/src/keyvault/asserts/kv_sva.sv

@@ -628,6 +628,7 @@ ${CALIPTRA_ROOT}/src/keyvault/coverage/keyvault_cov_if.sv
 ${CALIPTRA_ROOT}/src/keyvault/coverage/keyvault_cov_props.sv
 ${CALIPTRA_ROOT}/src/keyvault/coverage/kv_boot_flow_cov.sv
 ${CALIPTRA_ROOT}/src/keyvault/coverage/keyvault_cov_bind.sv
+${CALIPTRA_ROOT}/src/keyvault/asserts/kv_sva.sv
 ${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_top/coverage/abr_top_cov_if.sv
 ${CALIPTRA_ROOT}/submodules/adams-bridge/src/abr_top/coverage/abr_top_cov_bind.sv
 ${CALIPTRA_ROOT}/src/abr/coverage/clp_abr_top_cov_if.sv
