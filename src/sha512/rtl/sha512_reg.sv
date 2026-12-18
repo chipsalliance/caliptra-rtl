@@ -739,7 +739,7 @@ module sha512_reg (
         field_combo.SHA512_CTRL.INIT.next = next_c;
         field_combo.SHA512_CTRL.INIT.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_CTRL.INIT.value <= 1'h0;
         end else if(field_combo.SHA512_CTRL.INIT.load_next) begin
@@ -763,7 +763,7 @@ module sha512_reg (
         field_combo.SHA512_CTRL.NEXT.next = next_c;
         field_combo.SHA512_CTRL.NEXT.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_CTRL.NEXT.value <= 1'h0;
         end else if(field_combo.SHA512_CTRL.NEXT.load_next) begin
@@ -784,7 +784,7 @@ module sha512_reg (
         field_combo.SHA512_CTRL.MODE.next = next_c;
         field_combo.SHA512_CTRL.MODE.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_CTRL.MODE.value <= 2'h2;
         end else if(field_combo.SHA512_CTRL.MODE.load_next) begin
@@ -808,7 +808,7 @@ module sha512_reg (
         field_combo.SHA512_CTRL.ZEROIZE.next = next_c;
         field_combo.SHA512_CTRL.ZEROIZE.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_CTRL.ZEROIZE.value <= 1'h0;
         end else if(field_combo.SHA512_CTRL.ZEROIZE.load_next) begin
@@ -832,7 +832,7 @@ module sha512_reg (
         field_combo.SHA512_CTRL.LAST.next = next_c;
         field_combo.SHA512_CTRL.LAST.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_CTRL.LAST.value <= 1'h0;
         end else if(field_combo.SHA512_CTRL.LAST.load_next) begin
@@ -856,7 +856,7 @@ module sha512_reg (
         field_combo.SHA512_CTRL.RESTORE.next = next_c;
         field_combo.SHA512_CTRL.RESTORE.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_CTRL.RESTORE.value <= 1'h0;
         end else if(field_combo.SHA512_CTRL.RESTORE.load_next) begin
@@ -884,7 +884,7 @@ module sha512_reg (
             field_combo.SHA512_BLOCK[i0].BLOCK.next = next_c;
             field_combo.SHA512_BLOCK[i0].BLOCK.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.SHA512_BLOCK[i0].BLOCK.value <= 32'h0;
             end else if(field_combo.SHA512_BLOCK[i0].BLOCK.load_next) begin
@@ -913,7 +913,7 @@ module sha512_reg (
             field_combo.SHA512_DIGEST[i0].DIGEST.next = next_c;
             field_combo.SHA512_DIGEST[i0].DIGEST.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.SHA512_DIGEST[i0].DIGEST.value <= 32'h0;
             end else if(field_combo.SHA512_DIGEST[i0].DIGEST.load_next) begin
@@ -938,7 +938,7 @@ module sha512_reg (
         field_combo.SHA512_VAULT_RD_CTRL.read_en.next = next_c;
         field_combo.SHA512_VAULT_RD_CTRL.read_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_VAULT_RD_CTRL.read_en.value <= 1'h0;
         end else if(field_combo.SHA512_VAULT_RD_CTRL.read_en.load_next) begin
@@ -959,7 +959,7 @@ module sha512_reg (
         field_combo.SHA512_VAULT_RD_CTRL.read_entry.next = next_c;
         field_combo.SHA512_VAULT_RD_CTRL.read_entry.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_VAULT_RD_CTRL.read_entry.value <= 5'h0;
         end else if(field_combo.SHA512_VAULT_RD_CTRL.read_entry.load_next) begin
@@ -980,7 +980,7 @@ module sha512_reg (
         field_combo.SHA512_VAULT_RD_CTRL.pcr_hash_extend.next = next_c;
         field_combo.SHA512_VAULT_RD_CTRL.pcr_hash_extend.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_VAULT_RD_CTRL.pcr_hash_extend.value <= 1'h0;
         end else if(field_combo.SHA512_VAULT_RD_CTRL.pcr_hash_extend.load_next) begin
@@ -1001,7 +1001,7 @@ module sha512_reg (
         field_combo.SHA512_VAULT_RD_CTRL.rsvd.next = next_c;
         field_combo.SHA512_VAULT_RD_CTRL.rsvd.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_VAULT_RD_CTRL.rsvd.value <= 25'h0;
         end else if(field_combo.SHA512_VAULT_RD_CTRL.rsvd.load_next) begin
@@ -1025,7 +1025,7 @@ module sha512_reg (
         field_combo.SHA512_VAULT_RD_STATUS.VALID.next = next_c;
         field_combo.SHA512_VAULT_RD_STATUS.VALID.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_VAULT_RD_STATUS.VALID.value <= 1'h0;
         end else if(field_combo.SHA512_VAULT_RD_STATUS.VALID.load_next) begin
@@ -1048,7 +1048,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.write_en.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.write_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.write_en.value <= 1'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.write_en.load_next) begin
@@ -1069,7 +1069,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.write_entry.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.write_entry.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.write_entry.value <= 5'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.write_entry.load_next) begin
@@ -1090,7 +1090,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.hmac_key_dest_valid.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.hmac_key_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.hmac_key_dest_valid.value <= 1'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.hmac_key_dest_valid.load_next) begin
@@ -1111,7 +1111,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.hmac_block_dest_valid.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.hmac_block_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.hmac_block_dest_valid.value <= 1'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.hmac_block_dest_valid.load_next) begin
@@ -1132,7 +1132,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.mldsa_seed_dest_valid.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.mldsa_seed_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.mldsa_seed_dest_valid.value <= 1'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.mldsa_seed_dest_valid.load_next) begin
@@ -1153,7 +1153,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.ecc_pkey_dest_valid.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.ecc_pkey_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.ecc_pkey_dest_valid.value <= 1'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.ecc_pkey_dest_valid.load_next) begin
@@ -1174,7 +1174,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.ecc_seed_dest_valid.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.ecc_seed_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.ecc_seed_dest_valid.value <= 1'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.ecc_seed_dest_valid.load_next) begin
@@ -1195,7 +1195,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.aes_key_dest_valid.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.aes_key_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.aes_key_dest_valid.value <= 1'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.aes_key_dest_valid.load_next) begin
@@ -1216,7 +1216,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.mlkem_seed_dest_valid.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.mlkem_seed_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.mlkem_seed_dest_valid.value <= 1'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.mlkem_seed_dest_valid.load_next) begin
@@ -1237,7 +1237,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.dma_data_dest_valid.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.dma_data_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.dma_data_dest_valid.value <= 1'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.dma_data_dest_valid.load_next) begin
@@ -1258,7 +1258,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_CTRL.rsvd.next = next_c;
         field_combo.SHA512_KV_WR_CTRL.rsvd.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_CTRL.rsvd.value <= 17'h0;
         end else if(field_combo.SHA512_KV_WR_CTRL.rsvd.load_next) begin
@@ -1282,7 +1282,7 @@ module sha512_reg (
         field_combo.SHA512_KV_WR_STATUS.VALID.next = next_c;
         field_combo.SHA512_KV_WR_STATUS.VALID.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_KV_WR_STATUS.VALID.value <= 1'h0;
         end else if(field_combo.SHA512_KV_WR_STATUS.VALID.load_next) begin
@@ -1303,7 +1303,7 @@ module sha512_reg (
             field_combo.SHA512_GEN_PCR_HASH_NONCE[i0].NONCE.next = next_c;
             field_combo.SHA512_GEN_PCR_HASH_NONCE[i0].NONCE.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.SHA512_GEN_PCR_HASH_NONCE[i0].NONCE.value <= 32'h0;
             end else if(field_combo.SHA512_GEN_PCR_HASH_NONCE[i0].NONCE.load_next) begin
@@ -1328,7 +1328,7 @@ module sha512_reg (
         field_combo.SHA512_GEN_PCR_HASH_CTRL.START.next = next_c;
         field_combo.SHA512_GEN_PCR_HASH_CTRL.START.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_GEN_PCR_HASH_CTRL.START.value <= 1'h0;
         end else if(field_combo.SHA512_GEN_PCR_HASH_CTRL.START.load_next) begin
@@ -1352,7 +1352,7 @@ module sha512_reg (
         field_combo.SHA512_GEN_PCR_HASH_STATUS.VALID.next = next_c;
         field_combo.SHA512_GEN_PCR_HASH_STATUS.VALID.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.SHA512_GEN_PCR_HASH_STATUS.VALID.value <= 1'h0;
         end else if(field_combo.SHA512_GEN_PCR_HASH_STATUS.VALID.load_next) begin
@@ -1376,7 +1376,7 @@ module sha512_reg (
             field_combo.SHA512_GEN_PCR_HASH_DIGEST[i0].DIGEST.next = next_c;
             field_combo.SHA512_GEN_PCR_HASH_DIGEST[i0].DIGEST.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.SHA512_GEN_PCR_HASH_DIGEST[i0].DIGEST.value <= 32'h0;
             end else if(field_combo.SHA512_GEN_PCR_HASH_DIGEST[i0].DIGEST.load_next) begin
@@ -1397,7 +1397,7 @@ module sha512_reg (
         field_combo.intr_block_rf.global_intr_en_r.error_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.global_intr_en_r.error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.error_en.load_next) begin
@@ -1417,7 +1417,7 @@ module sha512_reg (
         field_combo.intr_block_rf.global_intr_en_r.notif_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.global_intr_en_r.notif_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next) begin
@@ -1437,7 +1437,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_intr_en_r.error0_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error0_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error0_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error0_en.load_next) begin
@@ -1457,7 +1457,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_intr_en_r.error1_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error1_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error1_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error1_en.load_next) begin
@@ -1477,7 +1477,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_intr_en_r.error2_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error2_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error2_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error2_en.load_next) begin
@@ -1497,7 +1497,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_intr_en_r.error3_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error3_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error3_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error3_en.load_next) begin
@@ -1517,7 +1517,7 @@ module sha512_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.load_next) begin
@@ -1537,7 +1537,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next) begin
@@ -1559,7 +1559,7 @@ module sha512_reg (
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next) begin
@@ -1587,7 +1587,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error0_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error0_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.error0_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error0_sts.load_next) begin
@@ -1613,7 +1613,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error1_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error1_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.error1_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error1_sts.load_next) begin
@@ -1639,7 +1639,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error2_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error2_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.error2_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error2_sts.load_next) begin
@@ -1665,7 +1665,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error3_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error3_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.error3_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error3_sts.load_next) begin
@@ -1696,7 +1696,7 @@ module sha512_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.load_next) begin
@@ -1721,7 +1721,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error0_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error0_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error0_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error0_trig.load_next) begin
@@ -1744,7 +1744,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error1_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error1_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error1_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error1_trig.load_next) begin
@@ -1767,7 +1767,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error2_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error2_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error2_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error2_trig.load_next) begin
@@ -1790,7 +1790,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error3_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error3_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error3_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error3_trig.load_next) begin
@@ -1813,7 +1813,7 @@ module sha512_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.load_next) begin
@@ -1847,7 +1847,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error0_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error0_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error0_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error0_intr_count_r.cnt.load_next) begin
@@ -1881,7 +1881,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error1_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error1_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error1_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error1_intr_count_r.cnt.load_next) begin
@@ -1915,7 +1915,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error2_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error2_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error2_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error2_intr_count_r.cnt.load_next) begin
@@ -1949,7 +1949,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error3_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error3_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error3_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error3_intr_count_r.cnt.load_next) begin
@@ -1983,7 +1983,7 @@ module sha512_reg (
         field_combo.intr_block_rf.notif_cmd_done_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_cmd_done_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_cmd_done_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_cmd_done_intr_count_r.cnt.load_next) begin
@@ -2014,7 +2014,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error0_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error0_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error0_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error0_intr_count_incr_r.pulse.load_next) begin
@@ -2045,7 +2045,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error1_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error1_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error1_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error1_intr_count_incr_r.pulse.load_next) begin
@@ -2076,7 +2076,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error2_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error2_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error2_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error2_intr_count_incr_r.pulse.load_next) begin
@@ -2107,7 +2107,7 @@ module sha512_reg (
         field_combo.intr_block_rf.error3_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error3_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error3_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error3_intr_count_incr_r.pulse.load_next) begin
@@ -2138,7 +2138,7 @@ module sha512_reg (
         field_combo.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.load_next) begin

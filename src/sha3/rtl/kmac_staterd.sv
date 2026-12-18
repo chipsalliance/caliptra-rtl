@@ -88,7 +88,7 @@ module kmac_staterd
     .zeroize_rspfifo_i          (zeroize_i)
   );
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       tlram_rdata <= '0;
     end else if (zeroize_i) begin
@@ -104,7 +104,7 @@ module kmac_staterd
   // always no error on reading
   assign tlram_rerror = '0;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) tlram_rvalid <= 1'b0;
     else         tlram_rvalid <= tlram_req & !tlram_we;
   end

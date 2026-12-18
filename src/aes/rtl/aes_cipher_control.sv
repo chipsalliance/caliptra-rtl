@@ -357,7 +357,7 @@ module aes_cipher_control import aes_pkg::*;
     end
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_fsm
+  always_ff @(posedge clk_i) begin : reg_fsm
     if (!rst_ni) begin
       prng_reseed_q      <= 1'b0;
       key_clear_q        <= 1'b0;

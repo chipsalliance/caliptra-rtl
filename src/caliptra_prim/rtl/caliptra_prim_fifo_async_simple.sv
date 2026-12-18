@@ -47,7 +47,7 @@ module caliptra_prim_fifo_async_simple #(
   assign rvalid_o = dst_req;
   assign dst_ack = dst_req && rready_i;
 
-  always_ff @(posedge clk_wr_i or negedge rst_wr_ni) begin
+  always_ff @(posedge clk_wr_i) begin
     if (!rst_wr_ni) begin
       pending_q <= 1'b0;
       not_in_reset_q <= 1'b0;

@@ -26,8 +26,8 @@ addrmap sha256_reg {
     default regwidth = 32; // reg property
     default accesswidth = 32; // reg property
 
-    signal {activelow; async; cpuif_reset; field_reset;} reset_b;
-    signal {activelow; async;} error_reset_b; // Driven by Caliptra pwrgood from SoC
+    signal {activelow; cpuif_reset; field_reset;} reset_b;
+    signal {activelow;} error_reset_b; // Driven by Caliptra pwrgood from SoC
     signal {} sha256_ready;
 
     /* -----------------------

@@ -32,7 +32,7 @@ module entropy_src_field_en #(
   // flops
   logic [FieldW-1:0] field_q, field_d;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       field_q <= FieldEnValBitRevert;
     end else begin

@@ -186,7 +186,7 @@ module aes
   end
 
   // Flag to detect when data out shall be routed to Caliptra KeyVault
-  always_ff @(posedge clk_i or negedge rst_ni) begin: kv_data_intercept_reg
+  always_ff @(posedge clk_i) begin: kv_data_intercept_reg
       if (!rst_ni) begin
           kv_data_intercept       <= 1'b0;
           hw2reg_data_out_mask_en <= 1'b1;
@@ -211,7 +211,7 @@ module aes
   always_comb kv_data_intercept_end = hw2reg.status.idle.de && hw2reg.status.idle.d && !reg2hw_caliptra.status.idle.q && (kv_data_counter == kv_data_thresh);
 
   // Latch when data_out is valid, used to generate read-enable and signal data capture
-  always_ff @(posedge clk_i or negedge rst_ni) begin: output_valid_dd_reg
+  always_ff @(posedge clk_i) begin: output_valid_dd_reg
       if (!rst_ni) begin
           output_valid_r <= 1'b0;
       end
@@ -222,7 +222,7 @@ module aes
 
   // Index into the KV output data based on number of AES rounds observed
   always_comb incr_kv_data_counter = kv_data_intercept && output_valid_r;
-  always_ff @(posedge clk_i or negedge rst_ni) begin: aes2caliptra_kv_data_counter_reg
+  always_ff @(posedge clk_i) begin: aes2caliptra_kv_data_counter_reg
       if (!rst_ni) begin
           kv_data_counter <= '0;
       end
@@ -238,7 +238,7 @@ module aes
   end
 
   // Signal data is valid for KV write client once full AES operation is done
-  always_ff @(posedge clk_i or negedge rst_ni) begin: aes2caliptra_kv_data_valid_reg
+  always_ff @(posedge clk_i) begin: aes2caliptra_kv_data_valid_reg
       if (!rst_ni) begin
           aes2caliptra_kv_data_out_valid <= 1'b0;
       end
@@ -264,7 +264,7 @@ module aes
   // Capture data_out until operation is done
   generate
       for (kv_ii=0; kv_ii < CLP_AES_KV_WR_DW/CLP_AES_KV_CHUNK_SIZE; kv_ii++) begin
-          always_ff @(posedge clk_i or negedge rst_ni) begin: aes2caliptra_kv_data_reg
+          always_ff @(posedge clk_i) begin: aes2caliptra_kv_data_reg
               if (!rst_ni) begin
                   aes2caliptra_kv_data_out[(kv_ii)*CLP_AES_KV_CHUNK_SIZE+:CLP_AES_KV_CHUNK_SIZE] <= CLP_AES_KV_CHUNK_SIZE'(0);
               end
@@ -305,7 +305,7 @@ module aes
   // acknowledged.
   assign edn_req        = edn_req_int | edn_req_hold_q;
   assign edn_req_hold_d = (edn_req_hold_q | edn_req) & ~edn_ack;
-  always_ff @(posedge clk_i or negedge rst_ni) begin : edn_req_reg
+  always_ff @(posedge clk_i) begin : edn_req_reg
     if (!rst_ni) begin
       edn_req_hold_q <= '0;
     end else begin

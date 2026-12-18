@@ -182,7 +182,7 @@ end
 // Sparse FSM flop for glitch hardening (invalid encoding -> KV_ERROR)
 `CALIPTRA_PRIM_FLOP_SPARSE_FSM(u_kv_state_regs, kv_fsm_ns, kv_fsm_ps, kv_fsm_state_e, KV_IDLE, clk, rst_b, 0)
 
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
     if (!rst_b) begin
         offset <= '0;
     end
@@ -197,7 +197,7 @@ end
 
 generate
     if (PAD==1) begin
-        always_ff @(posedge clk or negedge rst_b) begin
+        always_ff @(posedge clk) begin
             if (!rst_b) begin
                 num_dwords_data <= '0;
             end

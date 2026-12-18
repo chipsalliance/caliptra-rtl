@@ -180,7 +180,7 @@ module hmac_core
   // All registers are positive edge triggered with asynchronous
   // active low reset. All registers have write enable.
   //----------------------------------------------------------------
-  always_ff @(posedge clk or negedge reset_n)
+  always_ff @(posedge clk)
     begin : reg_update
       if (!reset_n)
         begin
@@ -222,7 +222,7 @@ module hmac_core
     end // reg_update
 
 
-  always_ff @(posedge clk or negedge reset_n)
+  always_ff @(posedge clk)
     begin
       if (!reset_n)
         mode_reg <= '0;
@@ -235,7 +235,7 @@ module hmac_core
     end
 
   // without zeroize to make it more complex
- always_ff @(posedge clk or negedge reset_n) begin
+ always_ff @(posedge clk) begin
     if (!reset_n)
       entropy_digest <= '0;
     else if (set_entropy)
@@ -244,7 +244,7 @@ module hmac_core
 
  
 //without zeroize to make it more complex
-  always_ff @(posedge clk or negedge reset_n) begin
+  always_ff @(posedge clk) begin
     if (!reset_n)
       counter_reg <= '0;
     else

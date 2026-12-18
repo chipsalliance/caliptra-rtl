@@ -76,7 +76,7 @@ always_comb begin : response_block
 end
 
 //flop error to indicate second cycle of error
-always_ff @(posedge hclk or negedge hreset_n) begin
+always_ff @(posedge hclk) begin
     if (~hreset_n) begin
         sram_error_data_ph <= '0;
         sram_error_data_ph_f <= '0;

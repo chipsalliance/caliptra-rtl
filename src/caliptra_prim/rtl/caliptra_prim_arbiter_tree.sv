@@ -187,7 +187,7 @@ module caliptra_prim_arbiter_tree #(
     // the mask tree is basically a prefix sum of the hot one select signal computed above
     assign mask_tree[0] = 1'b0;
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin : p_mask_reg
+    always_ff @(posedge clk_i) begin : p_mask_reg
       if (!rst_ni) begin
         prio_mask_q <= '0;
       end else begin
@@ -274,7 +274,7 @@ end
         $countones(req_i) == n |->
         ##n gnt_cnt == $past(gnt_cnt, n) + 1)
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin : p_cnt
+    always_ff @(posedge clk_i) begin : p_cnt
       if (!rst_ni) begin
         gnt_cnt <= 0;
       end else begin

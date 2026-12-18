@@ -388,7 +388,7 @@ module csrng_core
   logic                      sw_sts_ack_q, sw_sts_ack_d;
   logic [NApps-1:0]          reseed_cnt_reached_q, reseed_cnt_reached_d;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       acmd_q                  <= '0;
       shid_q                  <= '0;

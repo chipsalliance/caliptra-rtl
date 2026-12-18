@@ -97,7 +97,7 @@ module ecc_pe_final #(
     // register updates
     //
     //----------------------------------------------------------------
-    always_ff @(posedge clk or negedge reset_n) begin
+    always_ff @(posedge clk) begin
         if (~reset_n) begin
             c_out <= 'b0;
         end
@@ -111,7 +111,7 @@ module ecc_pe_final #(
         end
     end
 
-    always_ff @(posedge clk or negedge reset_n) begin
+    always_ff @(posedge clk) begin
         if (~reset_n) begin
             s_out <= 'b0;
         end

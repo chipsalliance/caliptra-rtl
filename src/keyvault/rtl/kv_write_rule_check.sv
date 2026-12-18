@@ -92,7 +92,7 @@ import kv_defines_pkg::*;
     // --------------------------------------- //
     // Register the rule-check status; all of the input metrics will be stabilized long before dest write data
     // becomes valid, so registering the output status reduces combinatorial depth
-    always_ff@(posedge clk or negedge rst_b) begin
+    always_ff@(posedge clk) begin
         if (!rst_b) begin
             write_allow <= 1'b0;
         end

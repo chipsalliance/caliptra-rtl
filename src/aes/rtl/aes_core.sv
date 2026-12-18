@@ -343,7 +343,7 @@ module aes_core
     endcase
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : key_init_reg
+  always_ff @(posedge clk_i) begin : key_init_reg
     if (!rst_ni) begin
       key_init_q <= '{default: '0};
     end else begin
@@ -371,7 +371,7 @@ module aes_core
     endcase
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : iv_reg
+  always_ff @(posedge clk_i) begin : iv_reg
     if (!rst_ni) begin
       iv_q <= '0;
     end else begin
@@ -393,7 +393,7 @@ module aes_core
     endcase
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : data_in_prev_reg
+  always_ff @(posedge clk_i) begin : data_in_prev_reg
     if (!rst_ni) begin
       data_in_prev_q <= '0;
     end else if (data_in_prev_we == SP2V_HIGH) begin
@@ -1003,7 +1003,7 @@ module aes_core
 
   // We need to register the collected error signal to avoid circular loops in the core controller
   // related to iv_we and data_out_we.
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_sp_enc_err
+  always_ff @(posedge clk_i) begin : reg_sp_enc_err
     if (!rst_ni) begin
       sp_enc_err_q <= 1'b0;
     end else if (sp_enc_err_d) begin
@@ -1015,7 +1015,7 @@ module aes_core
   // Outputs //
   /////////////
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : data_out_reg
+  always_ff @(posedge clk_i) begin : data_out_reg
     if (!rst_ni) begin
       data_out_q <= '0;
     end else if (data_out_we == SP2V_HIGH) begin
@@ -1063,7 +1063,7 @@ module aes_core
   // Fatal alert conditions need to remain asserted until reset.
   assign ctrl_err_storage_d =
       ctrl_reg_err_storage | shadowed_storage_err_i | ctrl_gcm_reg_err_storage;
-  always_ff @(posedge clk_i or negedge rst_ni) begin : ctrl_err_storage_reg
+  always_ff @(posedge clk_i) begin : ctrl_err_storage_reg
     if (!rst_ni) begin
       ctrl_err_storage_q <= 1'b0;
     end else if (ctrl_err_storage_d) begin

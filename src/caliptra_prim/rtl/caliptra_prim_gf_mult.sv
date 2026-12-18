@@ -105,7 +105,7 @@ module caliptra_prim_gf_mult #(
     assign ack_o = int'(cnt) == (Loops - 1);
 
     // advance the stage count and also advance the bit position count
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         cnt <= '0;
       end else if (req_i && ack_o) begin
@@ -115,7 +115,7 @@ module caliptra_prim_gf_mult #(
       end
     end
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         prod_q <= '0;
         vector <= '0;

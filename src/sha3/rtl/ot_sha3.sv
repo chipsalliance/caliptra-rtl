@@ -185,7 +185,7 @@ module ot_sha3
       keccak_run      ? 1'b 1 :
       keccak_complete ? 1'b 0 : keccak_triggered_q;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       keccak_run_req_q <= 1'b 0;
       keccak_triggered_q <= 1'b 0;
@@ -202,7 +202,7 @@ module ot_sha3
   // Latch absorbed signal as kmac_keymgr asserts `CmdDone` when it sees
   // `absorbed` signal. When this signal goes out, the state is still in
   // `StAbsorb`. Next state is `StSqueeze`.
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni)        absorbed_o <= MuBi4False;
     else if (zeroize_i) absorbed_o <= MuBi4False;
     else                absorbed_o <= absorbed;
@@ -212,7 +212,7 @@ module ot_sha3
   assign squeezing_o = squeezing;
 
   // processing
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni)        processing <= 1'b 0;
     else if (zeroize_i) processing <= 1'b 0;
     else if (process_i) processing <= 1'b 1;

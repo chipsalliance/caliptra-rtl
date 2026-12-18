@@ -123,7 +123,7 @@ module caliptra_prim_ram_1p_adv import caliptra_prim_ram_1p_pkg::*; #(
 
   assign rvalid_sram_d = mubi4_and_hi(req_q, mubi4_t'(~write_q));
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       rvalid_sram_q <= MuBi4False;
     end else begin
@@ -285,7 +285,7 @@ module caliptra_prim_ram_1p_adv import caliptra_prim_ram_1p_pkg::*; #(
         .q_o({req_q})
       );
     end else begin: gen_no_prim_flop
-      always_ff @(posedge clk_i or negedge rst_ni) begin
+      always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
           write_q <= MuBi4False;
           req_q   <= MuBi4False;
@@ -296,7 +296,7 @@ module caliptra_prim_ram_1p_adv import caliptra_prim_ram_1p_pkg::*; #(
       end
     end
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         addr_q  <= '0;
         wdata_q <= '0;
@@ -331,7 +331,7 @@ module caliptra_prim_ram_1p_adv import caliptra_prim_ram_1p_pkg::*; #(
         .q_o({rvalid_q})
       );
     end else begin: gen_no_prim_rvalid_flop
-      always_ff @(posedge clk_i or negedge rst_ni) begin
+      always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
           rvalid_q <= MuBi4False;
         end else begin
@@ -340,7 +340,7 @@ module caliptra_prim_ram_1p_adv import caliptra_prim_ram_1p_pkg::*; #(
       end
     end
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         rdata_q  <= '0;
         rerror_q <= '0;

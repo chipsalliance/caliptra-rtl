@@ -58,7 +58,7 @@ module soc_ifc_reg (
     logic external_pending;
     logic external_wr_ack;
     logic external_rd_ack;
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             external_pending <= '0;
         end else begin
@@ -2862,7 +2862,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_FATAL.iccm_ecc_unc.next = next_c;
         field_combo.CPTRA_HW_ERROR_FATAL.iccm_ecc_unc.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_FATAL.iccm_ecc_unc.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_FATAL.iccm_ecc_unc.load_next) begin
@@ -2886,7 +2886,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_FATAL.dccm_ecc_unc.next = next_c;
         field_combo.CPTRA_HW_ERROR_FATAL.dccm_ecc_unc.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_FATAL.dccm_ecc_unc.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_FATAL.dccm_ecc_unc.load_next) begin
@@ -2910,7 +2910,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_FATAL.nmi_pin.next = next_c;
         field_combo.CPTRA_HW_ERROR_FATAL.nmi_pin.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_FATAL.nmi_pin.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_FATAL.nmi_pin.load_next) begin
@@ -2934,7 +2934,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_FATAL.crypto_err.next = next_c;
         field_combo.CPTRA_HW_ERROR_FATAL.crypto_err.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_FATAL.crypto_err.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_FATAL.crypto_err.load_next) begin
@@ -2958,7 +2958,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_FATAL.kv_error.next = next_c;
         field_combo.CPTRA_HW_ERROR_FATAL.kv_error.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_FATAL.kv_error.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_FATAL.kv_error.load_next) begin
@@ -2982,7 +2982,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_FATAL.shadow_storage_err.next = next_c;
         field_combo.CPTRA_HW_ERROR_FATAL.shadow_storage_err.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_FATAL.shadow_storage_err.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_FATAL.shadow_storage_err.load_next) begin
@@ -3006,7 +3006,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_FATAL.fsm_error.next = next_c;
         field_combo.CPTRA_HW_ERROR_FATAL.fsm_error.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_FATAL.fsm_error.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_FATAL.fsm_error.load_next) begin
@@ -3030,7 +3030,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_FATAL.rv_dcls_err.next = next_c;
         field_combo.CPTRA_HW_ERROR_FATAL.rv_dcls_err.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_FATAL.rv_dcls_err.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_FATAL.rv_dcls_err.load_next) begin
@@ -3054,7 +3054,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_FATAL.dccm_wr_readback_err.next = next_c;
         field_combo.CPTRA_HW_ERROR_FATAL.dccm_wr_readback_err.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_FATAL.dccm_wr_readback_err.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_FATAL.dccm_wr_readback_err.load_next) begin
@@ -3078,7 +3078,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_NON_FATAL.mbox_prot_no_lock.next = next_c;
         field_combo.CPTRA_HW_ERROR_NON_FATAL.mbox_prot_no_lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_NON_FATAL.mbox_prot_no_lock.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_NON_FATAL.mbox_prot_no_lock.load_next) begin
@@ -3102,7 +3102,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_NON_FATAL.mbox_prot_ooo.next = next_c;
         field_combo.CPTRA_HW_ERROR_NON_FATAL.mbox_prot_ooo.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_NON_FATAL.mbox_prot_ooo.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_NON_FATAL.mbox_prot_ooo.load_next) begin
@@ -3126,7 +3126,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_NON_FATAL.mbox_ecc_unc.next = next_c;
         field_combo.CPTRA_HW_ERROR_NON_FATAL.mbox_ecc_unc.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_NON_FATAL.mbox_ecc_unc.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_NON_FATAL.mbox_ecc_unc.load_next) begin
@@ -3150,7 +3150,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_NON_FATAL.shadow_update_err.next = next_c;
         field_combo.CPTRA_HW_ERROR_NON_FATAL.shadow_update_err.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_NON_FATAL.shadow_update_err.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_ERROR_NON_FATAL.shadow_update_err.load_next) begin
@@ -3174,7 +3174,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FW_ERROR_FATAL.error_code.next = next_c;
         field_combo.CPTRA_FW_ERROR_FATAL.error_code.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_FW_ERROR_FATAL.error_code.value <= 32'h0;
         end else if(field_combo.CPTRA_FW_ERROR_FATAL.error_code.load_next) begin
@@ -3199,7 +3199,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FW_ERROR_NON_FATAL.error_code.next = next_c;
         field_combo.CPTRA_FW_ERROR_NON_FATAL.error_code.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_FW_ERROR_NON_FATAL.error_code.value <= 32'h0;
         end else if(field_combo.CPTRA_FW_ERROR_NON_FATAL.error_code.load_next) begin
@@ -3221,7 +3221,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_ERROR_ENC.error_code.next = next_c;
         field_combo.CPTRA_HW_ERROR_ENC.error_code.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_ERROR_ENC.error_code.value <= 32'h0;
         end else if(field_combo.CPTRA_HW_ERROR_ENC.error_code.load_next) begin
@@ -3242,7 +3242,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FW_ERROR_ENC.error_code.next = next_c;
         field_combo.CPTRA_FW_ERROR_ENC.error_code.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_FW_ERROR_ENC.error_code.value <= 32'h0;
         end else if(field_combo.CPTRA_FW_ERROR_ENC.error_code.load_next) begin
@@ -3264,7 +3264,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_FW_EXTENDED_ERROR_INFO[i0].error_info.next = next_c;
             field_combo.CPTRA_FW_EXTENDED_ERROR_INFO[i0].error_info.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.CPTRA_FW_EXTENDED_ERROR_INFO[i0].error_info.value <= 32'h0;
             end else if(field_combo.CPTRA_FW_EXTENDED_ERROR_INFO[i0].error_info.load_next) begin
@@ -3286,7 +3286,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_BOOT_STATUS.status.next = next_c;
         field_combo.CPTRA_BOOT_STATUS.status.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_BOOT_STATUS.status.value <= 32'h0;
         end else if(field_combo.CPTRA_BOOT_STATUS.status.load_next) begin
@@ -3307,7 +3307,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FLOW_STATUS.status.next = next_c;
         field_combo.CPTRA_FLOW_STATUS.status.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_FLOW_STATUS.status.value <= 24'h0;
         end else if(field_combo.CPTRA_FLOW_STATUS.status.load_next) begin
@@ -3327,7 +3327,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FLOW_STATUS.idevid_csr_ready.next = next_c;
         field_combo.CPTRA_FLOW_STATUS.idevid_csr_ready.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_FLOW_STATUS.idevid_csr_ready.value <= 1'h0;
         end else if(field_combo.CPTRA_FLOW_STATUS.idevid_csr_ready.load_next) begin
@@ -3348,7 +3348,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FLOW_STATUS.ready_for_mb_processing.next = next_c;
         field_combo.CPTRA_FLOW_STATUS.ready_for_mb_processing.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_FLOW_STATUS.ready_for_mb_processing.value <= 1'h0;
         end else if(field_combo.CPTRA_FLOW_STATUS.ready_for_mb_processing.load_next) begin
@@ -3369,7 +3369,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FLOW_STATUS.ready_for_runtime.next = next_c;
         field_combo.CPTRA_FLOW_STATUS.ready_for_runtime.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_FLOW_STATUS.ready_for_runtime.value <= 1'h0;
         end else if(field_combo.CPTRA_FLOW_STATUS.ready_for_runtime.load_next) begin
@@ -3390,7 +3390,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FLOW_STATUS.mailbox_flow_done.next = next_c;
         field_combo.CPTRA_FLOW_STATUS.mailbox_flow_done.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_FLOW_STATUS.mailbox_flow_done.value <= 1'h0;
         end else if(field_combo.CPTRA_FLOW_STATUS.mailbox_flow_done.load_next) begin
@@ -3411,7 +3411,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_RESET_REASON.FW_UPD_RESET.next = next_c;
         field_combo.CPTRA_RESET_REASON.FW_UPD_RESET.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_RESET_REASON.FW_UPD_RESET.value <= 1'h0;
         end else if(field_combo.CPTRA_RESET_REASON.FW_UPD_RESET.load_next) begin
@@ -3432,7 +3432,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_RESET_REASON.WARM_RESET.next = next_c;
         field_combo.CPTRA_RESET_REASON.WARM_RESET.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_RESET_REASON.WARM_RESET.value <= 1'h0;
         end else if(field_combo.CPTRA_RESET_REASON.WARM_RESET.load_next) begin
@@ -3454,7 +3454,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_MBOX_VALID_AXI_USER[i0].AXI_USER.next = next_c;
             field_combo.CPTRA_MBOX_VALID_AXI_USER[i0].AXI_USER.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.CPTRA_MBOX_VALID_AXI_USER[i0].AXI_USER.value <= 32'hffffffff;
             end else if(field_combo.CPTRA_MBOX_VALID_AXI_USER[i0].AXI_USER.load_next) begin
@@ -3477,7 +3477,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_MBOX_AXI_USER_LOCK[i0].LOCK.next = next_c;
             field_combo.CPTRA_MBOX_AXI_USER_LOCK[i0].LOCK.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.CPTRA_MBOX_AXI_USER_LOCK[i0].LOCK.value <= 1'h0;
             end else if(field_combo.CPTRA_MBOX_AXI_USER_LOCK[i0].LOCK.load_next) begin
@@ -3499,7 +3499,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_TRNG_VALID_AXI_USER.AXI_USER.next = next_c;
         field_combo.CPTRA_TRNG_VALID_AXI_USER.AXI_USER.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_TRNG_VALID_AXI_USER.AXI_USER.value <= 32'hffffffff;
         end else if(field_combo.CPTRA_TRNG_VALID_AXI_USER.AXI_USER.load_next) begin
@@ -3520,7 +3520,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_TRNG_AXI_USER_LOCK.LOCK.next = next_c;
         field_combo.CPTRA_TRNG_AXI_USER_LOCK.LOCK.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_TRNG_AXI_USER_LOCK.LOCK.value <= 1'h0;
         end else if(field_combo.CPTRA_TRNG_AXI_USER_LOCK.LOCK.load_next) begin
@@ -3545,7 +3545,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_TRNG_DATA[i0].DATA.next = next_c;
             field_combo.CPTRA_TRNG_DATA[i0].DATA.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.CPTRA_TRNG_DATA[i0].DATA.value <= 32'h0;
             end else if(field_combo.CPTRA_TRNG_DATA[i0].DATA.load_next) begin
@@ -3570,7 +3570,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_TRNG_CTRL.clear.next = next_c;
         field_combo.CPTRA_TRNG_CTRL.clear.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_TRNG_CTRL.clear.value <= 1'h0;
         end else if(field_combo.CPTRA_TRNG_CTRL.clear.load_next) begin
@@ -3591,7 +3591,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_TRNG_STATUS.DATA_REQ.next = next_c;
         field_combo.CPTRA_TRNG_STATUS.DATA_REQ.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_TRNG_STATUS.DATA_REQ.value <= 1'h0;
         end else if(field_combo.CPTRA_TRNG_STATUS.DATA_REQ.load_next) begin
@@ -3615,7 +3615,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_TRNG_STATUS.DATA_WR_DONE.next = next_c;
         field_combo.CPTRA_TRNG_STATUS.DATA_WR_DONE.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_TRNG_STATUS.DATA_WR_DONE.value <= 1'h0;
         end else if(field_combo.CPTRA_TRNG_STATUS.DATA_WR_DONE.load_next) begin
@@ -3635,7 +3635,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FUSE_WR_DONE.done.next = next_c;
         field_combo.CPTRA_FUSE_WR_DONE.done.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_FUSE_WR_DONE.done.value <= 1'h0;
         end else if(field_combo.CPTRA_FUSE_WR_DONE.done.load_next) begin
@@ -3657,7 +3657,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_TIMER_CONFIG.clk_period.next = next_c;
         field_combo.CPTRA_TIMER_CONFIG.clk_period.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_TIMER_CONFIG.clk_period.value <= 32'h0;
         end else if(field_combo.CPTRA_TIMER_CONFIG.clk_period.load_next) begin
@@ -3680,7 +3680,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_BOOTFSM_GO.GO.next = next_c;
         field_combo.CPTRA_BOOTFSM_GO.GO.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_BOOTFSM_GO.GO.value <= 1'h0;
         end else if(field_combo.CPTRA_BOOTFSM_GO.GO.load_next) begin
@@ -3704,7 +3704,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_DBG_MANUF_SERVICE_REG.DATA.next = next_c;
         field_combo.CPTRA_DBG_MANUF_SERVICE_REG.DATA.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_DBG_MANUF_SERVICE_REG.DATA.value <= 32'h0;
         end else if(field_combo.CPTRA_DBG_MANUF_SERVICE_REG.DATA.load_next) begin
@@ -3725,7 +3725,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_CLK_GATING_EN.clk_gating_en.next = next_c;
         field_combo.CPTRA_CLK_GATING_EN.clk_gating_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_CLK_GATING_EN.clk_gating_en.value <= 1'h0;
         end else if(field_combo.CPTRA_CLK_GATING_EN.clk_gating_en.load_next) begin
@@ -3747,7 +3747,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_GENERIC_INPUT_WIRES[i0].generic_wires.next = next_c;
             field_combo.CPTRA_GENERIC_INPUT_WIRES[i0].generic_wires.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.CPTRA_GENERIC_INPUT_WIRES[i0].generic_wires.value <= 32'h0;
             end else if(field_combo.CPTRA_GENERIC_INPUT_WIRES[i0].generic_wires.load_next) begin
@@ -3770,7 +3770,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_GENERIC_OUTPUT_WIRES[i0].generic_wires.next = next_c;
             field_combo.CPTRA_GENERIC_OUTPUT_WIRES[i0].generic_wires.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.CPTRA_GENERIC_OUTPUT_WIRES[i0].generic_wires.value <= 32'h0;
             end else if(field_combo.CPTRA_GENERIC_OUTPUT_WIRES[i0].generic_wires.load_next) begin
@@ -3793,7 +3793,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_FW_REV_ID[i0].REV_ID.next = next_c;
             field_combo.CPTRA_FW_REV_ID[i0].REV_ID.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.CPTRA_FW_REV_ID[i0].REV_ID.value <= 32'h0;
             end else if(field_combo.CPTRA_FW_REV_ID[i0].REV_ID.load_next) begin
@@ -3855,7 +3855,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_CONFIG.dual_iTRNG_en.next = next_c;
         field_combo.CPTRA_HW_CONFIG.dual_iTRNG_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_HW_CONFIG.dual_iTRNG_en.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_CONFIG.dual_iTRNG_en.load_next) begin
@@ -3876,7 +3876,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_CONFIG.DCLS_en.next = next_c;
         field_combo.CPTRA_HW_CONFIG.DCLS_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_HW_CONFIG.DCLS_en.value <= 1'h0;
         end else if(field_combo.CPTRA_HW_CONFIG.DCLS_en.load_next) begin
@@ -3897,7 +3897,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_WDT_TIMER1_EN.timer1_en.next = next_c;
         field_combo.CPTRA_WDT_TIMER1_EN.timer1_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_WDT_TIMER1_EN.timer1_en.value <= 1'h0;
         end else if(field_combo.CPTRA_WDT_TIMER1_EN.timer1_en.load_next) begin
@@ -3921,7 +3921,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_WDT_TIMER1_CTRL.timer1_restart.next = next_c;
         field_combo.CPTRA_WDT_TIMER1_CTRL.timer1_restart.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_WDT_TIMER1_CTRL.timer1_restart.value <= 1'h0;
         end else if(field_combo.CPTRA_WDT_TIMER1_CTRL.timer1_restart.load_next) begin
@@ -3943,7 +3943,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_WDT_TIMER1_TIMEOUT_PERIOD[i0].timer1_timeout_period.next = next_c;
             field_combo.CPTRA_WDT_TIMER1_TIMEOUT_PERIOD[i0].timer1_timeout_period.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.CPTRA_WDT_TIMER1_TIMEOUT_PERIOD[i0].timer1_timeout_period.value <= 32'hffffffff;
             end else if(field_combo.CPTRA_WDT_TIMER1_TIMEOUT_PERIOD[i0].timer1_timeout_period.load_next) begin
@@ -3965,7 +3965,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_WDT_TIMER2_EN.timer2_en.next = next_c;
         field_combo.CPTRA_WDT_TIMER2_EN.timer2_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_WDT_TIMER2_EN.timer2_en.value <= 1'h0;
         end else if(field_combo.CPTRA_WDT_TIMER2_EN.timer2_en.load_next) begin
@@ -3989,7 +3989,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_WDT_TIMER2_CTRL.timer2_restart.next = next_c;
         field_combo.CPTRA_WDT_TIMER2_CTRL.timer2_restart.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_WDT_TIMER2_CTRL.timer2_restart.value <= 1'h0;
         end else if(field_combo.CPTRA_WDT_TIMER2_CTRL.timer2_restart.load_next) begin
@@ -4011,7 +4011,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_WDT_TIMER2_TIMEOUT_PERIOD[i0].timer2_timeout_period.next = next_c;
             field_combo.CPTRA_WDT_TIMER2_TIMEOUT_PERIOD[i0].timer2_timeout_period.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.CPTRA_WDT_TIMER2_TIMEOUT_PERIOD[i0].timer2_timeout_period.value <= 32'hffffffff;
             end else if(field_combo.CPTRA_WDT_TIMER2_TIMEOUT_PERIOD[i0].timer2_timeout_period.load_next) begin
@@ -4036,7 +4036,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_WDT_STATUS.t1_timeout.next = next_c;
         field_combo.CPTRA_WDT_STATUS.t1_timeout.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_WDT_STATUS.t1_timeout.value <= 1'h0;
         end else if(field_combo.CPTRA_WDT_STATUS.t1_timeout.load_next) begin
@@ -4060,7 +4060,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_WDT_STATUS.t2_timeout.next = next_c;
         field_combo.CPTRA_WDT_STATUS.t2_timeout.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_WDT_STATUS.t2_timeout.value <= 1'h0;
         end else if(field_combo.CPTRA_WDT_STATUS.t2_timeout.load_next) begin
@@ -4081,7 +4081,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FUSE_VALID_AXI_USER.AXI_USER.next = next_c;
         field_combo.CPTRA_FUSE_VALID_AXI_USER.AXI_USER.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_FUSE_VALID_AXI_USER.AXI_USER.value <= 32'hffffffff;
         end else if(field_combo.CPTRA_FUSE_VALID_AXI_USER.AXI_USER.load_next) begin
@@ -4102,7 +4102,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FUSE_AXI_USER_LOCK.LOCK.next = next_c;
         field_combo.CPTRA_FUSE_AXI_USER_LOCK.LOCK.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_FUSE_AXI_USER_LOCK.LOCK.value <= 1'h0;
         end else if(field_combo.CPTRA_FUSE_AXI_USER_LOCK.LOCK.load_next) begin
@@ -4124,7 +4124,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_WDT_CFG[i0].TIMEOUT.next = next_c;
             field_combo.CPTRA_WDT_CFG[i0].TIMEOUT.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.CPTRA_WDT_CFG[i0].TIMEOUT.value <= 32'h0;
             end else if(field_combo.CPTRA_WDT_CFG[i0].TIMEOUT.load_next) begin
@@ -4146,7 +4146,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_RSVD_REG[i0].RSVD.next = next_c;
             field_combo.CPTRA_RSVD_REG[i0].RSVD.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.CPTRA_RSVD_REG[i0].RSVD.value <= 32'h0;
             end else if(field_combo.CPTRA_RSVD_REG[i0].RSVD.load_next) begin
@@ -4167,7 +4167,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_HW_CAPABILITIES.cap.next = next_c;
         field_combo.CPTRA_HW_CAPABILITIES.cap.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_HW_CAPABILITIES.cap.value <= 32'h0;
         end else if(field_combo.CPTRA_HW_CAPABILITIES.cap.load_next) begin
@@ -4187,7 +4187,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_FW_CAPABILITIES.cap.next = next_c;
         field_combo.CPTRA_FW_CAPABILITIES.cap.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_FW_CAPABILITIES.cap.value <= 32'h0;
         end else if(field_combo.CPTRA_FW_CAPABILITIES.cap.load_next) begin
@@ -4207,7 +4207,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_CAP_LOCK.lock.next = next_c;
         field_combo.CPTRA_CAP_LOCK.lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CPTRA_CAP_LOCK.lock.value <= 1'h0;
         end else if(field_combo.CPTRA_CAP_LOCK.lock.load_next) begin
@@ -4229,7 +4229,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_OWNER_PK_HASH[i0].hash.next = next_c;
             field_combo.CPTRA_OWNER_PK_HASH[i0].hash.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.CPTRA_OWNER_PK_HASH[i0].hash.value <= 32'h0;
             end else if(field_combo.CPTRA_OWNER_PK_HASH[i0].hash.load_next) begin
@@ -4251,7 +4251,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_OWNER_PK_HASH_LOCK.lock.next = next_c;
         field_combo.CPTRA_OWNER_PK_HASH_LOCK.lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_OWNER_PK_HASH_LOCK.lock.value <= 1'h0;
         end else if(field_combo.CPTRA_OWNER_PK_HASH_LOCK.lock.load_next) begin
@@ -4272,7 +4272,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_0.low_threshold.next = next_c;
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_0.low_threshold.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG_ENTROPY_CONFIG_0.low_threshold.value <= 16'h0;
         end else if(field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_0.low_threshold.load_next) begin
@@ -4292,7 +4292,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_0.high_threshold.next = next_c;
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_0.high_threshold.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG_ENTROPY_CONFIG_0.high_threshold.value <= 16'h0;
         end else if(field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_0.high_threshold.load_next) begin
@@ -4312,7 +4312,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_1.repetition_count.next = next_c;
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_1.repetition_count.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG_ENTROPY_CONFIG_1.repetition_count.value <= 16'h0;
         end else if(field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_1.repetition_count.load_next) begin
@@ -4332,7 +4332,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_1.alert_threshold.next = next_c;
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_1.alert_threshold.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG_ENTROPY_CONFIG_1.alert_threshold.value <= 16'h0;
         end else if(field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_1.alert_threshold.load_next) begin
@@ -4352,7 +4352,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.fips_window_size.next = next_c;
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.fips_window_size.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG_ENTROPY_CONFIG_2.fips_window_size.value <= 16'h0;
         end else if(field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.fips_window_size.load_next) begin
@@ -4372,7 +4372,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.single_bit_mode.next = next_c;
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.single_bit_mode.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG_ENTROPY_CONFIG_2.single_bit_mode.value <= 1'h0;
         end else if(field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.single_bit_mode.load_next) begin
@@ -4392,7 +4392,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.rng_bit_sel.next = next_c;
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.rng_bit_sel.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG_ENTROPY_CONFIG_2.rng_bit_sel.value <= 2'h0;
         end else if(field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.rng_bit_sel.load_next) begin
@@ -4412,7 +4412,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.RSVD.next = next_c;
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.RSVD.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG_ENTROPY_CONFIG_2.RSVD.value <= 12'h0;
         end else if(field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.RSVD.load_next) begin
@@ -4432,7 +4432,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.bypass_mode.next = next_c;
         field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.bypass_mode.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG_ENTROPY_CONFIG_2.bypass_mode.value <= 1'h0;
         end else if(field_combo.CPTRA_iTRNG_ENTROPY_CONFIG_2.bypass_mode.load_next) begin
@@ -4452,7 +4452,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_0.low_threshold.next = next_c;
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_0.low_threshold.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG1_ENTROPY_CONFIG_0.low_threshold.value <= 16'h0;
         end else if(field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_0.low_threshold.load_next) begin
@@ -4472,7 +4472,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_0.high_threshold.next = next_c;
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_0.high_threshold.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG1_ENTROPY_CONFIG_0.high_threshold.value <= 16'h0;
         end else if(field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_0.high_threshold.load_next) begin
@@ -4492,7 +4492,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_1.repetition_count.next = next_c;
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_1.repetition_count.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG1_ENTROPY_CONFIG_1.repetition_count.value <= 16'h0;
         end else if(field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_1.repetition_count.load_next) begin
@@ -4512,7 +4512,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_1.alert_threshold.next = next_c;
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_1.alert_threshold.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG1_ENTROPY_CONFIG_1.alert_threshold.value <= 16'h0;
         end else if(field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_1.alert_threshold.load_next) begin
@@ -4532,7 +4532,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.fips_window_size.next = next_c;
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.fips_window_size.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG1_ENTROPY_CONFIG_2.fips_window_size.value <= 16'h0;
         end else if(field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.fips_window_size.load_next) begin
@@ -4552,7 +4552,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.single_bit_mode.next = next_c;
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.single_bit_mode.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG1_ENTROPY_CONFIG_2.single_bit_mode.value <= 1'h0;
         end else if(field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.single_bit_mode.load_next) begin
@@ -4572,7 +4572,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.rng_bit_sel.next = next_c;
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.rng_bit_sel.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG1_ENTROPY_CONFIG_2.rng_bit_sel.value <= 2'h0;
         end else if(field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.rng_bit_sel.load_next) begin
@@ -4592,7 +4592,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.RSVD.next = next_c;
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.RSVD.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG1_ENTROPY_CONFIG_2.RSVD.value <= 12'h0;
         end else if(field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.RSVD.load_next) begin
@@ -4612,7 +4612,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.bypass_mode.next = next_c;
         field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.bypass_mode.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_iTRNG1_ENTROPY_CONFIG_2.bypass_mode.value <= 1'h0;
         end else if(field_combo.CPTRA_iTRNG1_ENTROPY_CONFIG_2.bypass_mode.load_next) begin
@@ -4633,7 +4633,7 @@ module soc_ifc_reg (
             field_combo.CPTRA_AUX_PK_HASH[i0].hash.next = next_c;
             field_combo.CPTRA_AUX_PK_HASH[i0].hash.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.CPTRA_AUX_PK_HASH[i0].hash.value <= 32'h0;
             end else if(field_combo.CPTRA_AUX_PK_HASH[i0].hash.load_next) begin
@@ -4655,7 +4655,7 @@ module soc_ifc_reg (
         field_combo.CPTRA_AUX_PK_HASH_LOCK.lock.next = next_c;
         field_combo.CPTRA_AUX_PK_HASH_LOCK.lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.CPTRA_AUX_PK_HASH_LOCK.lock.value <= 1'h0;
         end else if(field_combo.CPTRA_AUX_PK_HASH_LOCK.lock.load_next) begin
@@ -4683,7 +4683,7 @@ module soc_ifc_reg (
             field_combo.fuse_uds_seed[i0].seed.next = next_c;
             field_combo.fuse_uds_seed[i0].seed.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.fuse_uds_seed[i0].seed.value <= 32'h0;
             end else if(field_combo.fuse_uds_seed[i0].seed.load_next) begin
@@ -4712,7 +4712,7 @@ module soc_ifc_reg (
             field_combo.fuse_field_entropy[i0].seed.next = next_c;
             field_combo.fuse_field_entropy[i0].seed.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.fuse_field_entropy[i0].seed.value <= 32'h0;
             end else if(field_combo.fuse_field_entropy[i0].seed.load_next) begin
@@ -4735,7 +4735,7 @@ module soc_ifc_reg (
             field_combo.fuse_vendor_pk_hash[i0].hash.next = next_c;
             field_combo.fuse_vendor_pk_hash[i0].hash.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.fuse_vendor_pk_hash[i0].hash.value <= 32'h0;
             end else if(field_combo.fuse_vendor_pk_hash[i0].hash.load_next) begin
@@ -4757,7 +4757,7 @@ module soc_ifc_reg (
         field_combo.fuse_ecc_revocation.ecc_revocation.next = next_c;
         field_combo.fuse_ecc_revocation.ecc_revocation.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.fuse_ecc_revocation.ecc_revocation.value <= 4'h0;
         end else if(field_combo.fuse_ecc_revocation.ecc_revocation.load_next) begin
@@ -4778,7 +4778,7 @@ module soc_ifc_reg (
         field_combo.fuse_fmc_key_manifest_svn.svn.next = next_c;
         field_combo.fuse_fmc_key_manifest_svn.svn.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.fuse_fmc_key_manifest_svn.svn.value <= 32'h0;
         end else if(field_combo.fuse_fmc_key_manifest_svn.svn.load_next) begin
@@ -4800,7 +4800,7 @@ module soc_ifc_reg (
             field_combo.fuse_runtime_svn[i0].svn.next = next_c;
             field_combo.fuse_runtime_svn[i0].svn.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.fuse_runtime_svn[i0].svn.value <= 32'h0;
             end else if(field_combo.fuse_runtime_svn[i0].svn.load_next) begin
@@ -4822,7 +4822,7 @@ module soc_ifc_reg (
         field_combo.fuse_anti_rollback_disable.dis.next = next_c;
         field_combo.fuse_anti_rollback_disable.dis.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.fuse_anti_rollback_disable.dis.value <= 1'h0;
         end else if(field_combo.fuse_anti_rollback_disable.dis.load_next) begin
@@ -4844,7 +4844,7 @@ module soc_ifc_reg (
             field_combo.fuse_idevid_cert_attr[i0].cert.next = next_c;
             field_combo.fuse_idevid_cert_attr[i0].cert.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.fuse_idevid_cert_attr[i0].cert.value <= 32'h0;
             end else if(field_combo.fuse_idevid_cert_attr[i0].cert.load_next) begin
@@ -4867,7 +4867,7 @@ module soc_ifc_reg (
             field_combo.fuse_idevid_manuf_hsm_id[i0].hsm_id.next = next_c;
             field_combo.fuse_idevid_manuf_hsm_id[i0].hsm_id.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.fuse_idevid_manuf_hsm_id[i0].hsm_id.value <= 32'h0;
             end else if(field_combo.fuse_idevid_manuf_hsm_id[i0].hsm_id.load_next) begin
@@ -4889,7 +4889,7 @@ module soc_ifc_reg (
         field_combo.fuse_lms_revocation.lms_revocation.next = next_c;
         field_combo.fuse_lms_revocation.lms_revocation.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.fuse_lms_revocation.lms_revocation.value <= 32'h0;
         end else if(field_combo.fuse_lms_revocation.lms_revocation.load_next) begin
@@ -4910,7 +4910,7 @@ module soc_ifc_reg (
         field_combo.fuse_mldsa_revocation.mldsa_revocation.next = next_c;
         field_combo.fuse_mldsa_revocation.mldsa_revocation.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.fuse_mldsa_revocation.mldsa_revocation.value <= 4'h0;
         end else if(field_combo.fuse_mldsa_revocation.mldsa_revocation.load_next) begin
@@ -4931,7 +4931,7 @@ module soc_ifc_reg (
         field_combo.fuse_soc_stepping_id.soc_stepping_id.next = next_c;
         field_combo.fuse_soc_stepping_id.soc_stepping_id.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.fuse_soc_stepping_id.soc_stepping_id.value <= 16'h0;
         end else if(field_combo.fuse_soc_stepping_id.soc_stepping_id.load_next) begin
@@ -4953,7 +4953,7 @@ module soc_ifc_reg (
             field_combo.fuse_manuf_dbg_unlock_token[i0].token.next = next_c;
             field_combo.fuse_manuf_dbg_unlock_token[i0].token.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.fuse_manuf_dbg_unlock_token[i0].token.value <= 32'h0;
             end else if(field_combo.fuse_manuf_dbg_unlock_token[i0].token.load_next) begin
@@ -4975,7 +4975,7 @@ module soc_ifc_reg (
         field_combo.fuse_pqc_key_type.key_type.next = next_c;
         field_combo.fuse_pqc_key_type.key_type.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.fuse_pqc_key_type.key_type.value <= 2'h0;
         end else if(field_combo.fuse_pqc_key_type.key_type.load_next) begin
@@ -4997,7 +4997,7 @@ module soc_ifc_reg (
             field_combo.fuse_soc_manifest_svn[i0].svn.next = next_c;
             field_combo.fuse_soc_manifest_svn[i0].svn.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.fuse_soc_manifest_svn[i0].svn.value <= 32'h0;
             end else if(field_combo.fuse_soc_manifest_svn[i0].svn.load_next) begin
@@ -5019,7 +5019,7 @@ module soc_ifc_reg (
         field_combo.fuse_soc_manifest_max_svn.svn.next = next_c;
         field_combo.fuse_soc_manifest_max_svn.svn.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.fuse_soc_manifest_max_svn.svn.value <= 8'h0;
         end else if(field_combo.fuse_soc_manifest_max_svn.svn.load_next) begin
@@ -5041,7 +5041,7 @@ module soc_ifc_reg (
             field_combo.fuse_hek_seed[i0].seed.next = next_c;
             field_combo.fuse_hek_seed[i0].seed.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.fuse_hek_seed[i0].seed.value <= 32'h0;
             end else if(field_combo.fuse_hek_seed[i0].seed.load_next) begin
@@ -5066,7 +5066,7 @@ module soc_ifc_reg (
         field_combo.SS_CALIPTRA_BASE_ADDR_L.addr_l.next = next_c;
         field_combo.SS_CALIPTRA_BASE_ADDR_L.addr_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_CALIPTRA_BASE_ADDR_L.addr_l.value <= 32'h0;
         end else if(field_combo.SS_CALIPTRA_BASE_ADDR_L.addr_l.load_next) begin
@@ -5090,7 +5090,7 @@ module soc_ifc_reg (
         field_combo.SS_CALIPTRA_BASE_ADDR_H.addr_h.next = next_c;
         field_combo.SS_CALIPTRA_BASE_ADDR_H.addr_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_CALIPTRA_BASE_ADDR_H.addr_h.value <= 32'h0;
         end else if(field_combo.SS_CALIPTRA_BASE_ADDR_H.addr_h.load_next) begin
@@ -5114,7 +5114,7 @@ module soc_ifc_reg (
         field_combo.SS_MCI_BASE_ADDR_L.addr_l.next = next_c;
         field_combo.SS_MCI_BASE_ADDR_L.addr_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_MCI_BASE_ADDR_L.addr_l.value <= 32'h0;
         end else if(field_combo.SS_MCI_BASE_ADDR_L.addr_l.load_next) begin
@@ -5138,7 +5138,7 @@ module soc_ifc_reg (
         field_combo.SS_MCI_BASE_ADDR_H.addr_h.next = next_c;
         field_combo.SS_MCI_BASE_ADDR_H.addr_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_MCI_BASE_ADDR_H.addr_h.value <= 32'h0;
         end else if(field_combo.SS_MCI_BASE_ADDR_H.addr_h.load_next) begin
@@ -5162,7 +5162,7 @@ module soc_ifc_reg (
         field_combo.SS_RECOVERY_IFC_BASE_ADDR_L.addr_l.next = next_c;
         field_combo.SS_RECOVERY_IFC_BASE_ADDR_L.addr_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_RECOVERY_IFC_BASE_ADDR_L.addr_l.value <= 32'h0;
         end else if(field_combo.SS_RECOVERY_IFC_BASE_ADDR_L.addr_l.load_next) begin
@@ -5186,7 +5186,7 @@ module soc_ifc_reg (
         field_combo.SS_RECOVERY_IFC_BASE_ADDR_H.addr_h.next = next_c;
         field_combo.SS_RECOVERY_IFC_BASE_ADDR_H.addr_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_RECOVERY_IFC_BASE_ADDR_H.addr_h.value <= 32'h0;
         end else if(field_combo.SS_RECOVERY_IFC_BASE_ADDR_H.addr_h.load_next) begin
@@ -5210,7 +5210,7 @@ module soc_ifc_reg (
         field_combo.SS_OTP_FC_BASE_ADDR_L.addr_l.next = next_c;
         field_combo.SS_OTP_FC_BASE_ADDR_L.addr_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_OTP_FC_BASE_ADDR_L.addr_l.value <= 32'h0;
         end else if(field_combo.SS_OTP_FC_BASE_ADDR_L.addr_l.load_next) begin
@@ -5234,7 +5234,7 @@ module soc_ifc_reg (
         field_combo.SS_OTP_FC_BASE_ADDR_H.addr_h.next = next_c;
         field_combo.SS_OTP_FC_BASE_ADDR_H.addr_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_OTP_FC_BASE_ADDR_H.addr_h.value <= 32'h0;
         end else if(field_combo.SS_OTP_FC_BASE_ADDR_H.addr_h.load_next) begin
@@ -5258,7 +5258,7 @@ module soc_ifc_reg (
         field_combo.SS_UDS_SEED_BASE_ADDR_L.addr_l.next = next_c;
         field_combo.SS_UDS_SEED_BASE_ADDR_L.addr_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_UDS_SEED_BASE_ADDR_L.addr_l.value <= 32'h0;
         end else if(field_combo.SS_UDS_SEED_BASE_ADDR_L.addr_l.load_next) begin
@@ -5282,7 +5282,7 @@ module soc_ifc_reg (
         field_combo.SS_UDS_SEED_BASE_ADDR_H.addr_h.next = next_c;
         field_combo.SS_UDS_SEED_BASE_ADDR_H.addr_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_UDS_SEED_BASE_ADDR_H.addr_h.value <= 32'h0;
         end else if(field_combo.SS_UDS_SEED_BASE_ADDR_H.addr_h.load_next) begin
@@ -5306,7 +5306,7 @@ module soc_ifc_reg (
         field_combo.SS_PROD_DEBUG_UNLOCK_AUTH_PK_HASH_REG_BANK_OFFSET.offset.next = next_c;
         field_combo.SS_PROD_DEBUG_UNLOCK_AUTH_PK_HASH_REG_BANK_OFFSET.offset.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_PROD_DEBUG_UNLOCK_AUTH_PK_HASH_REG_BANK_OFFSET.offset.value <= 32'h0;
         end else if(field_combo.SS_PROD_DEBUG_UNLOCK_AUTH_PK_HASH_REG_BANK_OFFSET.offset.load_next) begin
@@ -5330,7 +5330,7 @@ module soc_ifc_reg (
         field_combo.SS_NUM_OF_PROD_DEBUG_UNLOCK_AUTH_PK_HASHES.num.next = next_c;
         field_combo.SS_NUM_OF_PROD_DEBUG_UNLOCK_AUTH_PK_HASHES.num.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_NUM_OF_PROD_DEBUG_UNLOCK_AUTH_PK_HASHES.num.value <= 32'h8;
         end else if(field_combo.SS_NUM_OF_PROD_DEBUG_UNLOCK_AUTH_PK_HASHES.num.load_next) begin
@@ -5351,7 +5351,7 @@ module soc_ifc_reg (
         field_combo.SS_DEBUG_INTENT.debug_intent.next = next_c;
         field_combo.SS_DEBUG_INTENT.debug_intent.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_DEBUG_INTENT.debug_intent.value <= 1'h0;
         end else if(field_combo.SS_DEBUG_INTENT.debug_intent.load_next) begin
@@ -5375,7 +5375,7 @@ module soc_ifc_reg (
         field_combo.SS_CALIPTRA_DMA_AXI_USER.user.next = next_c;
         field_combo.SS_CALIPTRA_DMA_AXI_USER.user.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_CALIPTRA_DMA_AXI_USER.user.value <= 32'h0;
         end else if(field_combo.SS_CALIPTRA_DMA_AXI_USER.user.load_next) begin
@@ -5399,7 +5399,7 @@ module soc_ifc_reg (
         field_combo.SS_EXTERNAL_STAGING_AREA_BASE_ADDR_L.addr_l.next = next_c;
         field_combo.SS_EXTERNAL_STAGING_AREA_BASE_ADDR_L.addr_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_EXTERNAL_STAGING_AREA_BASE_ADDR_L.addr_l.value <= 32'h0;
         end else if(field_combo.SS_EXTERNAL_STAGING_AREA_BASE_ADDR_L.addr_l.load_next) begin
@@ -5423,7 +5423,7 @@ module soc_ifc_reg (
         field_combo.SS_EXTERNAL_STAGING_AREA_BASE_ADDR_H.addr_h.next = next_c;
         field_combo.SS_EXTERNAL_STAGING_AREA_BASE_ADDR_H.addr_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_EXTERNAL_STAGING_AREA_BASE_ADDR_H.addr_h.value <= 32'h0;
         end else if(field_combo.SS_EXTERNAL_STAGING_AREA_BASE_ADDR_H.addr_h.load_next) begin
@@ -5447,7 +5447,7 @@ module soc_ifc_reg (
         field_combo.SS_KEY_RELEASE_BASE_ADDR_L.addr_l.next = next_c;
         field_combo.SS_KEY_RELEASE_BASE_ADDR_L.addr_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_KEY_RELEASE_BASE_ADDR_L.addr_l.value <= 32'h0;
         end else if(field_combo.SS_KEY_RELEASE_BASE_ADDR_L.addr_l.load_next) begin
@@ -5471,7 +5471,7 @@ module soc_ifc_reg (
         field_combo.SS_KEY_RELEASE_BASE_ADDR_H.addr_h.next = next_c;
         field_combo.SS_KEY_RELEASE_BASE_ADDR_H.addr_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_KEY_RELEASE_BASE_ADDR_H.addr_h.value <= 32'h0;
         end else if(field_combo.SS_KEY_RELEASE_BASE_ADDR_H.addr_h.load_next) begin
@@ -5495,7 +5495,7 @@ module soc_ifc_reg (
         field_combo.SS_KEY_RELEASE_SIZE.size.next = next_c;
         field_combo.SS_KEY_RELEASE_SIZE.size.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_KEY_RELEASE_SIZE.size.value <= 16'h0;
         end else if(field_combo.SS_KEY_RELEASE_SIZE.size.load_next) begin
@@ -5516,7 +5516,7 @@ module soc_ifc_reg (
         field_combo.SS_OCP_LOCK_CTRL.LOCK_IN_PROGRESS.next = next_c;
         field_combo.SS_OCP_LOCK_CTRL.LOCK_IN_PROGRESS.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_OCP_LOCK_CTRL.LOCK_IN_PROGRESS.value <= 1'h0;
         end else if(field_combo.SS_OCP_LOCK_CTRL.LOCK_IN_PROGRESS.load_next) begin
@@ -5537,7 +5537,7 @@ module soc_ifc_reg (
         field_combo.SS_OTP_FC_STATUS_CFG.STATUS_OFFSET.next = next_c;
         field_combo.SS_OTP_FC_STATUS_CFG.STATUS_OFFSET.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_OTP_FC_STATUS_CFG.STATUS_OFFSET.value <= 16'h0;
         end else if(field_combo.SS_OTP_FC_STATUS_CFG.STATUS_OFFSET.load_next) begin
@@ -5558,7 +5558,7 @@ module soc_ifc_reg (
         field_combo.SS_OTP_FC_STATUS_CFG.DAI_IDLE_BIT_NUM.next = next_c;
         field_combo.SS_OTP_FC_STATUS_CFG.DAI_IDLE_BIT_NUM.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_OTP_FC_STATUS_CFG.DAI_IDLE_BIT_NUM.value <= 16'h0;
         end else if(field_combo.SS_OTP_FC_STATUS_CFG.DAI_IDLE_BIT_NUM.load_next) begin
@@ -5579,7 +5579,7 @@ module soc_ifc_reg (
         field_combo.SS_OTP_FC_CMD_CFG.DIRECT_ACCESS_CMD_OFFSET.next = next_c;
         field_combo.SS_OTP_FC_CMD_CFG.DIRECT_ACCESS_CMD_OFFSET.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_OTP_FC_CMD_CFG.DIRECT_ACCESS_CMD_OFFSET.value <= 16'h0;
         end else if(field_combo.SS_OTP_FC_CMD_CFG.DIRECT_ACCESS_CMD_OFFSET.load_next) begin
@@ -5600,7 +5600,7 @@ module soc_ifc_reg (
         field_combo.SS_FW_FEATURE_CFG.STABLE_OWNER_KEY_EN.next = next_c;
         field_combo.SS_FW_FEATURE_CFG.STABLE_OWNER_KEY_EN.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_FW_FEATURE_CFG.STABLE_OWNER_KEY_EN.value <= 1'h0;
         end else if(field_combo.SS_FW_FEATURE_CFG.STABLE_OWNER_KEY_EN.load_next) begin
@@ -5621,7 +5621,7 @@ module soc_ifc_reg (
         field_combo.SS_FW_FEATURE_CFG.VENDOR_DEBUG_IMAGES_DIS.next = next_c;
         field_combo.SS_FW_FEATURE_CFG.VENDOR_DEBUG_IMAGES_DIS.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.SS_FW_FEATURE_CFG.VENDOR_DEBUG_IMAGES_DIS.value <= 1'h0;
         end else if(field_combo.SS_FW_FEATURE_CFG.VENDOR_DEBUG_IMAGES_DIS.load_next) begin
@@ -5646,7 +5646,7 @@ module soc_ifc_reg (
             field_combo.SS_STRAP_GENERIC[i0].data.next = next_c;
             field_combo.SS_STRAP_GENERIC[i0].data.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.SS_STRAP_GENERIC[i0].data.value <= 32'h0;
             end else if(field_combo.SS_STRAP_GENERIC[i0].data.load_next) begin
@@ -5671,7 +5671,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_REQ.MANUF_DBG_UNLOCK_REQ.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_REQ.MANUF_DBG_UNLOCK_REQ.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_REQ.MANUF_DBG_UNLOCK_REQ.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_REQ.MANUF_DBG_UNLOCK_REQ.load_next) begin
@@ -5695,7 +5695,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_REQ.PROD_DBG_UNLOCK_REQ.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_REQ.PROD_DBG_UNLOCK_REQ.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_REQ.PROD_DBG_UNLOCK_REQ.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_REQ.PROD_DBG_UNLOCK_REQ.load_next) begin
@@ -5719,7 +5719,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_REQ.UDS_PROGRAM_REQ.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_REQ.UDS_PROGRAM_REQ.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_REQ.UDS_PROGRAM_REQ.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_REQ.UDS_PROGRAM_REQ.load_next) begin
@@ -5740,7 +5740,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_SUCCESS.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_SUCCESS.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_SUCCESS.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_SUCCESS.load_next) begin
@@ -5761,7 +5761,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_FAIL.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_FAIL.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_FAIL.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_FAIL.load_next) begin
@@ -5782,7 +5782,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_IN_PROGRESS.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_IN_PROGRESS.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_IN_PROGRESS.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_RSP.MANUF_DBG_UNLOCK_IN_PROGRESS.load_next) begin
@@ -5803,7 +5803,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_SUCCESS.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_SUCCESS.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_SUCCESS.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_SUCCESS.load_next) begin
@@ -5824,7 +5824,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_FAIL.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_FAIL.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_FAIL.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_FAIL.load_next) begin
@@ -5845,7 +5845,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_IN_PROGRESS.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_IN_PROGRESS.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_IN_PROGRESS.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_RSP.PROD_DBG_UNLOCK_IN_PROGRESS.load_next) begin
@@ -5866,7 +5866,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_SUCCESS.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_SUCCESS.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_SUCCESS.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_SUCCESS.load_next) begin
@@ -5887,7 +5887,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_FAIL.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_FAIL.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_FAIL.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_FAIL.load_next) begin
@@ -5908,7 +5908,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_IN_PROGRESS.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_IN_PROGRESS.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_IN_PROGRESS.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_RSP.UDS_PROGRAM_IN_PROGRESS.load_next) begin
@@ -5929,7 +5929,7 @@ module soc_ifc_reg (
         field_combo.SS_DBG_SERVICE_REG_RSP.TAP_MAILBOX_AVAILABLE.next = next_c;
         field_combo.SS_DBG_SERVICE_REG_RSP.TAP_MAILBOX_AVAILABLE.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.SS_DBG_SERVICE_REG_RSP.TAP_MAILBOX_AVAILABLE.value <= 1'h0;
         end else if(field_combo.SS_DBG_SERVICE_REG_RSP.TAP_MAILBOX_AVAILABLE.load_next) begin
@@ -5954,7 +5954,7 @@ module soc_ifc_reg (
             field_combo.SS_SOC_DBG_UNLOCK_LEVEL[i0].LEVEL.next = next_c;
             field_combo.SS_SOC_DBG_UNLOCK_LEVEL[i0].LEVEL.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_pwrgood) begin
                 field_storage.SS_SOC_DBG_UNLOCK_LEVEL[i0].LEVEL.value <= 32'h0;
             end else if(field_combo.SS_SOC_DBG_UNLOCK_LEVEL[i0].LEVEL.load_next) begin
@@ -5977,7 +5977,7 @@ module soc_ifc_reg (
             field_combo.SS_GENERIC_FW_EXEC_CTRL[i0].go.next = next_c;
             field_combo.SS_GENERIC_FW_EXEC_CTRL[i0].go.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.SS_GENERIC_FW_EXEC_CTRL[i0].go.value <= 32'h0;
             end else if(field_combo.SS_GENERIC_FW_EXEC_CTRL[i0].go.load_next) begin
@@ -6030,7 +6030,7 @@ module soc_ifc_reg (
         field_combo.internal_iccm_lock.lock.next = next_c;
         field_combo.internal_iccm_lock.lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_iccm_lock.lock.value <= 1'h0;
         end else if(field_combo.internal_iccm_lock.lock.load_next) begin
@@ -6054,7 +6054,7 @@ module soc_ifc_reg (
         field_combo.internal_fw_update_reset.core_rst.next = next_c;
         field_combo.internal_fw_update_reset.core_rst.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_fw_update_reset.core_rst.value <= 1'h0;
         end else if(field_combo.internal_fw_update_reset.core_rst.load_next) begin
@@ -6075,7 +6075,7 @@ module soc_ifc_reg (
         field_combo.internal_fw_update_reset_wait_cycles.wait_cycles.next = next_c;
         field_combo.internal_fw_update_reset_wait_cycles.wait_cycles.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_fw_update_reset_wait_cycles.wait_cycles.value <= 8'h5;
         end else if(field_combo.internal_fw_update_reset_wait_cycles.wait_cycles.load_next) begin
@@ -6096,7 +6096,7 @@ module soc_ifc_reg (
         field_combo.internal_nmi_vector.vec.next = next_c;
         field_combo.internal_nmi_vector.vec.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_nmi_vector.vec.value <= 32'h0;
         end else if(field_combo.internal_nmi_vector.vec.load_next) begin
@@ -6117,7 +6117,7 @@ module soc_ifc_reg (
         field_combo.internal_hw_error_fatal_mask.mask_iccm_ecc_unc.next = next_c;
         field_combo.internal_hw_error_fatal_mask.mask_iccm_ecc_unc.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_hw_error_fatal_mask.mask_iccm_ecc_unc.value <= 1'h0;
         end else if(field_combo.internal_hw_error_fatal_mask.mask_iccm_ecc_unc.load_next) begin
@@ -6138,7 +6138,7 @@ module soc_ifc_reg (
         field_combo.internal_hw_error_fatal_mask.mask_dccm_ecc_unc.next = next_c;
         field_combo.internal_hw_error_fatal_mask.mask_dccm_ecc_unc.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_hw_error_fatal_mask.mask_dccm_ecc_unc.value <= 1'h0;
         end else if(field_combo.internal_hw_error_fatal_mask.mask_dccm_ecc_unc.load_next) begin
@@ -6159,7 +6159,7 @@ module soc_ifc_reg (
         field_combo.internal_hw_error_fatal_mask.mask_nmi_pin.next = next_c;
         field_combo.internal_hw_error_fatal_mask.mask_nmi_pin.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_hw_error_fatal_mask.mask_nmi_pin.value <= 1'h0;
         end else if(field_combo.internal_hw_error_fatal_mask.mask_nmi_pin.load_next) begin
@@ -6180,7 +6180,7 @@ module soc_ifc_reg (
         field_combo.internal_hw_error_fatal_mask.mask_dccm_wr_readback_err.next = next_c;
         field_combo.internal_hw_error_fatal_mask.mask_dccm_wr_readback_err.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_hw_error_fatal_mask.mask_dccm_wr_readback_err.value <= 1'h0;
         end else if(field_combo.internal_hw_error_fatal_mask.mask_dccm_wr_readback_err.load_next) begin
@@ -6201,7 +6201,7 @@ module soc_ifc_reg (
         field_combo.internal_hw_error_non_fatal_mask.mask_mbox_prot_no_lock.next = next_c;
         field_combo.internal_hw_error_non_fatal_mask.mask_mbox_prot_no_lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_hw_error_non_fatal_mask.mask_mbox_prot_no_lock.value <= 1'h0;
         end else if(field_combo.internal_hw_error_non_fatal_mask.mask_mbox_prot_no_lock.load_next) begin
@@ -6222,7 +6222,7 @@ module soc_ifc_reg (
         field_combo.internal_hw_error_non_fatal_mask.mask_mbox_prot_ooo.next = next_c;
         field_combo.internal_hw_error_non_fatal_mask.mask_mbox_prot_ooo.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_hw_error_non_fatal_mask.mask_mbox_prot_ooo.value <= 1'h0;
         end else if(field_combo.internal_hw_error_non_fatal_mask.mask_mbox_prot_ooo.load_next) begin
@@ -6243,7 +6243,7 @@ module soc_ifc_reg (
         field_combo.internal_hw_error_non_fatal_mask.mask_mbox_ecc_unc.next = next_c;
         field_combo.internal_hw_error_non_fatal_mask.mask_mbox_ecc_unc.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_hw_error_non_fatal_mask.mask_mbox_ecc_unc.value <= 1'h0;
         end else if(field_combo.internal_hw_error_non_fatal_mask.mask_mbox_ecc_unc.load_next) begin
@@ -6264,7 +6264,7 @@ module soc_ifc_reg (
         field_combo.internal_fw_error_fatal_mask.mask.next = next_c;
         field_combo.internal_fw_error_fatal_mask.mask.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_fw_error_fatal_mask.mask.value <= 32'h0;
         end else if(field_combo.internal_fw_error_fatal_mask.mask.load_next) begin
@@ -6285,7 +6285,7 @@ module soc_ifc_reg (
         field_combo.internal_fw_error_non_fatal_mask.mask.next = next_c;
         field_combo.internal_fw_error_non_fatal_mask.mask.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_fw_error_non_fatal_mask.mask.value <= 32'h0;
         end else if(field_combo.internal_fw_error_non_fatal_mask.mask.load_next) begin
@@ -6314,7 +6314,7 @@ module soc_ifc_reg (
         field_combo.internal_rv_mtime_l.count_l.next = next_c;
         field_combo.internal_rv_mtime_l.count_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.internal_rv_mtime_l.count_l.value <= 32'h0;
         end else if(field_combo.internal_rv_mtime_l.count_l.load_next) begin
@@ -6345,7 +6345,7 @@ module soc_ifc_reg (
         field_combo.internal_rv_mtime_h.count_h.next = next_c;
         field_combo.internal_rv_mtime_h.count_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.internal_rv_mtime_h.count_h.value <= 32'h0;
         end else if(field_combo.internal_rv_mtime_h.count_h.load_next) begin
@@ -6367,7 +6367,7 @@ module soc_ifc_reg (
         field_combo.internal_rv_mtimecmp_l.compare_l.next = next_c;
         field_combo.internal_rv_mtimecmp_l.compare_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.internal_rv_mtimecmp_l.compare_l.value <= 32'h0;
         end else if(field_combo.internal_rv_mtimecmp_l.compare_l.load_next) begin
@@ -6388,7 +6388,7 @@ module soc_ifc_reg (
         field_combo.internal_rv_mtimecmp_h.compare_h.next = next_c;
         field_combo.internal_rv_mtimecmp_h.compare_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.internal_rv_mtimecmp_h.compare_h.value <= 32'h0;
         end else if(field_combo.internal_rv_mtimecmp_h.compare_h.load_next) begin
@@ -6432,7 +6432,7 @@ module soc_ifc_reg (
         field_combo.internal_iccm_region_lock.lock.next = next_c;
         field_combo.internal_iccm_region_lock.lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_iccm_region_lock.lock.value <= 1'h0;
         end else if(field_combo.internal_iccm_region_lock.lock.load_next) begin
@@ -6453,7 +6453,7 @@ module soc_ifc_reg (
         field_combo.internal_trace_ctrl.trace_shadow_core_sel.next = next_c;
         field_combo.internal_trace_ctrl.trace_shadow_core_sel.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_trace_ctrl.trace_shadow_core_sel.value <= 1'h0;
         end else if(field_combo.internal_trace_ctrl.trace_shadow_core_sel.load_next) begin
@@ -6474,7 +6474,7 @@ module soc_ifc_reg (
         field_combo.internal_csr_hmac_key_lock.lock.next = next_c;
         field_combo.internal_csr_hmac_key_lock.lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.internal_csr_hmac_key_lock.lock.value <= 1'h0;
         end else if(field_combo.internal_csr_hmac_key_lock.lock.load_next) begin
@@ -6495,7 +6495,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.global_intr_en_r.error_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.global_intr_en_r.error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.error_en.load_next) begin
@@ -6515,7 +6515,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.global_intr_en_r.notif_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.global_intr_en_r.notif_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next) begin
@@ -6535,7 +6535,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_internal_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_internal_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_internal_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_internal_en.load_next) begin
@@ -6555,7 +6555,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_inv_dev_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_inv_dev_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_inv_dev_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_inv_dev_en.load_next) begin
@@ -6575,7 +6575,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_cmd_fail_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_cmd_fail_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_cmd_fail_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_cmd_fail_en.load_next) begin
@@ -6595,7 +6595,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_bad_fuse_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_bad_fuse_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_bad_fuse_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_bad_fuse_en.load_next) begin
@@ -6615,7 +6615,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_iccm_blocked_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_iccm_blocked_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_iccm_blocked_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_iccm_blocked_en.load_next) begin
@@ -6635,7 +6635,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_mbox_ecc_unc_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_mbox_ecc_unc_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_mbox_ecc_unc_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_mbox_ecc_unc_en.load_next) begin
@@ -6655,7 +6655,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_wdt_timer1_timeout_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_wdt_timer1_timeout_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_wdt_timer1_timeout_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_wdt_timer1_timeout_en.load_next) begin
@@ -6675,7 +6675,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_wdt_timer2_timeout_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_wdt_timer2_timeout_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_wdt_timer2_timeout_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_wdt_timer2_timeout_en.load_next) begin
@@ -6695,7 +6695,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_avail_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_avail_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_cmd_avail_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_avail_en.load_next) begin
@@ -6715,7 +6715,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_mbox_ecc_cor_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_mbox_ecc_cor_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_mbox_ecc_cor_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_mbox_ecc_cor_en.load_next) begin
@@ -6735,7 +6735,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_debug_locked_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_debug_locked_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_debug_locked_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_debug_locked_en.load_next) begin
@@ -6755,7 +6755,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_scan_mode_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_scan_mode_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_scan_mode_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_scan_mode_en.load_next) begin
@@ -6775,7 +6775,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_soc_req_lock_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_soc_req_lock_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_soc_req_lock_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_soc_req_lock_en.load_next) begin
@@ -6795,7 +6795,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_gen_in_toggle_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_gen_in_toggle_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_gen_in_toggle_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_gen_in_toggle_en.load_next) begin
@@ -6815,7 +6815,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next) begin
@@ -6837,7 +6837,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next) begin
@@ -6865,7 +6865,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_internal_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_internal_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_internal_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_internal_sts.load_next) begin
@@ -6891,7 +6891,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_inv_dev_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_inv_dev_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_inv_dev_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_inv_dev_sts.load_next) begin
@@ -6917,7 +6917,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_cmd_fail_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_cmd_fail_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_cmd_fail_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_cmd_fail_sts.load_next) begin
@@ -6943,7 +6943,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_bad_fuse_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_bad_fuse_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_bad_fuse_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_bad_fuse_sts.load_next) begin
@@ -6969,7 +6969,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_iccm_blocked_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_iccm_blocked_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_iccm_blocked_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_iccm_blocked_sts.load_next) begin
@@ -6995,7 +6995,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_mbox_ecc_unc_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_mbox_ecc_unc_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_mbox_ecc_unc_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_mbox_ecc_unc_sts.load_next) begin
@@ -7021,7 +7021,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_wdt_timer1_timeout_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_wdt_timer1_timeout_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_wdt_timer1_timeout_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_wdt_timer1_timeout_sts.load_next) begin
@@ -7048,7 +7048,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_wdt_timer2_timeout_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_wdt_timer2_timeout_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_wdt_timer2_timeout_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_wdt_timer2_timeout_sts.load_next) begin
@@ -7084,7 +7084,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_avail_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_avail_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_cmd_avail_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_avail_sts.load_next) begin
@@ -7110,7 +7110,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_mbox_ecc_cor_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_mbox_ecc_cor_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_mbox_ecc_cor_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_mbox_ecc_cor_sts.load_next) begin
@@ -7136,7 +7136,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_debug_locked_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_debug_locked_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_debug_locked_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_debug_locked_sts.load_next) begin
@@ -7162,7 +7162,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_scan_mode_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_scan_mode_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_scan_mode_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_scan_mode_sts.load_next) begin
@@ -7188,7 +7188,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_soc_req_lock_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_soc_req_lock_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_soc_req_lock_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_soc_req_lock_sts.load_next) begin
@@ -7214,7 +7214,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_gen_in_toggle_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_gen_in_toggle_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_gen_in_toggle_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_gen_in_toggle_sts.load_next) begin
@@ -7244,7 +7244,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_internal_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_internal_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_internal_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_internal_trig.load_next) begin
@@ -7267,7 +7267,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_inv_dev_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_inv_dev_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_inv_dev_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_inv_dev_trig.load_next) begin
@@ -7290,7 +7290,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_cmd_fail_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_cmd_fail_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_cmd_fail_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_cmd_fail_trig.load_next) begin
@@ -7313,7 +7313,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_bad_fuse_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_bad_fuse_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_bad_fuse_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_bad_fuse_trig.load_next) begin
@@ -7336,7 +7336,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_iccm_blocked_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_iccm_blocked_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_iccm_blocked_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_iccm_blocked_trig.load_next) begin
@@ -7359,7 +7359,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_mbox_ecc_unc_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_mbox_ecc_unc_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_mbox_ecc_unc_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_mbox_ecc_unc_trig.load_next) begin
@@ -7382,7 +7382,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_wdt_timer1_timeout_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_wdt_timer1_timeout_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_wdt_timer1_timeout_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_wdt_timer1_timeout_trig.load_next) begin
@@ -7405,7 +7405,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_wdt_timer2_timeout_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_wdt_timer2_timeout_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_wdt_timer2_timeout_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_wdt_timer2_timeout_trig.load_next) begin
@@ -7428,7 +7428,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_avail_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_avail_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_cmd_avail_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_avail_trig.load_next) begin
@@ -7451,7 +7451,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_mbox_ecc_cor_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_mbox_ecc_cor_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_mbox_ecc_cor_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_mbox_ecc_cor_trig.load_next) begin
@@ -7474,7 +7474,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_debug_locked_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_debug_locked_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_debug_locked_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_debug_locked_trig.load_next) begin
@@ -7497,7 +7497,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_scan_mode_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_scan_mode_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_scan_mode_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_scan_mode_trig.load_next) begin
@@ -7520,7 +7520,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_soc_req_lock_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_soc_req_lock_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_soc_req_lock_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_soc_req_lock_trig.load_next) begin
@@ -7543,7 +7543,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_gen_in_toggle_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_gen_in_toggle_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_gen_in_toggle_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_gen_in_toggle_trig.load_next) begin
@@ -7577,7 +7577,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_internal_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_count_r.cnt.load_next) begin
@@ -7611,7 +7611,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_inv_dev_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_inv_dev_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_inv_dev_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_inv_dev_intr_count_r.cnt.load_next) begin
@@ -7645,7 +7645,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_cmd_fail_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_cmd_fail_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_cmd_fail_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_cmd_fail_intr_count_r.cnt.load_next) begin
@@ -7679,7 +7679,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_bad_fuse_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_bad_fuse_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_bad_fuse_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_bad_fuse_intr_count_r.cnt.load_next) begin
@@ -7713,7 +7713,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_iccm_blocked_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_iccm_blocked_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_iccm_blocked_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_iccm_blocked_intr_count_r.cnt.load_next) begin
@@ -7747,7 +7747,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_mbox_ecc_unc_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_mbox_ecc_unc_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_mbox_ecc_unc_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_mbox_ecc_unc_intr_count_r.cnt.load_next) begin
@@ -7781,7 +7781,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_wdt_timer1_timeout_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_wdt_timer1_timeout_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_wdt_timer1_timeout_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_wdt_timer1_timeout_intr_count_r.cnt.load_next) begin
@@ -7815,7 +7815,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_wdt_timer2_timeout_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_wdt_timer2_timeout_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_wdt_timer2_timeout_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_wdt_timer2_timeout_intr_count_r.cnt.load_next) begin
@@ -7849,7 +7849,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_cmd_avail_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_cmd_avail_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_cmd_avail_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_cmd_avail_intr_count_r.cnt.load_next) begin
@@ -7883,7 +7883,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_mbox_ecc_cor_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_mbox_ecc_cor_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_mbox_ecc_cor_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_mbox_ecc_cor_intr_count_r.cnt.load_next) begin
@@ -7917,7 +7917,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_debug_locked_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_debug_locked_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_debug_locked_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_debug_locked_intr_count_r.cnt.load_next) begin
@@ -7951,7 +7951,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_scan_mode_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_scan_mode_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_scan_mode_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_scan_mode_intr_count_r.cnt.load_next) begin
@@ -7985,7 +7985,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_soc_req_lock_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_soc_req_lock_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_soc_req_lock_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_soc_req_lock_intr_count_r.cnt.load_next) begin
@@ -8019,7 +8019,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_gen_in_toggle_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_gen_in_toggle_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_gen_in_toggle_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_gen_in_toggle_intr_count_r.cnt.load_next) begin
@@ -8050,7 +8050,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_internal_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_internal_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_count_incr_r.pulse.load_next) begin
@@ -8081,7 +8081,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_inv_dev_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_inv_dev_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_inv_dev_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_inv_dev_intr_count_incr_r.pulse.load_next) begin
@@ -8112,7 +8112,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_cmd_fail_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_cmd_fail_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_cmd_fail_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_cmd_fail_intr_count_incr_r.pulse.load_next) begin
@@ -8143,7 +8143,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_bad_fuse_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_bad_fuse_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_bad_fuse_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_bad_fuse_intr_count_incr_r.pulse.load_next) begin
@@ -8174,7 +8174,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_iccm_blocked_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_iccm_blocked_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_iccm_blocked_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_iccm_blocked_intr_count_incr_r.pulse.load_next) begin
@@ -8205,7 +8205,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_mbox_ecc_unc_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_mbox_ecc_unc_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_mbox_ecc_unc_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_mbox_ecc_unc_intr_count_incr_r.pulse.load_next) begin
@@ -8236,7 +8236,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_wdt_timer1_timeout_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_wdt_timer1_timeout_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_wdt_timer1_timeout_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_wdt_timer1_timeout_intr_count_incr_r.pulse.load_next) begin
@@ -8267,7 +8267,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.error_wdt_timer2_timeout_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_wdt_timer2_timeout_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_wdt_timer2_timeout_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_wdt_timer2_timeout_intr_count_incr_r.pulse.load_next) begin
@@ -8298,7 +8298,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_cmd_avail_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_cmd_avail_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_cmd_avail_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_cmd_avail_intr_count_incr_r.pulse.load_next) begin
@@ -8329,7 +8329,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_mbox_ecc_cor_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_mbox_ecc_cor_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_mbox_ecc_cor_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_mbox_ecc_cor_intr_count_incr_r.pulse.load_next) begin
@@ -8360,7 +8360,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_debug_locked_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_debug_locked_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_debug_locked_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_debug_locked_intr_count_incr_r.pulse.load_next) begin
@@ -8391,7 +8391,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_scan_mode_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_scan_mode_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_scan_mode_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_scan_mode_intr_count_incr_r.pulse.load_next) begin
@@ -8422,7 +8422,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_soc_req_lock_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_soc_req_lock_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_soc_req_lock_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_soc_req_lock_intr_count_incr_r.pulse.load_next) begin
@@ -8453,7 +8453,7 @@ module soc_ifc_reg (
         field_combo.intr_block_rf.notif_gen_in_toggle_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_gen_in_toggle_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_gen_in_toggle_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_gen_in_toggle_intr_count_incr_r.pulse.load_next) begin
@@ -8474,7 +8474,7 @@ module soc_ifc_reg (
             field_combo.STASH_BANK_SLOT_DATA[i0].data.next = next_c;
             field_combo.STASH_BANK_SLOT_DATA[i0].data.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.STASH_BANK_SLOT_DATA[i0].data.value <= 32'h0;
             end else if(field_combo.STASH_BANK_SLOT_DATA[i0].data.load_next) begin
@@ -8496,7 +8496,7 @@ module soc_ifc_reg (
         field_combo.STASH_BANK_SOC_LOCK.lock.next = next_c;
         field_combo.STASH_BANK_SOC_LOCK.lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.STASH_BANK_SOC_LOCK.lock.value <= 8'h0;
         end else if(field_combo.STASH_BANK_SOC_LOCK.lock.load_next) begin
@@ -8517,7 +8517,7 @@ module soc_ifc_reg (
         field_combo.STASH_END_STASH.end_stash.next = next_c;
         field_combo.STASH_END_STASH.end_stash.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.STASH_END_STASH.end_stash.value <= 1'h0;
         end else if(field_combo.STASH_END_STASH.end_stash.load_next) begin
@@ -8538,7 +8538,7 @@ module soc_ifc_reg (
         field_combo.STASH_BANK_CPTRA_LOCK.cptra_lock.next = next_c;
         field_combo.STASH_BANK_CPTRA_LOCK.cptra_lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.STASH_BANK_CPTRA_LOCK.cptra_lock.value <= 1'h0;
         end else if(field_combo.STASH_BANK_CPTRA_LOCK.cptra_lock.load_next) begin

@@ -255,7 +255,7 @@ module sha256
     end
 
 
-  always @ (posedge clk or negedge reset_n) begin
+  always @ (posedge clk) begin
       if (!reset_n)
         wntz_fsm <= WNTZ_IDLE;
       else if (zeroize_reg)
@@ -264,7 +264,7 @@ module sha256
         wntz_fsm <= wntz_fsm_next;
   end
 
-  always @ (posedge clk or negedge reset_n) begin
+  always @ (posedge clk) begin
       if (!reset_n) begin
         wntz_j_reg      <= '0;
         wntz_prefix     <= '0;
@@ -290,7 +290,7 @@ module sha256
       end
   end
 
-    always @ (posedge clk or negedge reset_n) begin
+    always @ (posedge clk) begin
       if (!reset_n)
         wntz_init_reg <= 1'b0;
       else if (zeroize_reg)
@@ -304,7 +304,7 @@ module sha256
     end
   
 
-    always @ (posedge clk or negedge reset_n) begin
+    always @ (posedge clk) begin
       if (!reset_n)
         mode_reg <= '0;
       else if (zeroize_reg)
@@ -322,7 +322,7 @@ module sha256
   // All registers are positive edge triggered with asynchronous
   // active low reset. All registers have write enable.
   //----------------------------------------------------------------
-  always @ (posedge clk or negedge reset_n) begin
+  always @ (posedge clk) begin
     if (!reset_n) begin
       get_mask <= {8{32'hffff_ffff}};
     end
@@ -345,7 +345,7 @@ module sha256
   assign valid_flag = core_digest_valid & ~wntz_busy;
   assign digest_valid_reg = valid_flag & valid_flag_reg;
 
-  always @ (posedge clk or negedge reset_n)
+  always @ (posedge clk)
     begin : reg_update
       if (!reset_n) begin
         ready_flag_reg   <= '0;

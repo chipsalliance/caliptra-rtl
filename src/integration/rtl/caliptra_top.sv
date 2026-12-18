@@ -165,11 +165,8 @@ module caliptra_top
 
     //clock gating signals
     logic                       clk_gating_en   ;
-    logic                       rdc_clk_dis     ;
     logic                       clk_cg          ;
     logic                       soc_ifc_clk_cg  ;
-    logic                       rdc_clk_cg      ;
-    logic                       uc_clk_cg       ;
     logic                       soc_ifc_top_busy;
 
     logic        [2:0]          s_axi_active    ;
@@ -364,7 +361,7 @@ module caliptra_top
     crypto_state_t aes_state, aes_next_state;
     crypto_state_t ecc_state, ecc_next_state;
 
-    always_ff @(posedge clk or negedge cptra_noncore_rst_b) begin
+    always_ff @(posedge clk) begin
         if (!cptra_noncore_rst_b)
             aes_state <= CRYPTO_IDLE;
         else
@@ -382,7 +379,7 @@ module caliptra_top
 
     always_comb aes_busy_filtered = (aes_state == CRYPTO_DONE) ? aes_busy : 1'b0;
 
-    always_ff @(posedge clk or negedge cptra_noncore_rst_b) begin
+    always_ff @(posedge clk) begin
         if (!cptra_noncore_rst_b)
             ecc_state <= CRYPTO_IDLE;
         else
@@ -664,7 +661,7 @@ el2_veer_wrapper rvtop (
     .rst_l                  ( cptra_uc_rst_b),
 `endif
     .dbg_rst_l              ( cptra_pwrgood), 
-    .clk                    ( uc_clk_cg    ),
+    .clk                    ( clk          ),
     .rst_vec                ( reset_vector[31:1]),
     .nmi_int                ( nmi_int       ),
     .nmi_vec                ( nmi_vector[31:1]),
@@ -893,7 +890,7 @@ el2_veer_wrapper rvtop (
 
     // Security State value captured on a Caliptra reset deassertion
     // Security State can be unlocked by setting ss_dbg_manuf_enable or ss_soc_dbg_unlock_level[0]
-    always_ff  @(posedge clk or negedge cptra_noncore_rst_b) begin
+    always_ff  @(posedge clk) begin
         if (~cptra_noncore_rst_b) begin
             unlock_caliptra_security_state <= 1;
         end
@@ -902,7 +899,7 @@ el2_veer_wrapper rvtop (
         end
     end
 
-    always_ff @(posedge clk or negedge cptra_noncore_rst_b) begin
+    always_ff @(posedge clk) begin
         if (~cptra_noncore_rst_b) begin
             device_lifecycle_d <= DEVICE_PRODUCTION;
             device_lifecycle_f <= DEVICE_PRODUCTION;
@@ -937,7 +934,7 @@ el2_veer_wrapper rvtop (
         .mubi_o  (debug_locked_f)
     );
 
-    always_ff @(posedge clk or negedge cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if (~cptra_pwrgood) begin
             cptra_scan_mode_Latched_d <= '0;
             cptra_scan_mode_Latched_f <= '0;
@@ -971,7 +968,7 @@ el2_veer_wrapper rvtop (
 
 
     //capture incoming CSR HMAC key
-    always_ff @(posedge clk or negedge cptra_noncore_rst_b) begin
+    always_ff @(posedge clk) begin
         if (~cptra_noncore_rst_b) begin
             cptra_csr_hmac_key_reg <= '0;
         end
@@ -989,7 +986,7 @@ el2_veer_wrapper rvtop (
 //=========================================================================-
 // Clock gating instance
 //=========================================================================-
-always_ff@(posedge clk or negedge cptra_rst_b) begin
+always_ff@(posedge clk) begin
     if (!cptra_rst_b) begin
         s_axi_active <= '0;
     end
@@ -1025,12 +1022,8 @@ clk_gate cg (
     .clk_gate_en(clk_gating_en),
     .soc_ifc_top_busy(soc_ifc_top_busy),
     .cpu_halt_status(o_cpu_halt_status),
-    .rdc_clk_dis(rdc_clk_dis),
-    .rdc_clk_dis_uc (fw_update_rst_window),
     .clk_cg (clk_cg),
     .soc_ifc_clk_cg (soc_ifc_clk_cg),
-    .rdc_clk_cg (rdc_clk_cg),
-    .uc_clk_cg (uc_clk_cg),
     .generic_input_wires(generic_input_wires),
     .cptra_error_fatal(cptra_error_fatal),
     .cptra_in_debug_scan_mode(cptra_in_debug_scan_mode),
@@ -1713,7 +1706,6 @@ soc_ifc_top1
     .clk           (clk           ),
     .clk_cg        (clk_cg        ),
     .soc_ifc_clk_cg(soc_ifc_clk_cg),
-    .rdc_clk_cg    (rdc_clk_cg    ),
 
     .busy(soc_ifc_top_busy),
 
@@ -1877,7 +1869,6 @@ soc_ifc_top1
     .cold_boot(cold_boot),
     //Clock gating en
     .clk_gating_en(clk_gating_en),
-    .rdc_clk_dis(rdc_clk_dis),
     .fw_update_rst_window(fw_update_rst_window),
     //Fatal errors consolidated into struct
     .cptra_hw_fatal_errors(cptra_hw_fatal_errors),

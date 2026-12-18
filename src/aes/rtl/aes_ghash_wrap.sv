@@ -114,7 +114,7 @@ module aes_ghash_wrap import aes_pkg::*;
   // Cycle counter for debugging.
   logic [7:0] cyc_ctr_d, cyc_ctr_q;
   assign cyc_ctr_d = cyc_ctr_q + 8'd1;
-  always_ff @(posedge clk_i or negedge rst_ni) begin : cyc_ctr_reg
+  always_ff @(posedge clk_i) begin : cyc_ctr_reg
     if (!rst_ni) begin
       cyc_ctr_q <= '0;
     end else begin

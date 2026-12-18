@@ -67,7 +67,7 @@ module caliptra_prim_fifo_sync #(
 
     // module under reset flag
     logic under_rst;
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         under_rst <= 1'b1;
       end else if (under_rst) begin

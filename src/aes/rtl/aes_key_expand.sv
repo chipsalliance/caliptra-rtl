@@ -121,7 +121,7 @@ module aes_key_expand import aes_pkg::*;
       (en == SP2V_HIGH) & (out_req_o == SP2V_HIGH) & (out_ack == SP2V_HIGH);
 
   // Rcon register
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_rcon
+  always_ff @(posedge clk_i) begin : reg_rcon
     if (!rst_ni) begin
       rcon_q <= '0;
     end else if (rcon_we) begin
@@ -235,7 +235,7 @@ module aes_key_expand import aes_pkg::*;
     //    for remasking.
     // 2. Prevent glitches originating from inside the masking PRNG from propagating into the
     //    masked S-Boxes.
-    always_ff @(posedge clk_i or negedge rst_ni) begin : prd_reg
+    always_ff @(posedge clk_i) begin : prd_reg
       if (!rst_ni) begin
         prd_q <= '0;
       end else if (prd_we) begin

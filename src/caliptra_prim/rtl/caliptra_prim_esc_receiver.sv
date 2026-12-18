@@ -129,7 +129,7 @@ module caliptra_prim_esc_receiver
   // Register the escalation request to avoid potential CDC issues downstream.
   logic esc_req, esc_req_d, esc_req_q;
   assign esc_req_d = esc_req || (&timeout_cnt) || timeout_cnt_error;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       esc_req_q <= 1'b0;
     end else begin
@@ -248,7 +248,7 @@ module caliptra_prim_esc_receiver
   // Registers //
   ///////////////
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : p_regs
+  always_ff @(posedge clk_i) begin : p_regs
     if (!rst_ni) begin
       state_q <= Idle;
     end else begin

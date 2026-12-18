@@ -50,7 +50,7 @@ module ecc_pm_sequencer
   // ROM content
   //----------------------------------------------------------------
  
-    always_ff @(posedge clka or negedge reset_n) 
+    always_ff @(posedge clka) 
     begin : prog_rom
         if (!reset_n) begin
             douta <= '0;

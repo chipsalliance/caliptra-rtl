@@ -147,7 +147,7 @@ module aes_control
                       start_trigger ? count_q : count_q + 1'b1;
     assign start_trigger = (count_q == SecStartTriggerDelay[WidthCounter-1:0]) ? 1'b1 : 1'b0;
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         count_q <= '0;
       end else begin

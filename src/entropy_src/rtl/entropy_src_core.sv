@@ -499,7 +499,7 @@ module entropy_src_core
   assign zeroize = (reg2hw.entropy_src_ctrl.qe && reg2hw.entropy_src_ctrl.q) ||
                    debugUnlock_or_scan_mode_switch;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       ht_failed_q            <= '0;
       ht_failed_qq           <= '0;
@@ -1884,7 +1884,7 @@ module entropy_src_core
   end
 
   // Write the resolved value to the actual register.
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       ht_watermark_num_q <= REPCNT_HI;
     end else if (reg2hw.ht_watermark_num.qe) begin
@@ -2489,7 +2489,7 @@ module entropy_src_core
                                 !sfifo_observe_not_empty                ? 1'b1 :
                                 sfifo_observe_gate_q;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       sfifo_observe_gate_q <= 1'b1;
     end else if (zeroize) begin
@@ -3005,7 +3005,7 @@ module entropy_src_core
   assign swread_idx_d = !es_enable_fo[18] ? '0                  :
                         swread_idx_clr    ? '0                  :
                         swread_idx_incr   ? swread_idx_q + 1'b1 : swread_idx_q;
-  always_ff @(posedge clk_i or negedge rst_ni) begin : swread_idx_reg
+  always_ff @(posedge clk_i) begin : swread_idx_reg
     if (!rst_ni) begin
       swread_idx_q <= '0;
     end else if (zeroize) begin
@@ -3401,7 +3401,7 @@ module entropy_src_core
                                             0,                                      // allowed less
                                             ppspb_allowed_more))                    // allowed more
 
-  always_ff @(posedge clk_i, negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       esbit_push_bit_cnt_q                <= '0;
       esfinal_non_bypass_push_cnt_q       <= '0;
@@ -3451,7 +3451,7 @@ module entropy_src_core
     end
   end
 
-  always_ff @(posedge clk_i, negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       bsc_state_q                             <= BscStIncomplete;
       disable_cnt_q                           <= '0;

@@ -253,7 +253,7 @@ module aes_cipher_core import aes_pkg::*;
     endcase
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : state_reg
+  always_ff @(posedge clk_i) begin : state_reg
     if (!rst_ni) begin
       state_q <= '{default: '0};
     end else if (state_we == SP2V_HIGH) begin
@@ -331,7 +331,7 @@ module aes_cipher_core import aes_pkg::*;
     //    for remasking.
     // 2. Prevent glitches originating from inside the masking PRNG from propagating into the
     //    masked S-Boxes.
-    always_ff @(posedge clk_i or negedge rst_ni) begin : prd_sub_bytes_reg
+    always_ff @(posedge clk_i) begin : prd_sub_bytes_reg
       if (!rst_ni) begin
         prd_sub_bytes_q <= '0;
       end else if (state_we == SP2V_HIGH) begin
@@ -444,7 +444,7 @@ module aes_cipher_core import aes_pkg::*;
     endcase
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : key_full_reg
+  always_ff @(posedge clk_i) begin : key_full_reg
     if (!rst_ni) begin
       key_full_q <= '{default: '0};
     end else if (key_full_we == SP2V_HIGH) begin
@@ -463,7 +463,7 @@ module aes_cipher_core import aes_pkg::*;
       endcase
     end
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin : key_dec_reg
+    always_ff @(posedge clk_i) begin : key_dec_reg
       if (!rst_ni) begin
         key_dec_q <= '{default: '0};
       end else if (key_dec_we == SP2V_HIGH) begin
@@ -768,7 +768,7 @@ module aes_cipher_core import aes_pkg::*;
 
   // We need to register the collected error signal to avoid circular loops in the cipher core
   // controller related to out_valid_o and detecting errors in state_we_o and sub_bytes_out_ack.
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_sp_enc_err
+  always_ff @(posedge clk_i) begin : reg_sp_enc_err
     if (!rst_ni) begin
       sp_enc_err_q <= 1'b0;
     end else if (sp_enc_err_d) begin

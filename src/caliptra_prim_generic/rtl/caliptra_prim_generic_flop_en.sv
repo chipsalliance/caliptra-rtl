@@ -28,7 +28,7 @@ module caliptra_prim_generic_flop_en #(
     assign en = en_i;
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       q_o <= ResetValue;
     end else if (en) begin

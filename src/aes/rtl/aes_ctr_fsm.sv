@@ -103,7 +103,7 @@ module aes_ctr_fsm import aes_pkg::*;
   end
 
   // Registers
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       ctr_slice_idx_q <= '0;
       ctr_carry_q     <= '0;

@@ -90,13 +90,13 @@ module caliptra_tlul_adapter_reg
     assign addr_o  = {tl_i.a_address[RegAw-1:2], 2'b00}; // generate always word-align
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni)    outstanding_q <= 1'b0;
     else if (a_ack) outstanding_q <= 1'b1;
     else if (d_ack) outstanding_q <= 1'b0;
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       reqid_q <= '0;
       reqsz_q <= '0;
@@ -111,7 +111,7 @@ module caliptra_tlul_adapter_reg
 
   if (AccessLatency == 1) begin : gen_access_latency1
     logic wr_req_q, rd_req_q;
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         rdata_q  <= '0;
         error_q  <= 1'b0;
@@ -136,7 +136,7 @@ module caliptra_tlul_adapter_reg
     assign error = (rd_req_q || wr_req_q) ? (error_q || error_i) :
                                             error_q; // backpressure case
   end else begin : gen_access_latency0
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         rdata_q <= '0;
         error_q <= 1'b0;
@@ -181,7 +181,7 @@ module caliptra_tlul_adapter_reg
       .err_o(intg_error)
     );
     // permanently latch integrity error until reset
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         intg_error_q <= 1'b0;
       end else if (intg_error) begin

@@ -36,6 +36,16 @@
     end                                               \
   end
 
+// Register with synchronous reset.
+`define CALIPTRA_PRIM_FLOP(__d, __q, __resval = `CALIPTRA_PRIM_FLOP_RESVAL, __clk = `CALIPTRA_PRIM_FLOP_CLK, __rst_n = `CALIPTRA_PRIM_FLOP_RST) \
+  always_ff @(posedge __clk) begin                    \
+    if (!__rst_n) begin                               \
+      __q <= __resval;                                \
+    end else begin                                    \
+      __q <= __d;                                     \
+    end                                               \
+  end
+
 ///////////////////////////
 // Macro for Sparse FSMs //
 ///////////////////////////
@@ -69,7 +79,7 @@
       .state_i ( ``__name``_d ),                      \
       .state_o (         )                            \
     );                                                \
-    `CALIPTRA_PRIM_FLOP_A(``__name``_d, __q, __resval, __clk, __rst_n)  \
+    `CALIPTRA_PRIM_FLOP(``__name``_d, __q, __resval, __clk, __rst_n)  \
     `CALIPTRA_ASSERT(``__name``_A, __q === ``__name``.state_o, __clk, !(__rst_n)) \
   `else                                               \
     caliptra_prim_sparse_fsm_flop #(                  \

@@ -332,7 +332,6 @@ module soc_ifc_tb
              .clk(clk_tb),
              .clk_cg(clk_tb),
              .soc_ifc_clk_cg(clk_tb),
-             .rdc_clk_cg(clk_tb),
 
              .cptra_pwrgood(cptra_pwrgood_tb),
              .cptra_rst_b(cptra_rst_b_tb),
@@ -480,7 +479,6 @@ module soc_ifc_tb
              .cptra_noncore_rst_b(cptra_noncore_rst_b_tb),
              .cptra_uc_rst_b(cptra_uc_rst_b_tb),
              .clk_gating_en(),
-             .rdc_clk_dis(),
              .fw_update_rst_window(),
 
              .cptra_hw_fatal_errors(cptra_hw_fatal_errors_tb),

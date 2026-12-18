@@ -101,7 +101,7 @@ module caliptra_tlul_sram_byte import caliptra_tlul_pkg::*; #(
     logic rdback_wait;
     state_e state_d, state_q;
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         state_q <= StPassThru;
       end else begin

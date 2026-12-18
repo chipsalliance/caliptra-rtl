@@ -455,7 +455,7 @@ module aes_cipher_control_fsm import aes_pkg::*;
   `CALIPTRA_PRIM_FLOP_SPARSE_FSM(u_state_regs, aes_cipher_ctrl_ns,
       aes_cipher_ctrl_cs, aes_cipher_ctrl_e, CIPHER_CTRL_IDLE)
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_fsm
+  always_ff @(posedge clk_i) begin : reg_fsm
     if (!rst_ni) begin
       prng_reseed_done_q <= 1'b0;
       rnd_ctr_q          <= '0;
@@ -470,7 +470,7 @@ module aes_cipher_control_fsm import aes_pkg::*;
   assign rnd_ctr_o = rnd_ctr_q;
 
   if (SecSBoxImpl == SBoxImplDom) begin : gen_cyc_ctr
-    always_ff @(posedge clk_i or negedge rst_ni) begin : reg_cyc_ctr
+    always_ff @(posedge clk_i) begin : reg_cyc_ctr
       if (!rst_ni) begin
         cyc_ctr_q <= 3'd0;
       end else begin

@@ -187,7 +187,7 @@ end
 
 // Saturating write counters -- reset on hard reset, cleared on flush/debug unlock,
 // persist across warm/fw update resets
-always_ff @(posedge clk or negedge cptra_pwrgood) begin
+always_ff @(posedge clk) begin
     if (~cptra_pwrgood) begin
         write_count_fmc_cdi <= '0;
         write_count_fmc_ecdsa <= '0;
@@ -214,7 +214,7 @@ end
 // SW clear is blocked when lock bits are set, and clear is held while writes complete.
 generate
     for (genvar g_entry = 0; g_entry < KV_NUM_KEYS; g_entry++) begin
-        always_ff@(posedge clk or negedge rst_b) begin
+        always_ff@(posedge clk) begin
             if(~rst_b) begin
                 key_entry_clear[g_entry] <= '0;
             end
@@ -333,7 +333,7 @@ end
 mubi4_t boot_flow_fmc_d;
 mubi4_t boot_flow_rt_d;
 logic enter_fmc, enter_rt;
-always_ff@(posedge clk or negedge core_only_rst_b) begin
+always_ff@(posedge clk) begin
     if (~core_only_rst_b) begin
         boot_flow_fmc_d <= MuBi4False;
         boot_flow_rt_d <= MuBi4False;

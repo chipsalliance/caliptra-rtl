@@ -45,7 +45,7 @@ module entropy_src_markov_ht #(
   logic                toggle_q, toggle_d;
   logic [RngBusWidth-1:0] prev_sample_q, prev_sample_d;
 
-  always_ff @(posedge clk_i or negedge rst_ni)
+  always_ff @(posedge clk_i)
     if (!rst_ni) begin
       toggle_q         <= '0;
       prev_sample_q    <= '0;

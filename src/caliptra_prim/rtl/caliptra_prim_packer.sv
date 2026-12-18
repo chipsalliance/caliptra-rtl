@@ -91,7 +91,7 @@ module caliptra_prim_packer #(
       endcase
     end
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         pos_q <= '0;
       end else if (clr_state) begin
@@ -215,7 +215,7 @@ module caliptra_prim_packer #(
   end
 
   // Store the data temporary if it doesn't exceed OutW
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       stored_data <= '0;
       stored_mask <= '0;
@@ -236,7 +236,7 @@ module caliptra_prim_packer #(
   } flush_st_e;
   flush_st_e flush_st, flush_st_next;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       flush_st <= FlushIdle;
     end else if (clr_i) begin

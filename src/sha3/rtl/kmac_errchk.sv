@@ -244,7 +244,7 @@ module kmac_errchk
 
   // sw_cmd_o latch
   // To reduce the command path delay, sw_cmd is latched here
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni)           sw_cmd_o <= CmdNone;
     else if (zeroize_i)    sw_cmd_o <= CmdNone;
     else if (!block_swcmd) sw_cmd_o <= sw_cmd_i;
@@ -279,7 +279,7 @@ module kmac_errchk
 
   if (EnMasking) begin : g_entropy_chk
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni)              cfg_entropy_ready <= 1'b 0;
       else if (err_processed_i) cfg_entropy_ready <= 1'b 0;
       else if (entropy_ready_pulse_i && st == StIdle) begin

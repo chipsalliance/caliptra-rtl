@@ -114,7 +114,7 @@ module caliptra_prim_sync_reqack #(
     );
 
     // Registers
-    always_ff @(posedge clk_src_i or negedge rst_src_ni) begin
+    always_ff @(posedge clk_src_i) begin
       if (!rst_src_ni) begin
         src_fsm_q <= LoSt;
       end else begin
@@ -167,7 +167,7 @@ module caliptra_prim_sync_reqack #(
     );
 
     // Registers
-    always_ff @(posedge clk_dst_i or negedge rst_dst_ni) begin
+    always_ff @(posedge clk_dst_i) begin
       if (!rst_dst_ni) begin
         dst_fsm_q <= LoSt;
       end else begin
@@ -307,7 +307,7 @@ module caliptra_prim_sync_reqack #(
     end
 
     // Registers
-    always_ff @(posedge clk_src_i or negedge rst_src_ni) begin
+    always_ff @(posedge clk_src_i) begin
       if (!rst_src_ni) begin
         src_fsm_cs <= EVEN;
         src_req_q  <= 1'b0;
@@ -316,7 +316,7 @@ module caliptra_prim_sync_reqack #(
         src_req_q  <= src_req_d;
       end
     end
-    always_ff @(posedge clk_dst_i or negedge rst_dst_ni) begin
+    always_ff @(posedge clk_dst_i) begin
       if (!rst_dst_ni) begin
         dst_fsm_cs <= EVEN;
         dst_ack_q  <= 1'b0;
@@ -339,7 +339,7 @@ module caliptra_prim_sync_reqack #(
     assign effective_rst_n = rst_src_ni && rst_dst_ni;
 
     logic chk_flag;
-    always_ff @(posedge clk_src_i or negedge effective_rst_n) begin
+    always_ff @(posedge clk_src_i) begin
       if (!effective_rst_n) begin
         chk_flag <= '0;
       end else if (src_req_i && !chk_flag) begin
@@ -373,7 +373,7 @@ module caliptra_prim_sync_reqack #(
     // The code below instead tries to use asynchronous flags to determine when and if
     // the two domains are properly reset.
     logic src_reset_flag;
-    always_ff @(posedge clk_src_i or negedge rst_src_ni) begin
+    always_ff @(posedge clk_src_i) begin
       if (!rst_src_ni) begin
         src_reset_flag <= '0;
       end else if(src_req_i) begin
@@ -382,7 +382,7 @@ module caliptra_prim_sync_reqack #(
     end
 
     logic dst_reset_flag;
-    always_ff @(posedge clk_dst_i or negedge rst_dst_ni) begin
+    always_ff @(posedge clk_dst_i) begin
       if (!rst_dst_ni) begin
         dst_reset_flag <= '0;
       end else if (dst_req_o) begin

@@ -67,11 +67,11 @@ The following figure shows the state transitions and associated actions in Calip
 
 The Boot FSM first waits for the SoC to assert cptra\_pwrgood and de-assert cptra\_rst\_b. In the BOOT\_FUSE state, Caliptra signals to the SoC that it is ready for fuses. After the SoC is done writing fuses, it sets the fuse done register and the FSM advances to BOOT\_DONE.
 
-Once in the BOOT\_DONE state, Caliptra de-asserts resets through a two flip-flop synchronizer.
+Once in the BOOT\_DONE state, Caliptra de-asserts the internal resets from a flop on the next clock.
 
 ### FW update reset (Impactless FW update)
 
-When a firmware update is initiated, Runtime FW writes to fw\_update\_reset register to trigger the FW update reset. When this register is written, only the RISC-V core is reset using cptra\_uc\_rst\_b pin and all AHB targets are still active. All registers within the targets and ICCM/DCCM memories are intact after the reset. Reset is deasserted synchronously after a programmable number of cycles; the minimum allowed number of wait cycles is 5, which is also the default configured value. Reset de-assertion is done through a two flip-flop synchronizer. Since ICCM is locked during runtime, the boot FSM unlocks it when the RISC-V reset is asserted. Following FW update reset deassertion, normal boot flow updates the ICCM with the new FW from the mailbox SRAM.
+When a firmware update is initiated, Runtime FW writes to fw\_update\_reset register to trigger the FW update reset. When this register is written, only the RISC-V core is reset using cptra\_uc\_rst\_b pin and all AHB targets are still active. All registers within the targets and ICCM/DCCM memories are intact after the reset. Reset is deasserted synchronously after a programmable number of cycles; the minimum allowed number of wait cycles is 5, which is also the default configured value. Since ICCM is locked during runtime, the boot FSM unlocks it when the RISC-V reset is asserted. Following FW update reset deassertion, normal boot flow updates the ICCM with the new FW from the mailbox SRAM.
 
 Impactless firmware updates may be initiated by writing to the fw\_update\_reset register after Caliptra comes out of global reset and enters the BOOT\_DONE state. In the BOOT\_FWRST state, only the reset to the RISC-V core is asserted and the wait timer is initialized. After the timer expires, the FSM advances from the BOOT\_WAIT to BOOT\_DONE state where the reset is deasserted and ICCM is unlocked.
 
@@ -369,14 +369,14 @@ Note: When entering debug or scan mode, all crypto engines are zeroized. Before 
 
 Caliptra provides a clock gating feature that turns off clocks when the microcontroller is halted. Clock gating is disabled by default, but can be globally enabled via the [CPTRA_CLK_GATING_EN](https://chipsalliance.github.io/caliptra-rtl/main/external-regs/?p=caliptra_top_reg.generic_and_fuse_reg.CPTRA_CLK_GATING_EN) register.
 
-When enabled, halting the microcontroller turns off clocks to all of the cryptographic subsystem, the vaults (key vault, PCR vault, and data vault), mailbox SRAM, SoC interface, and peripherals subsystem. The Watchdog timer and SoC registers run on the gated RDC clock. The RV core implements its own clock gating mechanism. Halting the core automatically turns off its clock.
+When enabled, halting the microcontroller turns off clocks to all of the cryptographic subsystem, the vaults (key vault, PCR vault, and data vault), mailbox SRAM, SoC interface, and peripherals subsystem. The Watchdog timer and SoC registers run on the ungated clock. The RV core implements its own clock gating mechanism. Halting the core automatically turns off its clock.
 
-There are a total of 4 clocks in Caliptra: ungated clock, gated clock, gated RDC clock, and gated SoC IFC clock. The following table shows the different modules and their designated clocks.
+There are a total of 3 clocks in Caliptra: ungated clock, gated clock, and gated SoC IFC clock. The following table shows the different modules and their designated clocks.
 
 | Module                | Clock                                   |
 | :-------------------- | :-------------------------------------- |
 | RV core               | Clk                                     |
-| SOC IFC               | Clk; clk_cg; rdc_clk_cg; soc_ifc_clk_cg |
+| SOC IFC               | Clk; clk_cg; soc_ifc_clk_cg             |
 | Crypto subsystem      | Clk_cg                                  |
 | Vaults                | Clk_cg                                  |
 | Peripherals subsystem | Clk_cg                                  |
@@ -415,7 +415,7 @@ The following applies to the clock gating feature:
 
 * The core should only be halted after all pending vault writes are done and cryptographic operations are complete.
 * While the core is halted, any AXI transaction wakes up the SoC interface clock and leaves all other clocks disabled. If the core is still halted when the AXI transactions are done, the SoC interface clock is returned to a disabled state. .
-* The RDC clock is similar to an ungated clock and is only disabled when a reset event occurs. This avoids metastability on flops. The RDC clock operates independently of core halt status.
+* The gated clocks are forced on while cptra\_noncore\_rst\_b is asserted, so reset completes on gated logic.
 
 
 ### Timing information

@@ -85,7 +85,7 @@ module caliptra_prim_edn_req
 
     // do not check until we have received at least the first entry
     logic chk_rep;
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         chk_rep <= '0;
       end else if (word_ack) begin
@@ -99,7 +99,7 @@ module caliptra_prim_edn_req
     assign err_d = (req_i && ack_o)                                  ? 1'b0 : // clear
                    (chk_rep && word_ack && word_data == word_data_q) ? 1'b1 : // set
                                                                        err_q; // keep
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         err_q <= 1'b0;
       end else begin
@@ -139,7 +139,7 @@ module caliptra_prim_edn_req
   assign fips_d = (req_i && ack_o) ? 1'b1               : // clear
                   (word_ack)       ? fips_q & word_fips : // accumulate
                                      fips_q;              // keep
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       fips_q <= 1'b1;
     end else begin
@@ -185,7 +185,7 @@ module caliptra_prim_edn_req
     logic reset_counter;
     logic enable_counter;
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) latency_counter <= '0;
       else if (reset_counter) latency_counter <= '0;
       else if (enable_counter) latency_counter <= latency_counter + 1'b1;

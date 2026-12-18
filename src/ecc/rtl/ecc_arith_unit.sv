@@ -170,7 +170,7 @@ module ecc_arith_unit
     // Register updates
     // 
     //----------------------------------------------------------------
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin :reg_update
         if (!reset_n) begin
             reg_dinb_r      <= '0;
