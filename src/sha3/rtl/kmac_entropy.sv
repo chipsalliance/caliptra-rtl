@@ -238,7 +238,7 @@ module kmac_entropy
   // For latching (`wait_timer_limit_i` != 0) during last `timer_update`
   // See #16716
   logic non_zero_wait_timer_limit;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       non_zero_wait_timer_limit <= '0;
     end else if (timer_update) begin
@@ -247,7 +247,7 @@ module kmac_entropy
   end
 
   logic [TimerPrescalerW-1:0] wait_timer_prescaler_d;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       wait_timer_prescaler_d <= '0;
     end else if (timer_update) begin
@@ -256,7 +256,7 @@ module kmac_entropy
   end
 
   // Timers ===================================================================
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       timer_value <= '0;
     end else if (timer_update) begin
@@ -270,7 +270,7 @@ module kmac_entropy
 
   assign timer_limit = TimerW'(wait_timer_limit_i);
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       timer_expired <= 1'b 0;
     end else if (timer_update) begin
@@ -281,7 +281,7 @@ module kmac_entropy
   end
 
   // Prescaler
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       prescaler_cnt <= '0;
     end else if (timer_update) begin
@@ -301,7 +301,7 @@ module kmac_entropy
   logic threshold_hit_q, threshold_hit_clr; // latched hit
 
   logic hash_progress_d, hash_progress_q;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) hash_progress_q <= 1'b 0;
     else         hash_progress_q <= hash_progress_d;
   end
@@ -337,13 +337,13 @@ module kmac_entropy
 
   assign threshold_hit = |hash_threshold_i && (hash_threshold_i <= hash_cnt_o);
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni)                threshold_hit_q <= 1'b 0;
     else if (threshold_hit_clr) threshold_hit_q <= 1'b 0;
     else if (threshold_hit)     threshold_hit_q <= 1'b 1;
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni)         mode_q <= EntropyModeNone;
     else if (mode_latch) mode_q <= mode_i;
   end
@@ -388,7 +388,7 @@ module kmac_entropy
 
   // Buffer stage to prevent glitches happening inside the PRNG primitive from
   // propagating into the masked processing core.
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       rand_data_q <= RndCnstBufferLfsrSeed;
     end else if (data_update || msg_mask_en_i) begin
@@ -404,7 +404,7 @@ module kmac_entropy
   // Auxiliary randomness =====================================================
   assign aux_rand_d = aux_update ? rand_data_q[EntropyOutputW - 1] :
                                    aux_rand_q;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       aux_rand_q <= '0;
     end else begin
@@ -419,7 +419,7 @@ module kmac_entropy
       aux_update ? rand_data_q[EntropyOutputW - 2 -: 4] : // refresh
                    {1'b0, prng_en_rand_q[3:1]};           // shift out
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       prng_en_rand_q <= '0;
     end else begin
@@ -434,7 +434,7 @@ module kmac_entropy
   assign rand_aux_o = aux_rand_q;
 
   // entropy valid
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       rand_valid_o <= 1'b 0;
     end else if (rand_valid_set) begin
@@ -465,7 +465,7 @@ module kmac_entropy
   // incoming entropy is simply dropped.
   assign entropy_req_o      = entropy_req | entropy_req_hold_q;
   assign entropy_req_hold_d = (entropy_req_hold_q | entropy_req) & ~entropy_ack_i;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       entropy_req_hold_q <= '0;
     end else begin

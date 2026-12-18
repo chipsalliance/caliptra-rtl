@@ -112,7 +112,7 @@ module caliptra_tlul_socket_1n #(
   assign  accept_t_req = tl_t_o.a_valid & tl_t_i.a_ready;
   assign  accept_t_rsp = tl_t_i.d_valid & tl_t_o.d_ready;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       num_req_outstanding <= '0;
       dev_select_outstanding <= '0;

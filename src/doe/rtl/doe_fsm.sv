@@ -128,7 +128,7 @@ logic arc_DOE_WRITE_DOE_DONE;
 //to remain in IDLE until next DOE_CMD is issued. To avoid other arcs moving the fsm
 //to other states, extending zeroize to a level so we can keep the fsm in IDLE. When the
 //next command is issued, this extended signal is reset and fsm advances.
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
     if (~rst_b) begin
         zeroize_reg <= 0;
     end
@@ -297,7 +297,7 @@ always_comb src_write_data = running_uds ? obf_uds_seed[block_offset[UDS_BLOCK_O
 // Sparse FSM flop for glitch hardening (invalid encoding -> DOE_ERROR)
 `CALIPTRA_PRIM_FLOP_SPARSE_FSM(u_doe_state_regs, kv_doe_fsm_ns, kv_doe_fsm_ps, kv_doe_fsm_state_e, DOE_IDLE, clk, rst_b, 0)
 
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
     if (~rst_b) begin
         dest_write_offset <= '0;
         block_offset <= '0;
@@ -318,7 +318,7 @@ end
 //sticky flops for locking UDS/FE/HEK flow after execution
 // Only set by actual flow completion -- doe_cmd_lock is handled separately
 // via swwel on CMD/CMD_EXT to avoid falsely reporting flows as done.
-always_ff @(posedge clk or negedge hard_rst_b) begin
+always_ff @(posedge clk) begin
     if (~hard_rst_b) begin
         lock_uds_flow <= '0;
         lock_fe_flow <= '0;

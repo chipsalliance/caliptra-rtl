@@ -222,7 +222,7 @@ module sha512
   // All registers are positive edge triggered with asynchronous
   // active low reset. All registers have write enable.
   //----------------------------------------------------------------
-  always @ (posedge clk or negedge reset_n) begin : reg_update
+  always @ (posedge clk) begin : reg_update
     if (!reset_n) begin
       core_ready_q         <= '0;
       digest_reg           <= '0;

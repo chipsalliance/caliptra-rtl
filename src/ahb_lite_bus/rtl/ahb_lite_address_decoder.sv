@@ -104,7 +104,7 @@ module ahb_lite_address_decoder #(
     endgenerate
 
     // Pulse during address phase indicating an access was attempted to a disabled responder
-    always @(posedge hclk or negedge hreset_n) begin
+    always @(posedge hclk) begin
         if (!hreset_n)
             access_blocked_o <= '0;
         else if (|htrans_q && hinitiator_ready_int_q && |hsel_blocked)
@@ -113,7 +113,7 @@ module ahb_lite_address_decoder #(
             access_blocked_o <= '0;
     end
 
-    always @(posedge hclk or negedge hreset_n) begin
+    always @(posedge hclk) begin
         if (!hreset_n)
             pending_hsel    <= '0;
         else if (|htrans_q && hinitiator_ready_int_q)
@@ -128,14 +128,14 @@ module ahb_lite_address_decoder #(
         hresp_error = htrans_q inside {AHB_XFER_NONSEQ, AHB_XFER_SEQ} && hinitiator_ready_int_q && ~|hsel_o_int;
     end
 
-    always @(posedge hclk or negedge hreset_n) begin
+    always @(posedge hclk) begin
         if (!hreset_n)
             hinitiator_ready_default <= 1'b1;
         else
             hinitiator_ready_default <= !hresp_error;
     end
 
-    always @(posedge hclk or negedge hreset_n) begin
+    always @(posedge hclk) begin
         if (!hreset_n)
             hresp_error_r <= 1'b0;
         else if (hresp_error)

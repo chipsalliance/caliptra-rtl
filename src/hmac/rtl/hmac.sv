@@ -198,7 +198,7 @@ module hmac
   // All registers are positive edge triggered with asynchronous
   // active low reset. All registers have write enable.
   //----------------------------------------------------------------
-  always @ (posedge clk or negedge reset_n)
+  always @ (posedge clk)
     begin : reg_update
       if (!reset_n)
         begin
@@ -431,7 +431,7 @@ always_comb orphan_next_error = hwif_out.HMAC512_CTRL.NEXT.value & ~hwif_out.HMA
 // sticky until zeroize). Keep it for the interrupt status bit only.
 always_comb error_flag = key_zero_error | key_mode_error | (kv_key_error == KV_RD_LEN_MISMATCH);
 
-always_ff @(posedge clk or negedge reset_n) 
+always_ff @(posedge clk) 
 begin : error_detection
     if(!reset_n) begin
       error_flag_reg <= 1'b0;
@@ -465,7 +465,7 @@ always_comb orphan_next_error_edge = orphan_next_error & (!orphan_next_error_reg
 
 // Tracks an operation that has accepted a command but not produced its
 // final tag yet. Cleared by the final tag or zeroize.
-always_ff @(posedge clk or negedge reset_n)
+always_ff @(posedge clk)
 begin : op_active_tracker
     if (!reset_n)
       op_active <= 1'b0;

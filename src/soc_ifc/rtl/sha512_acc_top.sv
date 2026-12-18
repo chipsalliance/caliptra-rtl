@@ -185,7 +185,7 @@ module sha512_acc_top
 always_comb core_ready_q = core_ready & ~(init_reg | next_reg);
 always_comb core_digest_valid_q = core_digest_valid & ~(init_reg | next_reg);
 //registers for sha core controls
-  always_ff @(posedge clk or negedge rst_b) begin : sha_regs
+  always_ff @(posedge clk) begin : sha_regs
     if (!rst_b) begin
       digest_reg <= '0;
       digest_valid_reg <= '0;
@@ -275,7 +275,7 @@ always_comb core_digest_valid_q = core_digest_valid & ~(init_reg | next_reg);
   // Sparse FSM flop for glitch hardening (invalid encoding -> SHA_ERROR)
   `CALIPTRA_PRIM_FLOP_SPARSE_FSM(u_sha_state_regs, sha_fsm_ns, sha_fsm_ps, sha_fsm_state_e, SHA_IDLE, clk, rst_b, 0)
 
-  always_ff @(posedge clk or negedge rst_b) begin : api_regs
+  always_ff @(posedge clk) begin : api_regs
     if (~rst_b) begin
       soc_has_lock  <= '0;
       block_wptr    <= '0;

@@ -322,7 +322,7 @@ module ecc_dsa_ctrl
     end
 
     //there is a clk cycle memory read delay between hw_privkey_we and read_reg
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : ecc_kv_reg
         if (!reset_n) begin
             privkey_we_reg       <= '0;
@@ -463,7 +463,7 @@ module ecc_dsa_ctrl
     end
 
     //transformed msg into modulo q 
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : reduced_msg
         if (!reset_n)
             msg_reduced_reg <= '0;
@@ -564,7 +564,7 @@ module ecc_dsa_ctrl
     //
     // update the internal registers and their wr_en
     //----------------------------------------------------------------
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : SCALAR_REG
         if(!reset_n) begin
             scalar_G_reg <= '0;
@@ -670,7 +670,7 @@ module ecc_dsa_ctrl
     end // write_to_pm_core
 
     // Set the input scalar for scalar_blinding module
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : scalar_sca_ctrl
         if(!reset_n) begin
             scalar_in_reg <= '0;
@@ -694,7 +694,7 @@ module ecc_dsa_ctrl
     //
     // bound check for different input/output registers.
     //----------------------------------------------------------------   
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : pk_chk
         if(!reset_n) begin
             pk_chk_reg <= '0;
@@ -709,7 +709,7 @@ module ecc_dsa_ctrl
         end
     end // pk_chk
 
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : error_detection
         if(!reset_n)
             error_flag_reg <= 1'b0;
@@ -764,7 +764,7 @@ module ecc_dsa_ctrl
     always_comb verify_r_reduced = (read_reg >= GROUP_ORDER) ? (read_reg - GROUP_ORDER) : read_reg;
     always_comb ecc_verify_res_match = (verify_r_reduced == r_reg) & (|r_reg);
 
-    always_ff @(posedge clk or negedge reset_n)
+    always_ff @(posedge clk)
     begin : ecc_verify_result
         if (!reset_n)
             ecc_verify_pass_reg <= 1'b0;
@@ -781,7 +781,7 @@ module ecc_dsa_ctrl
     // perform different operations.
     // Active low and async reset.
     //----------------------------------------------------------------
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : ECDSA_FSM
         if(!reset_n) begin
             prog_cntr           <= ECC_RESET;
@@ -929,7 +929,7 @@ module ecc_dsa_ctrl
     end // ECDSA_FSM
 
     // Generate a pulse to trig the interupt after finishing the operation
-    always_ff @(posedge clk or negedge reset_n)
+    always_ff @(posedge clk)
         if (!reset_n)
             ecc_status_done_d <= 1'b0;
         else if (zeroize_reg)
@@ -944,7 +944,7 @@ module ecc_dsa_ctrl
     // clears every secret-bearing register before the next operation starts.
     always_comb ecc_zeroize_req_set = ecc_valid_reg | error_flag | error_flag_reg | pcr_sign_mode;
 
-    always_ff @(posedge clk or negedge reset_n)
+    always_ff @(posedge clk)
     begin : ecc_zeroize_req_flag
         if (!reset_n)
             ecc_zeroize_req <= 1'b0;
@@ -1093,7 +1093,7 @@ always_comb busy_o = ~ecc_idle | ~kv_write_ready | ~kv_seed_ready | ~kv_privkey_
     // Independent of kv_key_data_present: once PCR_SIGN has loaded the KV slot 7 key, HW must
     // clear PRIVKEY_IN on the cycle after the operation completes or an error is flagged
     logic pcr_key_loaded;
-    always_ff @(posedge clk or negedge reset_n)
+    always_ff @(posedge clk)
         if (!reset_n)           pcr_key_loaded <= 1'b0;
         else if (zeroize_reg)   pcr_key_loaded <= 1'b0;
         else if (pcr_sign_mode) pcr_key_loaded <= 1'b1;

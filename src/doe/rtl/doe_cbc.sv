@@ -169,7 +169,7 @@ module doe_cbc
   // All registers are positive edge triggered with asynchronous
   // active low reset.
   //----------------------------------------------------------------
-  always @ (posedge clk or negedge reset_n) begin : reg_update
+  always @ (posedge clk) begin : reg_update
       if (!reset_n) begin
           block_reg <= '0;
           ready_reg <= '0;

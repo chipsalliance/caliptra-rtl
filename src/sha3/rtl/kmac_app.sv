@@ -224,7 +224,7 @@ module kmac_app
 
   // The service rejected error only occurs for the full KMAC configuration.
   if (EnFullKmac) begin : gen_service_rejected_error
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni)                         service_rejected_error <= 1'b 0;
       else if (service_rejected_error_set) service_rejected_error <= 1'b 1;
       else if (service_rejected_error_clr) service_rejected_error <= 1'b 0;
@@ -269,7 +269,7 @@ module kmac_app
   end // aiways_comb
 
   // app_id latch
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) app_id <= AppIdxW'(0) ; // Do not select any
     else if (clr_appid) app_id <= AppIdxW'(0);
     else if (set_appid) app_id <= app_id_d;
@@ -316,7 +316,7 @@ module kmac_app
   assign app_id_d = AppIdxW'(arb_idx);
   assign arb_ready = set_appid;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) fsm_digest_done_q <= 1'b 0;
     else         fsm_digest_done_q <= fsm_digest_done_d;
   end
@@ -650,7 +650,7 @@ module kmac_app
       // Remoing it to avoid lint errors.
   assign err_during_sw_q = '0;
 `else
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       err_during_sw_q <= 1'b0;
     end else begin
@@ -961,7 +961,7 @@ module kmac_app
 
   // KMAC en / SHA3 mode / Strength
   //  by default, it uses reg cfg. When app intf reqs come, it uses AppCfg.
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       sha3_mode_o       <= ot_sha3_pkg::Sha3;
       keccak_strength_o <= ot_sha3_pkg::L256;
@@ -980,7 +980,7 @@ module kmac_app
   end
 
   if (EnFullKmac) begin : gen_kmac_en_oup
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         kmac_en_o <= 1'b 0;
       end else if (clr_appid) begin

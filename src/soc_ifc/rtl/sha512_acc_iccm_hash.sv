@@ -126,7 +126,7 @@ always_comb iccm_mode_block_we = iccm_mode & iccm_hash_dv_i & ~block_full;
 // ICCM mode done flag: sticky until iccm_unlock re-enables measurement.
 // Prevents re-trigger of iccm_mode after hash completes.
 // Set when the full extend sequence (PCR4 + PCR5) is complete.
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
   if (!rst_b)
     iccm_mode_done <= 1'b0;
   else if (iccm_unlock_i)
@@ -138,7 +138,7 @@ end
 // ICCM armed: sticky, set on the first ICCM write the snoop sees, or on
 // iccm_lock_i for the zero-length case. Cleared by iccm_unlock_i (fired
 // by the boot FSM on fw_update_reset).
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
   if (!rst_b)
     iccm_armed <= 1'b0;
   else if (iccm_unlock_i)
@@ -148,7 +148,7 @@ always_ff @(posedge clk or negedge rst_b) begin
 end
 
 // ICCM byte counter: tracks total bytes written for SHA padding
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
   if (!rst_b)
     iccm_num_bytes_wr <= '0;
   else if (iccm_unlock_i)
@@ -165,7 +165,7 @@ end
 //----------------------------------------------------------------
 
 // Digest holding register: latched before sha512_core is reused for extend
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
   if (!rst_b)
     iccm_digest_hold <= '0;
   else if (extend_fsm_ps == EXTEND_SAVE_DIGEST) begin
@@ -175,7 +175,7 @@ always_ff @(posedge clk or negedge rst_b) begin
 end
 
 // Extend FSM state register
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
   if (!rst_b)
     extend_fsm_ps <= EXTEND_IDLE;
   else if (iccm_unlock_i)
@@ -185,7 +185,7 @@ always_ff @(posedge clk or negedge rst_b) begin
 end
 
 // Dword counter for PCR reads and block_reg loading
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
   if (!rst_b)
     extend_rd_dword_ctr <= '0;
   else if (extend_fsm_ps == EXTEND_READ_PCR4 || extend_fsm_ps == EXTEND_READ_PCR5)
@@ -195,7 +195,7 @@ always_ff @(posedge clk or negedge rst_b) begin
 end
 
 // PCR read data capture: store read response into extend_pcr_data
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
   if (!rst_b)
     extend_pcr_data <= '0;
   else if ((extend_fsm_ps == EXTEND_READ_PCR4 || extend_fsm_ps == EXTEND_READ_PCR5) &&

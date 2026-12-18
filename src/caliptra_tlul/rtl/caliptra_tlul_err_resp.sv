@@ -30,7 +30,7 @@ module caliptra_tlul_err_resp (
     .tl_o(tl_h_o)
   );
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       err_rsp_pending <= 1'b0;
       err_source      <= {TL_AIW{1'b0}};

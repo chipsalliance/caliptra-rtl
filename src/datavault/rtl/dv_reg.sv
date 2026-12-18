@@ -246,7 +246,7 @@ module dv_reg (
             field_combo.StickyDataVaultCtrl[i0].lock_entry.next = next_c;
             field_combo.StickyDataVaultCtrl[i0].lock_entry.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.hard_reset_b) begin
                 field_storage.StickyDataVaultCtrl[i0].lock_entry.value <= 1'h0;
             end else if(field_combo.StickyDataVaultCtrl[i0].lock_entry.load_next) begin
@@ -270,7 +270,7 @@ module dv_reg (
                 field_combo.STICKY_DATA_VAULT_ENTRY[i0][i1].data.next = next_c;
                 field_combo.STICKY_DATA_VAULT_ENTRY[i0][i1].data.load_next = load_next_c;
             end
-            always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+            always_ff @(posedge clk) begin
                 if(~hwif_in.hard_reset_b) begin
                     field_storage.STICKY_DATA_VAULT_ENTRY[i0][i1].data.value <= 32'h0;
                 end else if(field_combo.STICKY_DATA_VAULT_ENTRY[i0][i1].data.load_next) begin
@@ -293,7 +293,7 @@ module dv_reg (
             field_combo.DataVaultCtrl[i0].lock_entry.next = next_c;
             field_combo.DataVaultCtrl[i0].lock_entry.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.core_only_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.core_only_rst_b) begin
                 field_storage.DataVaultCtrl[i0].lock_entry.value <= 1'h0;
             end else if(field_combo.DataVaultCtrl[i0].lock_entry.load_next) begin
@@ -317,7 +317,7 @@ module dv_reg (
                 field_combo.DATA_VAULT_ENTRY[i0][i1].data.next = next_c;
                 field_combo.DATA_VAULT_ENTRY[i0][i1].data.load_next = load_next_c;
             end
-            always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+            always_ff @(posedge clk) begin
                 if(~hwif_in.hard_reset_b) begin
                     field_storage.DATA_VAULT_ENTRY[i0][i1].data.value <= 32'h0;
                 end else if(field_combo.DATA_VAULT_ENTRY[i0][i1].data.load_next) begin
@@ -340,7 +340,7 @@ module dv_reg (
             field_combo.LockableScratchRegCtrl[i0].lock_entry.next = next_c;
             field_combo.LockableScratchRegCtrl[i0].lock_entry.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.core_only_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.core_only_rst_b) begin
                 field_storage.LockableScratchRegCtrl[i0].lock_entry.value <= 1'h0;
             end else if(field_combo.LockableScratchRegCtrl[i0].lock_entry.load_next) begin
@@ -363,7 +363,7 @@ module dv_reg (
             field_combo.LockableScratchReg[i0].data.next = next_c;
             field_combo.LockableScratchReg[i0].data.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.hard_reset_b) begin
                 field_storage.LockableScratchReg[i0].data.value <= 32'h0;
             end else if(field_combo.LockableScratchReg[i0].data.load_next) begin
@@ -385,7 +385,7 @@ module dv_reg (
             field_combo.NonStickyGenericScratchReg[i0].data.next = next_c;
             field_combo.NonStickyGenericScratchReg[i0].data.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.NonStickyGenericScratchReg[i0].data.value <= 32'h0;
             end else if(field_combo.NonStickyGenericScratchReg[i0].data.load_next) begin
@@ -407,7 +407,7 @@ module dv_reg (
             field_combo.StickyLockableScratchRegCtrl[i0].lock_entry.next = next_c;
             field_combo.StickyLockableScratchRegCtrl[i0].lock_entry.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.hard_reset_b) begin
                 field_storage.StickyLockableScratchRegCtrl[i0].lock_entry.value <= 1'h0;
             end else if(field_combo.StickyLockableScratchRegCtrl[i0].lock_entry.load_next) begin
@@ -430,7 +430,7 @@ module dv_reg (
             field_combo.StickyLockableScratchReg[i0].data.next = next_c;
             field_combo.StickyLockableScratchReg[i0].data.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.hard_reset_b) begin
                 field_storage.StickyLockableScratchReg[i0].data.value <= 32'h0;
             end else if(field_combo.StickyLockableScratchReg[i0].data.load_next) begin

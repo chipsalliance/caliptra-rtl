@@ -410,7 +410,7 @@ module keccak_round
   assign dom_out_low_d = ~dom_in_low_d;
 
   if (EnMasking) begin : gen_regs_dom_ctrl
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         low_then_high_q <= 1'b 0;
         dom_out_low_q <= 1'b 0;
@@ -423,7 +423,7 @@ module keccak_round
     end
 
     if (!ForceRandExt) begin : gen_reg_dom_in_rand_ext
-      always_ff @(posedge clk_i or negedge rst_ni) begin
+      always_ff @(posedge clk_i) begin
         if (!rst_ni) begin
           dom_in_rand_ext_q <= 1'b 0;
         end else begin
@@ -467,7 +467,7 @@ module keccak_round
 
   logic [Width-1:0] storage   [Share];
   logic [Width-1:0] storage_d [Share];
-  always_ff @(posedge clk_i or negedge rst_n) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_n) begin
       storage <= '{default:'0};
     end else if (rst_storage) begin
@@ -574,7 +574,7 @@ module keccak_round
   );
 
   // completion signal
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       complete_o <= 1'b 0;
     end else begin

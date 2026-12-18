@@ -273,7 +273,7 @@ module mbox_csr (
         field_combo.mbox_lock.lock.next = next_c;
         field_combo.mbox_lock.lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_lock.lock.value <= 1'h0;
         end else if(field_combo.mbox_lock.lock.load_next) begin
@@ -295,7 +295,7 @@ module mbox_csr (
         field_combo.mbox_user.user.next = next_c;
         field_combo.mbox_user.user.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_user.user.value <= 32'h0;
         end else if(field_combo.mbox_user.user.load_next) begin
@@ -319,7 +319,7 @@ module mbox_csr (
         field_combo.mbox_cmd.command.next = next_c;
         field_combo.mbox_cmd.command.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_cmd.command.value <= 32'h0;
         end else if(field_combo.mbox_cmd.command.load_next) begin
@@ -344,7 +344,7 @@ module mbox_csr (
         field_combo.mbox_dlen.length.next = next_c;
         field_combo.mbox_dlen.length.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_dlen.length.value <= 32'h0;
         end else if(field_combo.mbox_dlen.length.load_next) begin
@@ -370,7 +370,7 @@ module mbox_csr (
         field_combo.mbox_dataout.dataout.next = next_c;
         field_combo.mbox_dataout.dataout.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_dataout.dataout.value <= 32'h0;
         end else if(field_combo.mbox_dataout.dataout.load_next) begin
@@ -398,7 +398,7 @@ module mbox_csr (
         field_combo.mbox_execute.execute.next = next_c;
         field_combo.mbox_execute.execute.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_execute.execute.value <= 1'h0;
         end else if(field_combo.mbox_execute.execute.load_next) begin
@@ -426,7 +426,7 @@ module mbox_csr (
         field_combo.mbox_status.status.next = next_c;
         field_combo.mbox_status.status.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_status.status.value <= 4'h0;
         end else if(field_combo.mbox_status.status.load_next) begin
@@ -451,7 +451,7 @@ module mbox_csr (
         field_combo.mbox_status.ecc_single_error.next = next_c;
         field_combo.mbox_status.ecc_single_error.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_status.ecc_single_error.value <= 1'h0;
         end else if(field_combo.mbox_status.ecc_single_error.load_next) begin
@@ -475,7 +475,7 @@ module mbox_csr (
         field_combo.mbox_status.ecc_double_error.next = next_c;
         field_combo.mbox_status.ecc_double_error.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_status.ecc_double_error.value <= 1'h0;
         end else if(field_combo.mbox_status.ecc_double_error.load_next) begin
@@ -496,7 +496,7 @@ module mbox_csr (
         field_combo.mbox_status.mbox_fsm_ps.next = next_c;
         field_combo.mbox_status.mbox_fsm_ps.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_status.mbox_fsm_ps.value <= 3'h0;
         end else if(field_combo.mbox_status.mbox_fsm_ps.load_next) begin
@@ -517,7 +517,7 @@ module mbox_csr (
         field_combo.mbox_status.soc_has_lock.next = next_c;
         field_combo.mbox_status.soc_has_lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_status.soc_has_lock.value <= 1'h0;
         end else if(field_combo.mbox_status.soc_has_lock.load_next) begin
@@ -538,7 +538,7 @@ module mbox_csr (
         field_combo.mbox_status.mbox_rdptr.next = next_c;
         field_combo.mbox_status.mbox_rdptr.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_status.mbox_rdptr.value <= 16'h0;
         end else if(field_combo.mbox_status.mbox_rdptr.load_next) begin
@@ -559,7 +559,7 @@ module mbox_csr (
         field_combo.mbox_status.tap_has_lock.next = next_c;
         field_combo.mbox_status.tap_has_lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_status.tap_has_lock.value <= 1'h0;
         end else if(field_combo.mbox_status.tap_has_lock.load_next) begin
@@ -583,7 +583,7 @@ module mbox_csr (
         field_combo.mbox_unlock.unlock.next = next_c;
         field_combo.mbox_unlock.unlock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.mbox_unlock.unlock.value <= 1'h0;
         end else if(field_combo.mbox_unlock.unlock.load_next) begin
@@ -604,7 +604,7 @@ module mbox_csr (
         field_combo.tap_mode.enabled.next = next_c;
         field_combo.tap_mode.enabled.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.tap_mode.enabled.value <= 1'h0;
         end else if(field_combo.tap_mode.enabled.load_next) begin

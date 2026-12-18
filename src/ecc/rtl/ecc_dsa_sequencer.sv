@@ -54,7 +54,7 @@ module ecc_dsa_sequencer
   // ROM content
   //----------------------------------------------------------------
  
-    always_ff @(posedge clka or negedge reset_n) 
+    always_ff @(posedge clka) 
     begin
         if (!reset_n) begin
             douta <= '0;

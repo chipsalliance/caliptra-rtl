@@ -350,7 +350,7 @@ import kv_defines_pkg::*;
     // --------------------------------------- //
     // Control FSM                             //
     // --------------------------------------- //
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             ctrl_fsm_ps <= DMA_IDLE;
         end else begin
@@ -663,7 +663,7 @@ import kv_defines_pkg::*;
     //   * after all data is transferred, continue stalling until recovery_data_avail
     //   * Final burst size may be less than block_size - so 'rd_req_count_for_payload' may remain non-zero
     //     until it is cleared by returning to IDLE state, although this is not a bug
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             rd_req_count_for_payload <= '0;
             rd_req_stall             <= 1'b0;
@@ -706,7 +706,7 @@ import kv_defines_pkg::*;
     //   * after all requests are made, stall until another rising edge on recovery_data_avail
     //   * Final burst size may be less than block_size - so 'rd_req_count_for_payload' may remain non-zero
     //     until it is cleared by returning to IDLE state
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             recovery_data_avail_d    <= 1'b0;
             rd_req_count_for_payload <= '0;
@@ -732,7 +732,7 @@ import kv_defines_pkg::*;
 
     `endif
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             wr_resp_pending <= '0;
         end
@@ -810,7 +810,7 @@ import kv_defines_pkg::*;
         mb_data.soc_req = 1'b0;
     end
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             kv_read_en <= 1'b0;
         end
@@ -825,7 +825,7 @@ import kv_defines_pkg::*;
         end
     end
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             kv_read_once <= 1'b0;
         end
@@ -865,7 +865,7 @@ import kv_defines_pkg::*;
         wr_req_hshake_bypass = hwif_out.ctrl.wr_route.value == axi_dma_reg__ctrl__wr_route__wr_route_e__DISABLE;
     end
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             rd_bytes_requested  <= '0;
             rd_bytes_rem_thresh <= 1'b0;
@@ -883,7 +883,7 @@ import kv_defines_pkg::*;
             rd_bytes_rem_thresh <= ~|hwif_out.byte_count.count.value[31:AXI_LEN_BC_WIDTH];
         end
     end
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             wr_bytes_requested  <= '0;
             wr_bytes_rem_thresh <= 1'b0;
@@ -907,7 +907,7 @@ import kv_defines_pkg::*;
     end
 
     // Read credits logic
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             rd_credits <= FIFO_BC/BC;
         end
@@ -932,7 +932,7 @@ import kv_defines_pkg::*;
     assign wr_credits_fifo_w_ready = hwif_out.ctrl.aes_mode_en.value ? aes_fifo_w_ready: fifo_w_ready;
 
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             wr_credits <= 0;
         end
@@ -952,7 +952,7 @@ import kv_defines_pkg::*;
         end
     end
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             bytes_remaining <= '0;
         end
@@ -964,7 +964,7 @@ import kv_defines_pkg::*;
         end
     end
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             rd_fifo_bytes_remaining <= '0;
         end
@@ -1034,7 +1034,7 @@ import kv_defines_pkg::*;
 
 
     // Runtime Errors
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             axi_error <= 1'b0;
         end
@@ -1053,7 +1053,7 @@ import kv_defines_pkg::*;
                                   ((hwif_out.ctrl.rd_route.value == axi_dma_reg__ctrl__rd_route__rd_route_e__MBOX) ||
                                    (hwif_out.ctrl.wr_route.value == axi_dma_reg__ctrl__wr_route__wr_route_e__MBOX)) &&
                                   !mbox_lock;
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             mb_lock_error <= 1'b0;
         end
@@ -1068,7 +1068,7 @@ import kv_defines_pkg::*;
     // --------------------------------------- //
     // AES FSM                                 //
     // --------------------------------------- //
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             aes_fsm_ps <= AES_IDLE;
             aes_init_done <= '0;
@@ -1196,7 +1196,7 @@ import kv_defines_pkg::*;
     // --------------------------------------- //
     
     // AES CIF read counter and done logic
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             aes_cif_read_cnt <= '0;
         end else begin
@@ -1227,7 +1227,7 @@ import kv_defines_pkg::*;
     // AES write block counter
     assign aes_cif_write_cnt_incr = aes_req_dv & !aes_req_hold & aes_req_data.write;
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             aes_cif_write_cnt        <= '0;
         end else begin
@@ -1258,7 +1258,7 @@ import kv_defines_pkg::*;
 
 
     // Latch AES request signals if aes_req_hold is asserted
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             aes_req_dv_q             <= 1'b0;
         end else begin
@@ -1319,7 +1319,7 @@ import kv_defines_pkg::*;
     end
 
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             aes_req_wait <= 1'b0;
         end else begin
@@ -1343,7 +1343,7 @@ import kv_defines_pkg::*;
     
     
     // AES error detect logic
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             aes_error <= 1'b0;
         end
@@ -1427,7 +1427,7 @@ import kv_defines_pkg::*;
     );
 
     always_comb fifo_empty = fifo_depth == 0;
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             fifo_full_r  <= 1'b0;
             fifo_empty_r <= 1'b1;
@@ -1477,7 +1477,7 @@ import kv_defines_pkg::*;
     assign aes_fsm_rd_route_valid = aes_fifo_r_valid;
 
 
-    always_ff @(posedge clk or negedge rst_n) begin
+    always_ff @(posedge clk) begin
         if (!rst_n) begin
             aes_fifo_bytes_written <= '0;
         end else if (aes_cif_read_cnt_incr) begin

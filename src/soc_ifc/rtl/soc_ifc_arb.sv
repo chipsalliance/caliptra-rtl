@@ -108,7 +108,7 @@ logic valid_mbox_req;
 
 //simple arbitration scheme, track most recently granted client (SOC or UC)
 //give priority in case of collision to the least recently granted client
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
     if (!rst_b) begin
         soc_priority <= '0;
 

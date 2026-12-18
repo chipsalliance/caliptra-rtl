@@ -148,7 +148,7 @@ module caliptra_prim_count
   // Register the error signal to avoid potential CDC issues downstream.
   logic err_d, err_q;
   assign err_d = (sum != {1'b0, {Width{1'b1}}});
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       err_q <= 1'b0;
     end else begin

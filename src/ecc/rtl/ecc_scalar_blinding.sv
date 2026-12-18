@@ -123,7 +123,7 @@ module ecc_scalar_blinding #(
     // reg update
     //----------------------------------------------------------------
 
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : input_reg
         if (!reset_n) begin
             a_reg <= '0;
@@ -204,7 +204,7 @@ module ecc_scalar_blinding #(
     // accumulator
     //----------------------------------------------------------------
 
-    always_ff @(posedge clk or negedge reset_n) begin
+    always_ff @(posedge clk) begin
         if (!reset_n)
             accu_reg      <= '0;
         else if (zeroize)
@@ -223,7 +223,7 @@ module ecc_scalar_blinding #(
     // multiplier state logic
     //----------------------------------------------------------------
     
-    always_ff @(posedge clk or negedge reset_n) begin
+    always_ff @(posedge clk) begin
         if (!reset_n) begin
             product_idx_reg <= FULL_DIG_NUM[P_ARR_WIDTH-1 : 0];
             operand_idx_reg <= '0;
@@ -298,7 +298,7 @@ module ecc_scalar_blinding #(
     genvar t0;
     generate 
         for (t0=0; t0 < FULL_DIG_NUM; t0++) begin : gen_t_reg
-            always_ff @(posedge clk or negedge reset_n) begin
+            always_ff @(posedge clk) begin
                 if (!reset_n)
                     p_array[t0] <= '0;
                 else if (zeroize)

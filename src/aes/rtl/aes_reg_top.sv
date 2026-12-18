@@ -71,7 +71,7 @@ module aes_reg_top (
   );
 
   logic err_q;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       err_q <= '0;
     end else if (intg_err || reg_we_err) begin
@@ -1898,7 +1898,7 @@ module aes_reg_top (
   logic shadow_busy;
   logic rst_done;
   logic shadow_rst_done;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       rst_done <= '0;
     end else begin
@@ -1906,7 +1906,7 @@ module aes_reg_top (
     end
   end
 
-  always_ff @(posedge clk_i or negedge rst_shadowed_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_shadowed_ni) begin
       shadow_rst_done <= '0;
     end else begin

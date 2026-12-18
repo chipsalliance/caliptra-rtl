@@ -221,7 +221,7 @@ module ecc_hmac_drbg_interface#(
     //
     // update the internal registers
     //----------------------------------------------------------------
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin //reg_update
         if (!reset_n) begin
             lambda_reg <= '0;
@@ -256,7 +256,7 @@ module ecc_hmac_drbg_interface#(
             end
     end //reg_update
 
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : state_reg_update
         if (!reset_n)
             state_reg       <= IDLE_ST;
@@ -266,7 +266,7 @@ module ecc_hmac_drbg_interface#(
             state_reg       <= state_next;
     end // state_reg_update
 
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : ff_state_reg
         if (!reset_n)
             state_reg_last  <= IDLE_ST;
@@ -276,7 +276,7 @@ module ecc_hmac_drbg_interface#(
             state_reg_last  <= state_reg;
     end // ff_state_reg
 
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : ff_hamc_valid
         if (!reset_n)
             hmac_drbg_valid_last <= '0;
@@ -287,7 +287,7 @@ module ecc_hmac_drbg_interface#(
     end //ff_hamc_valid
 
     // without zeroize to make it more complex
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : counter_reg_update
         if (!reset_n)
             counter_reg       <= '0;
@@ -296,7 +296,7 @@ module ecc_hmac_drbg_interface#(
     end // counter_reg_update
 
     // without zeroize to make it more complex
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin
         if (!reset_n) begin
             counter_nonce_reg       <= '0;

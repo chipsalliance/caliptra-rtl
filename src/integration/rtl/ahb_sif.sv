@@ -100,7 +100,7 @@ assign HRDATA = HREADY ? rdata : ~rdata;
 assign HREADYOUT = wscnt == 0;
 assign HRESP = 0;
 
-always @(posedge HCLK or negedge HRESETn) begin
+always @(posedge HCLK) begin
     if(~HRESETn) begin
         laddr <= 32'b0;
         write <= 1'b0;
@@ -183,7 +183,7 @@ wire mailbox_write;
 assign mailbox_write = awvalid && awaddr==MAILBOX_ADDR && rst_l;
 assign WriteData = wdata;
 
-always @ ( posedge aclk or negedge rst_l) begin
+always @ ( posedge aclk) begin
     if(!rst_l) begin
         rvalid  <= 0;
         bvalid  <= 0;

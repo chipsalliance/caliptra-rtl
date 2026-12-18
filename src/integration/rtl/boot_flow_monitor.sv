@@ -90,7 +90,7 @@ module boot_flow_monitor
     // Synchronous soft-reset via fw_update_rst_window clears boot_flow flops cleanly
     // on posedge clk before cptra_uc_rst_b deasserts. This eliminates RDC metastability
     // from the async reset path into the cptra_noncore_rst_b domain.
-    always_ff @(posedge clk or negedge cptra_uc_rst_b) begin
+    always_ff @(posedge clk) begin
         if (!cptra_uc_rst_b) begin
             boot_flow_fmc_q   <= MuBi4False;
             boot_flow_rt_q    <= MuBi4False;

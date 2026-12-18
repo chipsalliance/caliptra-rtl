@@ -14,7 +14,7 @@ module caliptra_prim_generic_flop #(
   output logic [Width-1:0] q_o
 );
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       q_o <= ResetValue;
     end else begin

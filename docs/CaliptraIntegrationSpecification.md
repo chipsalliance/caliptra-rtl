@@ -80,8 +80,8 @@ The following tables describe the interface signals.
 
 | Signal name | Width | Driver | Synchronous (as viewed from Caliptra’s boundary) | Description|
 | :--------- | :--------- | :--------- | :--------- | :--------- |
-| cptra_pwrgood | 1 | Input | Asynchronous Assertion<br> Synchronous deassertion to clk | Active high power good indicator.<br> Deassertion hard resets Caliptra. |
-| cptra_rst_b | 1 | Input | Asynchronous Assertion<br> Synchronous deassertion to clk | Active low asynchronous reset. |
+| cptra_pwrgood | 1 | Input | Synchronous assertion and deassertion to clk | Active high power good indicator.<br> Deassertion hard resets Caliptra. |
+| cptra_rst_b | 1 | Input | Synchronous assertion and deassertion to clk | Active low synchronous reset. |
 | clk | 1 | Input | | Convergence and validation done at 400MHz. All other frequencies are up to the user. |
 
 *Table 5: AXI Subordinate Interface*
@@ -531,7 +531,7 @@ The Boot FSM detects that the SoC is bringing Caliptra out of reset. Part of thi
 The boot FSM first waits for the SoC to assert cptra\_pwrgood and deassert cptra\_rst\_b. The SoC first provides a stable clock to Caliptra. After a minimum of 10 clock cycles have elapsed on the stable clock, the SoC asserts cptra\_pwrgood. The SoC waits for a minimum of 10 clocks after asserting cptra\_pwrgood before deasserting cptra\_rst\_b.
 In the BOOT\_FUSE state, Caliptra signals to the SoC that it is ready for fuses. After the SoC is done writing fuses, it sets the fuse done register and the FSM advances to BOOT\_DONE.
 
-BOOT\_DONE enables Caliptra reset deassertion through a two flip-flop synchronizer.
+BOOT\_DONE deasserts the Caliptra internal resets from a flop on the next clock.
 
 ## SoC access mechanism
 
@@ -1253,7 +1253,7 @@ For additional information, see [Caliptra assets and threats](https://github.com
 | Sec-State-2                     | If SoC is under debug, then SoC shall drive debug security state to Caliptra.                                                                                                                                                                                                                                        | Required by Caliptra threat model                |
 | Rst-and-clk-1                   | SoC shall start input clock before cptra\_pwrgood assertion. The clock must operate for a minimum of 10 clock cycles before SoC asserts cptra\_pwrgood.                                                                                                                                                              | Functional Requirement                           |
 | Rst-and-clk-2                   | After asserting cptra\_pwrgood, SoC shall wait for a minimum of 10 clock cycles before deasserting cptra\_rst\_b.                                                                                                                                                                                                    | Functional Requirement                           |
-| Rst-and-clk-3                   | SoC reset logic shall assume reset assertions are asynchronous and deassertions are synchronous.                                                                                                                                                                                                                     | Functional Requirement                           |
+| Rst-and-clk-3                   | SoC reset logic shall assert and deassert cptra\_pwrgood and cptra\_rst\_b synchronous to clk. jtag\_trst\_n can assert asynchronously; its deassertion shall be synchronous to jtag\_tck.                                                                                                                                                                                                                     | Functional Requirement                           |
 | Rst-and-clk-4                   | SoC shall ensure Caliptra's powergood is tied to SoC’s own powergood or any other reset that triggers SoC’s cold boot flow.                                                                                                                                                                                          | Required by Caliptra threat model                |
 | Rst-and-clk-5                   | SoC shall ensure Caliptra's clock is driven by an on-die source such as an internal oscillator, PLL, or other clock generation circuit. This is to protect against clock fault injection or clock stretching attacks.                                                                                                | Required by Caliptra threat model                |
 | Rst-and-clk-6                   | SoC shall ensure that any programmable Caliptra clock controls are restricted to the SoC Manager.                                                                                                                                                                                                                    | Required by Caliptra threat model                |
@@ -1483,190 +1483,16 @@ The following code snippets and schematic diagrams illustrate the CDC violations
 * cdc signal reg\_wr\_addr  -module dmi\_wrapper -stable
 * cdc signal rd\_data       -module dmi\_wrapper -stable
 
-# RDC analysis and constraints
+# Reset architecture
 
-Reset Domain Crossing (RDC) analysis is performed on the Caliptra core IP. The following are the results and recommended constraints for Caliptra integrators using standard RDC analysis EDA tools.
+All functional flops in Caliptra Core use synchronous active-low resets. Register blocks generated by PeakRDL do not use asynchronous resets.
 
-In an unconstrained environment, several RDC violations are anticipated. RDC analysis requires the addition of constraints to identify valid synchronization mechanisms from one reset domain to another.
-
-The constraints and waivers in this section were reviewed with Real Intent Meridian RDC version 2022.A.P10.2. If a different tool or tool version is used, recheck that each waiver matches only the intended findings.
-
-## Constraining reset domains
-
-### Reset domains
-The following table identifies the major reset domains in Caliptra core IP design.
-
-*Table 22: Reset definitions (functional resets are marked in **bold**)*
-
-| Reset name | Reset type | Reset polarity | Definition point | Reset generated by |
-| ---------- | ---------- | -------------- | ---------------- | ------------------ |
-| **CPTRA_PWRGD**        | Async | Active Low | cptra_pwrgood                                                    | Primary Input                                                                                    |
-| **CPTRA_RST**          | Async | Active Low | cptra_rst_b                                                      | Primary Input                                                                                    |
-| **CPTRA_UC_RST**       | Async | Active Low | caliptra_top.soc_ifc_top1.i_soc_ifc_boot_fsm.cptra_uc_rst_b      | Generated by Boot FSM                                                                            |
-| **CPTRA_NON_CORE_RST** | Async | Active Low | caliptra_top.soc_ifc_top1.i_soc_ifc_boot_fsm.cptra_noncore_rst_b | Generated by Boot FSM                                                                            |
-| RISCV_VEER_CORE_RST    | Async | Active Low | caliptra_top.rvtop.veer.core_rst_l                               | AND of BOOT_FSM_CPTRA_UC_RST and RISCV_VEER_DBG_CORE_RST<br>*Functionally same as CPTRA_UC_RST*  |
-| RISCV_VEER_DBG_DM_RST  | Async | Active Low | caliptra_top.rvtop.veer.dbg.dbg_dm_rst_l                         | AND of CPTRA_PWRGD and a bit controlled from JTAG TAP<br>*Functionally same as CPTRA_PWRGD*      |
-| CPTRA_JTAG_RST     | Async | Active Low | jtag_trst_n                                                      | Primary Input                                                                                    |
-
-### Reset structure
-
-The reset definitions can be visually represented as shown in the following diagram.
-
-*Figure: Reset tree for Caliptra*
-
-![](./images/Reset_structure.png)
-
-
-## RDC false paths
-
-The following table shows the false paths between various reset groups.
-
-*Table 23: Reset domain crossing false paths*
-
-| Launch flop reset | Capture flop reset | Comment |
-| ------------------| ------------------ | ------- |
-| CPTRA_PWRGD        | all other groups   | CPTRA_PWRGD is the deepest reset domain, so all RDC paths from CPTRA_PWRGD can be set as false paths                      |
-| CPTRA_RST          | CPTRA_UC_RST       | Boot FSM is reset by CPTRA_RST                                                                                            |
-| CPTRA_RST          | CPTRA_NON_CORE_RST | Boot FSM is reset by CPTRA_RST                                                                                            |
-| CPTRA_NON_CORE_RST | CPTRA_RST          | CPTRA_NON_CORE_RST can be asserted only by asserting CPTRA_RST                                                            |
-| CPTRA_NON_CORE_RST | CPTRA_UC_RST       | CPTRA_NON_CORE_RST can be asserted only by asserting CPTRA_RST<br>Asserting CPTRA_RST means CPTRA_UC_RST will be asserted |                                       |
-
-
-## Reset sequencing scenarios
-
-The resets defined in *Table 22* have the following sequencing phases, which are applicable for different reset scenarios: cold boot, cold reset, warm reset and firmware reset.
-
-The reset sequencing is illustrated in the following waveform.
-
-*Figure: Reset sequencing waveform for Caliptra*
-
-![](./images/reset_sequencing.png)
-
-## Reset ordering
-
-The following table defines the order in which resets can get asserted. A ">>" in a cell at row X and column Y indicates that if the reset in row X is asserted, the reset in row Y is also asserted. For rest of the cells (in which symbol ">>" is not present) the preceding assumption is not true and so the paths between those resets are potential RDC violations. The black cells are ignored because they are between the same resets.
-
-*Table 24: Reset sequence ordering constraints*
-
-![](./images/reset_ordering.png)
-
-## Reset constraints and assumptions
-
-The following set of constraints and assumptions must be provided before running RDC structural analysis of Caliptra Core IP.
-
-1. Caliptra Core IP assumes the primary reset inputs are already synchronized to their respective clocks. The integrator must add external reset synchronizers to achieve the same.
-    - *cptra_pwrgood* and *cptra_rst_b* resets must be synchronized to *cptra_clk*
-    - Deassertion of *jtag_trst_n* reset must be synchronized to *jtag_clk*. The signal can be asserted asynchronously.
-2. The following debug register, which is driven from JTAG, is not toggled during functional flow.
-    - u_caliptra.rvtop.veer.dbg.dmcontrol_reg[0] = 0
-    - If the lockstep shadow core is present: u_caliptra.rvtop.lockstep.xshadow_core.dbg.dmcontrol_reg[0] = 0
-3. Set *scan_mode* to 0 for functional analysis.
-4. Stamp or create functional resets for *cptra_noncore_rst_b* and *cptra_uc_rst_b* at the definition points, as mentioned in *Table 22*.
-5. Create functional reset grouping - This step must be customized as per the EDA tool, which is being used for RDC analysis. The goal of this customization is to achieve the following three sequencing requirements/constraints.
-    - Gate all clocks when *cptra_noncore_rst_b* is asserted. This ensures that the capture flop clock is gated while the source flop's reset is getting asserted, thereby preventing the capture flop from becoming metastable. The result is when *cptra_noncore_rst_b* is going to be asserted, the following signals are constrained to be at 1 at around that time.
-        - soc_ifc_top1.i_soc_ifc_boot_fsm.rdc_clk_dis
-        - soc_ifc_top1.i_soc_ifc_boot_fsm.arc_IDLE
-    - Ensure there are no outstanding AXI transactions when *cptra_rst_b* or *cptra_noncore_rst_b* is asserted. The outstanding-transaction counter is constrained to be 0 at around that time.
-        - s_axi_active[2:0] = 3'b000
-    - Gate Veer core clock when *cptra_uc_rst_b* is asserted. This ensures that the capture flop clock is gated while the source flop's reset is getting asserted, thereby preventing the capture flop from becoming metastable. The result is when *cptra_uc_rst_b* is going to be asserted, the following signal is constrained to be at 1 at around that time.
-        - soc_ifc_top1.i_soc_ifc_boot_fsm.fw_update_rst_window
-    - Quiesce the AHB bus before *cptra_uc_rst_b* is asserted. Since the firmware reset request is triggered by software, it can ensure that all AHB transactions are flushed out before initiating a reset request. This is done by generating a signal, *fw_update_rst_window*, which is asserted (driven to 1) around the firmware reset assertion edge. When *fw_update_rst_window* is asserted, the *force_bus_idle* signal of the AHB decoder is driven to 1, which ensures that all AHB requests are driven low. So when *cptra_uc_rst_b* is going to get asserted, the following signals are constrained to be at 0 at around that time.
-        - doe.doe_inst.i_doe_reg.s_cpuif_req
-        - ecc_top1.ecc_reg1.s_cpuif_req
-        - hmac.hmac_inst.i_hmac_reg.s_cpuif_req
-        - key_vault1.kv_reg1.s_cpuif_req
-        - pcr_vault1.pv_reg1.s_cpuif_req
-        - data_vault1.dv_reg1.s_cpuif_req
-        - sha512.sha512_inst.i_sha512_reg.s_cpuif_req
-        - soc_ifc_top1.i_ahb_slv_sif_soc_ifc.dv
-        - sha256.sha256_inst.i_sha256_reg.s_cpuif_req
-        - csrng.u_reg.u_ahb_slv_sif.dv
-        - entropy_src.u_reg.u_ahb_slv_sif.dv
-        - aes_inst.ahb_slv_sif_inst.dv
-        - aes_inst.aes_clp_reg_inst.s_cpuif_req
-        - sha3.hsel_i
-        - aes_inst.aes_cif_req_dv
-    - The AES Core State Machine is assumed to be in the IDLE state
-        - aes_inst.aes_inst.u_aes_core.u_aes_control.gen_fsm[0].gen_fsm_p.u_aes_control_fsm_i.u_aes_control_fsm.aes_ctrl_cs[5:0] = 6'b1001
-6. Constrain the RDC false paths as per *Table 23*.
-7. Recognize the two-stage synchronizers implemented by *caliptra_prim_flop_2sync* as valid synchronizers for data crossings.
-
-
-## RDC violations and waivers
-
-Considering the given constraints, the crossings listed in *Table 25* and the lockstep shadow-core reset described below were identified as RDC violations. All of them can be waived as explained in this section. Note that the report may differ across EDA tools due to variations in structural analysis, which can be influenced by a range of settings.
-
-*Table 25: Reset domain crossing violations*
-
-| Sl no | Launch reset | Launch flop | Capture reset | Capture flop |
-| ------| ------------ | ----------- | ------------- | ------------ |
-| 1 | cptra_uc_rst_b | rvtop.veer.dec.tlu.exthaltff.genblock.dff.dout[7] | cptra_noncore_rst_b | cg.user_soc_ifc_icg.clk_slcg_0_generated_icg.p_clkgate.vudpi0.q           |
-| 2 | cptra_uc_rst_b | rvtop.veer.dec.tlu.exthaltff.genblock.dff.dout[7] | cptra_noncore_rst_b | cg.user_icg.clk_slcg_0_generated_icg.p_clkgate.vudpi0.q                   |
-| 3 | cptra_uc_rst_b | rvtop.veer.Gen_AXI_To_AHB.lsu_axi4_to_ahb*        | cptra_noncore_rst_b | entropy_src.u_entropy_src_core.u_caliptra_prim_packer_fifo_bypass.data_q* |
-| 4 | cptra_uc_rst_b | rvtop.veer.Gen_AXI_To_AHB.lsu_axi4_to_ahb*        | cptra_noncore_rst_b | entropy_src.u_entropy_src_core.u_caliptra_prim_packer_fifo_precon.data_q* |
-| 5 | cptra_rst_b | s_axi_active        | cptra_pwrgood | cg.user_soc_ifc_icg.clk_slcg_0_generated_icg.p_clkgate.vudpi0.q |
-| 6 | cptra_uc_rst_b | rvtop.veer.Gen_AXI_To_AHB.lsu_axi4_to_ahb*        | cptra_noncore_rst_b | aes_inst.aes_inst.u_aes_core.key_init_q*                                  |
-
-<br>
-
-For violations in Sl No 1 and 2, the schematic for the crossing is shown in the following figure.
-
-*Figure: Schematic for RDC violations #1 and #2*
-
-![](./images/halt_status_rdc.png)
-
-This violation can be waived because if the CPU is halted, there is no way to trigger a firmware update reset as it is initiated by the microcontroller itself. Thus, it can be ensured that on *cptra_uc_rst_b*, *cpu_halt_status* will be at the reset value already, which in turn ensures that there are no glitches on the output clock of CG.
-
-For violations in Sl No 3 and 4, the schematic for the crossing is shown in the following figure.
-
-*Figure: Schematic for RDC violations #3 and #4*
-
-![](./images/entropy_RDC.png)
-
-In the preceding schematic, an RDC crossing violation is identified at the *data_q* flop, which is located on the right-hand side of the figure. The analysis for *prim_packer_fifo_bypass* is elaborated here, with the same scenario applying to *prim_packer_fifo_precon*.
-
-The fifo load and wr_data equations are as follows:
-
-<span style="font-family: Consolas;">
-  assign pfifo_bypass_push = !es_bypass_mode ? 1'b0 :
-                             fw_ov_mode_entropy_insert ? fw_ov_fifo_wr_pulse :
-                             pfifo_postht_not_empty;
-  assign pfifo_bypass_wdata = fw_ov_mode_entropy_insert ? fw_ov_wr_data :
-                              pfifo_postht_rdata;
-</span>
-
-<br>
-The following scenarios can occur.
-
-<br>
-
-*Table 26: Reset domain crossing scenarios for #3 and #4 crossing*
-
-| #Case | *es_bypass_mode* | *fw_ov_mode_entropy_insert* | *pfifo_bypass_push* | *pfifo_bypass_wdata* | Comment |
-| ------| ---------------- | --------------------------- | ------------------- | -------------------- | ------- |
-| 1 | 0 | don't care | 0                     | don't care           | No RDC violations, since the recirculation mux on data_q (pink on lower right side) prevents the flop from loading.                                              |
-| 2 | 1 | 0          | *pfifo_postht_rdata*  | *pfifo_postht_rdata* | No RDC violations, since recirculation mux switches to the leg that is on the same reset domain (shown in purple on left side)                                   |
-| 3 | 0 | 1          | *fw_ov_fifo_wr_pulse* | *fw_ov_wr_data*      | RDC violations are suppressed because *fw_ov_fifo_wr_pulse* = 0 (the red data lines on *cptra_uc_rst_b* are not able to reach *data_q* because *load_data* is 0) |
-
-Referring to the preceding table, if it can be ensured that *fw_ov_fifo_wr_pulse* is 0 when *cptra_uc_rst_b* is asserted, RDC crossings (Case #3) can be avoided. This condition is described in the preceding Constraints section.
-
-For violation in Sl No 5, SOC should ensure that there are no active transactions on the AXI interface while asserting *cptra_rst_b*.
-
-For violation in Sl No 6, bus data reaches the AES initial-key storage (*key_init_q*) only through a firmware write to the AES key-share registers while the AES Core State Machine is in the IDLE state. The storage also loads in the IDLE state on a sideloaded key from the key vault, and in the input-clear state with the clearing value; neither case loads bus data. When *cptra_uc_rst_b* is asserted, *fw_update_rst_window* is 1 and forces the AHB bus idle, so no AES register write can occur and the AES Core State Machine is in the IDLE state, as described in the preceding Constraints section. A change in the LSU bridge storage on reset therefore cannot be captured as a key. This waiver relies on any accepted write completing before *fw_update_rst_window* is asserted. It does not cover other AES storage, such as the IV or data registers.
-
-### Lockstep shadow-core reset
-
-When the lockstep shadow core is present with a non-zero delay, the following reset generated through combinational logic is reported:
-
-| Reset source | Reset destination |
-| ------------ | ----------------- |
-| rvtop.lockstep.delayed_input.rst_shadow_sr*<br>rvtop.lockstep.delayed_input.rst_dbg_shadow_sr* | rvtop.lockstep.xshadow_core.* |
-
-This violation can be waived because each shadow-core reset is the AND of a shift register whose length is the configured lockstep delay. The main-core reset (or the debug reset, for the debug shift register) clears the shift register asynchronously, and the register then fills with ones on the core clock, one bit per cycle. On assertion, all bits clear together, so the AND falls once. On release, only the last bit changes the AND, so the reset rises once, synchronously, a lockstep delay after the main core. In scan mode, a reset multiplexer selected by *scan_mode* passes the main-core reset directly. The mapped reset multiplexer must also be glitch-free when *scan_mode* changes; this waiver does not verify that.
-
-### Memory wrappers
-
-Integration-level analysis may also report findings whose source lies inside the implementation-specific SRAM wrappers. These wrappers are outside *caliptra_top*, so such findings are not covered by this section and must be reviewed against the actual memory implementation.
+* *cptra\_pwrgood* and *cptra\_rst\_b* must be synchronous to *clk* for assertion and deassertion. *clk* must run while reset is asserted, for at least the minimums in [Boot FSM](#boot-fsm).
+* *jtag\_trst\_n* can assert asynchronously. Its deassertion must be synchronous to *jtag\_tck*.
+* The only flops with asynchronous reset are the VeeR JTAG TAP (*rvjtag\_tap*) flops in the *jtag\_tck* domain, which *jtag\_trst\_n* resets.
+* The Boot FSM drives the internal resets *cptra\_noncore\_rst\_b* and *cptra\_uc\_rst\_b* from one flop stage. On warm reset, the Boot FSM goes to BOOT\_IDLE on the next clock.
+* While *cptra\_noncore\_rst\_b* is asserted, *clk\_cg* and *soc\_ifc\_clk\_cg* are forced on, so reset completes on gated logic.
+* *fw\_update\_rst\_window* is asserted around the *cptra\_uc\_rst\_b* assertion edge for firmware update reset. It forces the AHB bus idle and masks errors.
 
 # Synthesis findings
 
@@ -1688,7 +1514,7 @@ The area is expressed in units of square microns.
 
 The target foundry technology node is an industry standard, advanced technology node as of 2025 April.
 
-*Table 27: Netlist synthesis data*
+*Table 22: Netlist synthesis data*
 
 | **IP Name** | **Combinational Area** | **Sequential Area** | **Memory Area** | **Total Area** | **Instance Count** |
 | :--------- |  :--------- | :--------- | :--------- | :--------- | :--------- |
@@ -1706,7 +1532,7 @@ A standardized set of lint rules is used to sign off on each release. The lint p
 
 The following terminology is used in this document.
 
-*Table 28: Terminology*
+*Table 23: Terminology*
 
 | Abbreviation | Description                                                                                      |
 | :--------- | :--------- |

@@ -193,7 +193,7 @@ assign block_offset = block_offset_i[BLOCK_OFFSET_W-1:0];
   assign pv_read.read_entry = read_entry;
   assign pv_read.read_offset = read_offset;
 
-  always_ff @(posedge clk or negedge rst_b) begin : api_regs
+  always_ff @(posedge clk) begin : api_regs
     if (~rst_b) begin
       gen_hash_fsm_ps <= GEN_HASH_IDLE;
       block_offset_i <= '0;

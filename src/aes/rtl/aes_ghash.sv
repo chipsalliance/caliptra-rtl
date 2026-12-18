@@ -205,7 +205,7 @@ module aes_ghash
     assign s_d = cipher_state_done[0];
   end
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : s_reg
+  always_ff @(posedge clk_i) begin : s_reg
     if (!rst_ni) begin
       s_q <= '0;
     end else if (s_we == SP2V_HIGH) begin
@@ -258,7 +258,7 @@ module aes_ghash
     assign corr_d[0] = ghash_state_mult[0] ^ ghash_state0_blanked;
     assign corr_d[1] = ghash_state_mult[1];
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin : corr_reg
+    always_ff @(posedge clk_i) begin : corr_reg
       if (!rst_ni) begin
         corr_q <= '{default: '0};
       end else if (corr_we == SP2V_HIGH) begin
@@ -421,7 +421,7 @@ module aes_ghash
   // This register can be cleared with pseudo-random data by adding the output of the cipher core
   // to the current state after having cleared the internal state of the cipher core.
   for (genvar s = 0; s < NumShares; s++) begin : gen_ghash_state_reg_shares
-    always_ff @(posedge clk_i or negedge rst_ni) begin : ghash_state_reg
+    always_ff @(posedge clk_i) begin : ghash_state_reg
       if (!rst_ni) begin
         ghash_state_q[s] <= '0;
       end else if (ghash_state_we[s] == SP2V_HIGH) begin
@@ -436,7 +436,7 @@ module aes_ghash
   // This register can be cleared with pseudo-random data by loading the output of the cipher
   // core after having cleared the internal state of the cipher core.
   assign hash_subkey_d = cipher_state_done;
-  always_ff @(posedge clk_i or negedge rst_ni) begin : hash_subkey_reg
+  always_ff @(posedge clk_i) begin : hash_subkey_reg
     if (!rst_ni) begin
       hash_subkey_q <= '{default: '0};
     end else if (hash_subkey_we == SP2V_HIGH) begin
@@ -549,7 +549,7 @@ module aes_ghash
     logic [GFMultStagesPerCycle-1:0] gf_mult1_op_b_rev_slice_d;
     logic [GFMultStagesPerCycle-1:0] gf_mult1_op_b_rev_slice_q;
     assign gf_mult1_op_b_rev_slice_d = gf_mult1_op_b_rev[GCMDegree-1 -: GFMultStagesPerCycle];
-    always_ff @(posedge clk_i or negedge rst_ni) begin : gf_mult1_op_b_slice_reg
+    always_ff @(posedge clk_i) begin : gf_mult1_op_b_slice_reg
       if (!rst_ni) begin
         gf_mult1_op_b_rev_slice_q <= '0;
       end else begin
@@ -965,7 +965,7 @@ module aes_ghash
   `CALIPTRA_PRIM_FLOP_SPARSE_FSM(u_state_regs, aes_ghash_ns,
       aes_ghash_cs, aes_ghash_e, GHASH_IDLE)
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : fsm_reg
+  always_ff @(posedge clk_i) begin : fsm_reg
     if (!rst_ni) begin
       first_block_q <= 1'b0;
     end else begin
@@ -974,7 +974,7 @@ module aes_ghash
   end
 
   if (SecMasking) begin : gen_fsm_reg_masked
-    always_ff @(posedge clk_i or negedge rst_ni) begin : fsm_reg_masked
+    always_ff @(posedge clk_i) begin : fsm_reg_masked
       if (!rst_ni) begin
         final_add_q <= 1'b0;
       end else begin

@@ -59,7 +59,8 @@
 `define AES_CLP_PATH        `CPTRA_TOP_PATH.aes_inst
 `define AES_PATH            `AES_CLP_PATH.aes_inst
 
-`define SVA_RDC_CLK `CPTRA_TOP_PATH.rdc_clk_cg
+// Former RDC gated clock; with synchronous resets the clock is no longer gated for reset
+`define SVA_RDC_CLK `CPTRA_TOP_PATH.clk
 `define CPTRA_FW_UPD_RST_WINDOW `SOC_IFC_TOP_PATH.i_soc_ifc_boot_fsm.fw_update_rst_window
 `ifdef UVMF_CALIPTRA_TOP
   `define SVA_CLK `CPTRA_TB_TOP_NAME.clk

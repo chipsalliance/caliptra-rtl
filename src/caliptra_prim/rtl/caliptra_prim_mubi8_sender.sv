@@ -51,7 +51,7 @@ module caliptra_prim_mubi8_sender
     // for modules where clock and reset are used for assertions only
     // This logic will be removed for sythesis since it is unloaded.
     mubi8_t unused_logic;
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
          unused_logic <= MuBi8False;
       end else begin

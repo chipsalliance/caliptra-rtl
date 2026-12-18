@@ -52,7 +52,7 @@ module caliptra_prim_subreg
     .wr_data
   );
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       q <= RESVAL;
     end else if (wr_en) begin

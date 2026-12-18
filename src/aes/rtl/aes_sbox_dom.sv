@@ -1051,7 +1051,7 @@ module aes_sbox_dom
   assign count_d = (out_req_o && out_ack_i) ? '0             :
                    out_req_o                ? count_q        :
                    en_i                     ? count_q + 3'd1 : count_q;
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_count
+  always_ff @(posedge clk_i) begin : reg_count
     if (!rst_ni) begin
       count_q <= '0;
     end else begin

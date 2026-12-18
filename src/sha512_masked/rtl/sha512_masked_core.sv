@@ -259,7 +259,7 @@ module sha512_masked_core
   // All registers are positive edge triggered with asynchronous
   // active low reset. All registers have write enable.
   //----------------------------------------------------------------
-  always @ (posedge clk or negedge reset_n)
+  always @ (posedge clk)
     begin : reg_update
       if (!reset_n)
         begin
@@ -362,7 +362,7 @@ module sha512_masked_core
         end
     end // reg_update
 
-    always @ (posedge clk or negedge reset_n)
+    always @ (posedge clk)
       begin : init_reg_update
         if (!reset_n)
           init_reg        <= '0;

@@ -160,7 +160,7 @@ module pv_reg (
             field_combo.PCR_CTRL[i0].lock.next = next_c;
             field_combo.PCR_CTRL[i0].lock.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.core_only_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.core_only_rst_b) begin
                 field_storage.PCR_CTRL[i0].lock.value <= 1'h0;
             end else if(field_combo.PCR_CTRL[i0].lock.load_next) begin
@@ -184,7 +184,7 @@ module pv_reg (
             field_combo.PCR_CTRL[i0].clear.next = next_c;
             field_combo.PCR_CTRL[i0].clear.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.PCR_CTRL[i0].clear.value <= 1'h0;
             end else if(field_combo.PCR_CTRL[i0].clear.load_next) begin
@@ -208,7 +208,7 @@ module pv_reg (
             field_combo.PCR_CTRL[i0].rsvd0.next = next_c;
             field_combo.PCR_CTRL[i0].rsvd0.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.PCR_CTRL[i0].rsvd0.value <= 1'h0;
             end else if(field_combo.PCR_CTRL[i0].rsvd0.load_next) begin
@@ -229,7 +229,7 @@ module pv_reg (
             field_combo.PCR_CTRL[i0].rsvd1.next = next_c;
             field_combo.PCR_CTRL[i0].rsvd1.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.PCR_CTRL[i0].rsvd1.value <= 5'h0;
             end else if(field_combo.PCR_CTRL[i0].rsvd1.load_next) begin
@@ -256,7 +256,7 @@ module pv_reg (
                 field_combo.PCR_ENTRY[i0][i1].data.next = next_c;
                 field_combo.PCR_ENTRY[i0][i1].data.load_next = load_next_c;
             end
-            always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+            always_ff @(posedge clk) begin
                 if(~hwif_in.hard_reset_b) begin
                     field_storage.PCR_ENTRY[i0][i1].data.value <= 32'h0;
                 end else if(field_combo.PCR_ENTRY[i0][i1].data.load_next) begin

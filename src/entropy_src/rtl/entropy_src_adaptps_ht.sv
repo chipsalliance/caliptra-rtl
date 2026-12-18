@@ -42,7 +42,7 @@ module entropy_src_adaptps_ht #(
   assign cur_symbol_we = ~cur_symbol_vld_q & entropy_bit_vld_i;
   assign cur_symbol_d = cur_symbol_we ? entropy_bit_i : cur_symbol_q;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       cur_symbol_q     <= '0;
       cur_symbol_vld_q <= 1'b0;

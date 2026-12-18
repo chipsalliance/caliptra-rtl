@@ -611,7 +611,7 @@ module entropy_combiner_reg (
         field_combo.KAT_CTRL.start.next = next_c;
         field_combo.KAT_CTRL.start.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.KAT_CTRL.start.value <= 1'h0;
         end else if(field_combo.KAT_CTRL.start.load_next) begin
@@ -635,7 +635,7 @@ module entropy_combiner_reg (
         field_combo.KAT_MSG_LEN.msg_len.next = next_c;
         field_combo.KAT_MSG_LEN.msg_len.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.KAT_MSG_LEN.msg_len.value <= 32'h0;
         end else if(field_combo.KAT_MSG_LEN.msg_len.load_next) begin
@@ -660,7 +660,7 @@ module entropy_combiner_reg (
             field_combo.KAT_MSG[i0].data.next = next_c;
             field_combo.KAT_MSG[i0].data.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.KAT_MSG[i0].data.value <= 32'h0;
             end else if(field_combo.KAT_MSG[i0].data.load_next) begin
@@ -682,7 +682,7 @@ module entropy_combiner_reg (
         field_combo.COMBINER_CTRL.es_fips_policy.next = next_c;
         field_combo.COMBINER_CTRL.es_fips_policy.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.COMBINER_CTRL.es_fips_policy.value <= 2'h0;
         end else if(field_combo.COMBINER_CTRL.es_fips_policy.load_next) begin
@@ -703,7 +703,7 @@ module entropy_combiner_reg (
         field_combo.COMBINER_CTRL.es_fips_cfg.next = next_c;
         field_combo.COMBINER_CTRL.es_fips_cfg.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.COMBINER_CTRL.es_fips_cfg.value <= 1'h0;
         end else if(field_combo.COMBINER_CTRL.es_fips_cfg.load_next) begin
@@ -727,7 +727,7 @@ module entropy_combiner_reg (
         field_combo.COMBINER_CTRL.zeroize.next = next_c;
         field_combo.COMBINER_CTRL.zeroize.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.COMBINER_CTRL.zeroize.value <= 1'h0;
         end else if(field_combo.COMBINER_CTRL.zeroize.load_next) begin
@@ -748,7 +748,7 @@ module entropy_combiner_reg (
         field_combo.AHB_LOCK.lock.next = next_c;
         field_combo.AHB_LOCK.lock.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.AHB_LOCK.lock.value <= 4'h9;
         end else if(field_combo.AHB_LOCK.lock.load_next) begin
@@ -769,7 +769,7 @@ module entropy_combiner_reg (
         field_combo.COMBINER_STATUS.combine_en.next = next_c;
         field_combo.COMBINER_STATUS.combine_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.COMBINER_STATUS.combine_en.value <= 1'h0;
         end else if(field_combo.COMBINER_STATUS.combine_en.load_next) begin
@@ -790,7 +790,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.global_intr_en_r.error_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.global_intr_en_r.error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.error_en.load_next) begin
@@ -810,7 +810,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.global_intr_en_r.notif_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.global_intr_en_r.notif_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next) begin
@@ -830,7 +830,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_intr_en_r.sha3_error_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.sha3_error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.sha3_error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.sha3_error_en.load_next) begin
@@ -850,7 +850,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_intr_en_r.sparse_fsm_error_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.sparse_fsm_error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.sparse_fsm_error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.sparse_fsm_error_en.load_next) begin
@@ -870,7 +870,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_intr_en_r.count_error_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.count_error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.count_error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.count_error_en.load_next) begin
@@ -890,7 +890,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_intr_en_r.storage_rst_error_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.storage_rst_error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.storage_rst_error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.storage_rst_error_en.load_next) begin
@@ -910,7 +910,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_intr_en_r.combiner_fsm_error_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.combiner_fsm_error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.combiner_fsm_error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.combiner_fsm_error_en.load_next) begin
@@ -930,7 +930,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_kat_done_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_kat_done_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_kat_done_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_kat_done_en.load_next) begin
@@ -950,7 +950,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next) begin
@@ -972,7 +972,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next) begin
@@ -1000,7 +1000,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_internal_intr_r.sha3_error_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.sha3_error_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.sha3_error_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.sha3_error_sts.load_next) begin
@@ -1026,7 +1026,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_internal_intr_r.sparse_fsm_error_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.sparse_fsm_error_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.sparse_fsm_error_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.sparse_fsm_error_sts.load_next) begin
@@ -1052,7 +1052,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_internal_intr_r.count_error_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.count_error_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.count_error_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.count_error_sts.load_next) begin
@@ -1078,7 +1078,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_internal_intr_r.storage_rst_error_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.storage_rst_error_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.storage_rst_error_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.storage_rst_error_sts.load_next) begin
@@ -1104,7 +1104,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_internal_intr_r.combiner_fsm_error_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.combiner_fsm_error_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.combiner_fsm_error_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.combiner_fsm_error_sts.load_next) begin
@@ -1136,7 +1136,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_kat_done_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_kat_done_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_kat_done_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_kat_done_sts.load_next) begin
@@ -1161,7 +1161,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_intr_trig_r.sha3_error_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.sha3_error_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.sha3_error_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.sha3_error_trig.load_next) begin
@@ -1184,7 +1184,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_intr_trig_r.sparse_fsm_error_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.sparse_fsm_error_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.sparse_fsm_error_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.sparse_fsm_error_trig.load_next) begin
@@ -1207,7 +1207,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_intr_trig_r.count_error_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.count_error_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.count_error_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.count_error_trig.load_next) begin
@@ -1230,7 +1230,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_intr_trig_r.storage_rst_error_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.storage_rst_error_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.storage_rst_error_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.storage_rst_error_trig.load_next) begin
@@ -1253,7 +1253,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.error_intr_trig_r.combiner_fsm_error_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.combiner_fsm_error_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.combiner_fsm_error_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.combiner_fsm_error_trig.load_next) begin
@@ -1276,7 +1276,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_kat_done_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_kat_done_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_kat_done_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_kat_done_trig.load_next) begin
@@ -1310,7 +1310,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.sha3_error_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.sha3_error_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.sha3_error_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.sha3_error_intr_count_r.cnt.load_next) begin
@@ -1344,7 +1344,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.sparse_fsm_error_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.sparse_fsm_error_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.sparse_fsm_error_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.sparse_fsm_error_intr_count_r.cnt.load_next) begin
@@ -1378,7 +1378,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.count_error_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.count_error_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.count_error_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.count_error_intr_count_r.cnt.load_next) begin
@@ -1412,7 +1412,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.storage_rst_error_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.storage_rst_error_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.storage_rst_error_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.storage_rst_error_intr_count_r.cnt.load_next) begin
@@ -1446,7 +1446,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.combiner_fsm_error_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.combiner_fsm_error_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.combiner_fsm_error_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.combiner_fsm_error_intr_count_r.cnt.load_next) begin
@@ -1480,7 +1480,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.notif_kat_done_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_kat_done_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_kat_done_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_kat_done_intr_count_r.cnt.load_next) begin
@@ -1511,7 +1511,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.sha3_error_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.sha3_error_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.sha3_error_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.sha3_error_intr_count_incr_r.pulse.load_next) begin
@@ -1542,7 +1542,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.sparse_fsm_error_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.sparse_fsm_error_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.sparse_fsm_error_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.sparse_fsm_error_intr_count_incr_r.pulse.load_next) begin
@@ -1573,7 +1573,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.count_error_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.count_error_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.count_error_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.count_error_intr_count_incr_r.pulse.load_next) begin
@@ -1604,7 +1604,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.storage_rst_error_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.storage_rst_error_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.storage_rst_error_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.storage_rst_error_intr_count_incr_r.pulse.load_next) begin
@@ -1635,7 +1635,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.combiner_fsm_error_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.combiner_fsm_error_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.combiner_fsm_error_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.combiner_fsm_error_intr_count_incr_r.pulse.load_next) begin
@@ -1666,7 +1666,7 @@ module entropy_combiner_reg (
         field_combo.intr_block_rf.notif_kat_done_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_kat_done_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_kat_done_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_kat_done_intr_count_incr_r.pulse.load_next) begin

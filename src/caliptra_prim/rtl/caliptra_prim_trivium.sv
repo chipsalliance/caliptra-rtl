@@ -190,7 +190,7 @@ module caliptra_prim_trivium import caliptra_prim_trivium_pkg::*;
                    wr_en_seed  ? state_seed   :
                    update      ? state_update : state_q;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : state_reg
+  always_ff @(posedge clk_i) begin : state_reg
     if (!rst_ni) begin
       state_q <= StateSeed;
     end else begin
@@ -200,7 +200,7 @@ module caliptra_prim_trivium import caliptra_prim_trivium_pkg::*;
 
   // Latch the seed enable signal and keep the request high until the last request is acknowledged.
   assign seed_req_d = (seed_en_i | seed_req_q) & (~seed_ack_i | ~last_state_part);
-  always_ff @(posedge clk_i or negedge rst_ni) begin : seed_req_reg
+  always_ff @(posedge clk_i) begin : seed_req_reg
     if (!rst_ni) begin
       seed_req_q <= 1'b0;
     end else begin
@@ -226,7 +226,7 @@ module caliptra_prim_trivium import caliptra_prim_trivium_pkg::*;
     // Count the number of initial updates done.
     assign init_update_ctr_d = wr_en_seed    ? '0                       :
                                init_update_q ? init_update_ctr_q + 1'b1 : init_update_ctr_q;
-    always_ff @(posedge clk_i or negedge rst_ni) begin : init_update_ctr_reg
+    always_ff @(posedge clk_i) begin : init_update_ctr_reg
       if (!rst_ni) begin
         init_update_ctr_q <= '0;
       end else begin
@@ -238,7 +238,7 @@ module caliptra_prim_trivium import caliptra_prim_trivium_pkg::*;
     assign last_init_update = init_update_ctr_q == LastInitUpdate[InitUpdatesCtrWidth-1:0];
     assign init_update_d = wr_en_seed       ? 1'b1 :
                            last_init_update ? 1'b0 : init_update_q;
-    always_ff @(posedge clk_i or negedge rst_ni) begin : init_update_reg
+    always_ff @(posedge clk_i) begin : init_update_reg
       if (!rst_ni) begin
         init_update_q <= 1'b0;
       end else begin
@@ -284,7 +284,7 @@ module caliptra_prim_trivium import caliptra_prim_trivium_pkg::*;
     assign last_state_part = state_idx_q == LastStatePart[StateIdxWidth-1:0];
     assign state_idx_d = wr_en_seed &  last_state_part ? '0                 :
                          wr_en_seed & ~last_state_part ? state_idx_q + 1'b1 : state_idx_q;
-    always_ff @(posedge clk_i or negedge rst_ni) begin : state_idx_reg
+    always_ff @(posedge clk_i) begin : state_idx_reg
       if (!rst_ni) begin
         state_idx_q <= '0;
       end else begin

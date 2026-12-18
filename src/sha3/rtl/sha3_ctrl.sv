@@ -124,7 +124,7 @@ ahb_slv_sif #(
 
 // This is a workaround. A cleaner solution is tracked in issue #914 to integrate this functionality into ahb_slv_sif:
 // https://github.com/chipsalliance/caliptra-rtl/issues/914
-always_ff @(posedge clk or negedge reset_n) begin
+always_ff @(posedge clk) begin
   if(!reset_n) begin
     ahb_size <= '0;
   end else begin
@@ -287,7 +287,7 @@ always_comb begin
 end
 
 // Detect edges for interrupts and errors.
-always_ff @(posedge clk or negedge reset_n) 
+always_ff @(posedge clk) 
 begin : error_interrupt_detection
     if(!reset_n) begin
       intr_kmac_err_reg   <= 1'b0;

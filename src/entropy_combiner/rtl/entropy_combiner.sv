@@ -547,7 +547,7 @@ module entropy_combiner
     end
   end
 
-  always_ff @(posedge clk or negedge reset_n) begin
+  always_ff @(posedge clk) begin
     if (!reset_n) begin
       op_is_kat_q <= 1'b0;
       es0_valid_q <= 1'b0;

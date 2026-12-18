@@ -177,7 +177,7 @@ module hmac_drbg
     HMAC_tag_valid_edge = HMAC_tag_valid & (!HMAC_tag_valid_last);
   end // edge_detector
 
-  always_ff @ (posedge clk or negedge reset_n) 
+  always_ff @ (posedge clk) 
   begin
     if (!reset_n)
       HMAC_tag_valid_last <= '0;
@@ -187,7 +187,7 @@ module hmac_drbg
       HMAC_tag_valid_last <= HMAC_tag_valid;
   end
 
-  always_ff @ (posedge clk or negedge reset_n) 
+  always_ff @ (posedge clk) 
   begin : valid_drbg_regs_updates
     if (!reset_n) begin
       ready_reg   <= 1'b0; 
@@ -226,7 +226,7 @@ module hmac_drbg
     end
   end // valid_drbg_regs_updates
 
-  always_ff @ (posedge clk or negedge reset_n) 
+  always_ff @ (posedge clk) 
   begin : hmac_command_update
     if (!reset_n) begin
       HMAC_init <= 0;
@@ -263,7 +263,7 @@ module hmac_drbg
     end
   end // hmac_command_update
 
-  always_ff @ (posedge clk or negedge reset_n) 
+  always_ff @ (posedge clk) 
   begin : hmac_inputs_update
     if (!reset_n) begin
       K_reg   <= '0;
@@ -312,7 +312,7 @@ module hmac_drbg
     endcase
   end // hmac_block_update
 
-  always_ff @ (posedge clk or negedge reset_n) 
+  always_ff @ (posedge clk) 
   begin : state_update
     if (!reset_n) 
       drbg_st_reg      <= IDLE_ST;
@@ -322,7 +322,7 @@ module hmac_drbg
       drbg_st_reg      <= drbg_next_st;
   end // state_update
 
-  always_ff @ (posedge clk or negedge reset_n) 
+  always_ff @ (posedge clk) 
   begin : ff_state_update
     if (!reset_n) 
       drbg_st_reg_last <= IDLE_ST;

@@ -115,7 +115,7 @@ always_comb kv_read.read_offset = KV_ENTRY_SIZE_W'(read_offset);
 
 always_comb write_data = write_pad ? pad_data : kv_resp.read_data;
 
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
     if (!rst_b) begin
         error_code <= KV_SUCCESS;
     end
@@ -151,7 +151,7 @@ endgenerate
 // Sourced from the readmux (kv_resp.entry_last_dword) — independent of the
 // consumer's own DATA_WIDTH, so a consumer whose read window does not reach
 // the entry's true end still sees the correct stored size.
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
     if (!rst_b)              stored_last_dword <= '0;
     else if (zeroize)        stored_last_dword <= '0;
     else if (write_en)       stored_last_dword <= kv_resp.entry_last_dword;

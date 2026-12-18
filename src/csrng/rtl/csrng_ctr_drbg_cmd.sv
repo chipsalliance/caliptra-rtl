@@ -128,7 +128,7 @@ module csrng_ctr_drbg_cmd import csrng_pkg::*; #(
   // flops
   logic                        gen_adata_null_q, gen_adata_null_d;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       gen_adata_null_q  <= '0;
     end else begin
