@@ -1674,7 +1674,7 @@ Synthesis has been performed at CALIPTRA_WRAPPER level which encompasses the fol
 * *caliptra_top*
 * Memories instantiated outside using tech specific macros
 
-Design converges at 400MHz 0.72V using an industry standard, advanced technology node as of 2025 April.
+Design converges at 400MHz 0.72V using an industry standard, advanced technology node as of 2026 December.
 
 Note: Any synthesis warnings of logic optimization must be reviewed and accounted for.
 
@@ -1686,13 +1686,13 @@ These metrics are inclusive of VeeR core, Caliptra logic, imem/dmem RAM, ROM.
 
 The area is expressed in units of square microns.
 
-The target foundry technology node is an industry standard, advanced technology node as of 2025 April.
+The target foundry technology node is an industry standard, advanced technology node as of 2026 December.
 
 *Table 27: Netlist synthesis data*
 
 | **IP Name** | **Combinational Area** | **Sequential Area** | **Memory Area** | **Total Area** | **Instance Count** |
 | :--------- |  :--------- | :--------- | :--------- | :--------- | :--------- |
-| CALIPTRA_WRAPPER | 59934 | 430763 | 319147 | 491159 | 1559238 |
+| CALIPTRA_WRAPPER | 44904 | 402102 | 350641 | 447355 | 1270657 |
 
 *ROM area is not accounted for in the above table.*
 
