@@ -83,7 +83,7 @@ module csrng_state_db import csrng_pkg::*; #(
   logic [StateId-1:0]              reg_rd_ptr_q, reg_rd_ptr_d;
   logic [StateId-1:0]              int_st_dump_id_q, int_st_dump_id_d;
 
-  always_ff @(posedge clk_i or negedge rst_ni)
+  always_ff @(posedge clk_i)
     if (!rst_ni) begin
       state_db_sts_ack_q   <= '0;
       state_db_sts_sts_q   <= CMD_STS_SUCCESS;

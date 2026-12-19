@@ -161,7 +161,7 @@ module caliptra_prim_diff_decode #(
       endcase
     end
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin : p_sync_reg
+    always_ff @(posedge clk_i) begin : p_sync_reg
       if (!rst_ni) begin
         state_q  <= IsStd;
         diff_pq  <= 1'b0;
@@ -203,7 +203,7 @@ module caliptra_prim_diff_decode #(
     assign fall_o  = ( diff_pq & ~diff_pi) & ~sigint_o;
     assign event_o = rise_o | fall_o;
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin : p_edge_reg
+    always_ff @(posedge clk_i) begin : p_edge_reg
       if (!rst_ni) begin
         diff_pq  <= 1'b0;
         level_q  <= 1'b0;

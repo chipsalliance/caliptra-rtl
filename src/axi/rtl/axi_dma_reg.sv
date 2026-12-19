@@ -1132,7 +1132,7 @@ module axi_dma_reg (
         field_combo.ctrl.go.next = next_c;
         field_combo.ctrl.go.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.ctrl.go.value <= 1'h0;
         end else if(field_combo.ctrl.go.load_next) begin
@@ -1157,7 +1157,7 @@ module axi_dma_reg (
         field_combo.ctrl.flush.next = next_c;
         field_combo.ctrl.flush.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.ctrl.flush.value <= 1'h0;
         end else if(field_combo.ctrl.flush.load_next) begin
@@ -1178,7 +1178,7 @@ module axi_dma_reg (
         field_combo.ctrl.aes_mode_en.next = next_c;
         field_combo.ctrl.aes_mode_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.ctrl.aes_mode_en.value <= 1'h0;
         end else if(field_combo.ctrl.aes_mode_en.load_next) begin
@@ -1199,7 +1199,7 @@ module axi_dma_reg (
         field_combo.ctrl.aes_gcm_mode.next = next_c;
         field_combo.ctrl.aes_gcm_mode.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.ctrl.aes_gcm_mode.value <= 1'h0;
         end else if(field_combo.ctrl.aes_gcm_mode.load_next) begin
@@ -1220,7 +1220,7 @@ module axi_dma_reg (
         field_combo.ctrl.rd_route.next = next_c;
         field_combo.ctrl.rd_route.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.ctrl.rd_route.value <= 2'h0;
         end else if(field_combo.ctrl.rd_route.load_next) begin
@@ -1241,7 +1241,7 @@ module axi_dma_reg (
         field_combo.ctrl.rd_fixed.next = next_c;
         field_combo.ctrl.rd_fixed.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.ctrl.rd_fixed.value <= 1'h0;
         end else if(field_combo.ctrl.rd_fixed.load_next) begin
@@ -1262,7 +1262,7 @@ module axi_dma_reg (
         field_combo.ctrl.wr_route.next = next_c;
         field_combo.ctrl.wr_route.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.ctrl.wr_route.value <= 3'h0;
         end else if(field_combo.ctrl.wr_route.load_next) begin
@@ -1283,7 +1283,7 @@ module axi_dma_reg (
         field_combo.ctrl.wr_fixed.next = next_c;
         field_combo.ctrl.wr_fixed.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.ctrl.wr_fixed.value <= 1'h0;
         end else if(field_combo.ctrl.wr_fixed.load_next) begin
@@ -1304,7 +1304,7 @@ module axi_dma_reg (
         field_combo.status0.axi_dma_fsm_ps.next = next_c;
         field_combo.status0.axi_dma_fsm_ps.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.status0.axi_dma_fsm_ps.value <= 2'h0;
         end else if(field_combo.status0.axi_dma_fsm_ps.load_next) begin
@@ -1325,7 +1325,7 @@ module axi_dma_reg (
         field_combo.status0.axi_dma_aes_fsm_ps.next = next_c;
         field_combo.status0.axi_dma_aes_fsm_ps.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.status0.axi_dma_aes_fsm_ps.value <= 4'h0;
         end else if(field_combo.status0.axi_dma_aes_fsm_ps.load_next) begin
@@ -1346,7 +1346,7 @@ module axi_dma_reg (
         field_combo.src_addr_l.addr_l.next = next_c;
         field_combo.src_addr_l.addr_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.src_addr_l.addr_l.value <= 32'h0;
         end else if(field_combo.src_addr_l.addr_l.load_next) begin
@@ -1367,7 +1367,7 @@ module axi_dma_reg (
         field_combo.src_addr_h.addr_h.next = next_c;
         field_combo.src_addr_h.addr_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.src_addr_h.addr_h.value <= 32'h0;
         end else if(field_combo.src_addr_h.addr_h.load_next) begin
@@ -1388,7 +1388,7 @@ module axi_dma_reg (
         field_combo.dst_addr_l.addr_l.next = next_c;
         field_combo.dst_addr_l.addr_l.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.dst_addr_l.addr_l.value <= 32'h0;
         end else if(field_combo.dst_addr_l.addr_l.load_next) begin
@@ -1409,7 +1409,7 @@ module axi_dma_reg (
         field_combo.dst_addr_h.addr_h.next = next_c;
         field_combo.dst_addr_h.addr_h.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.dst_addr_h.addr_h.value <= 32'h0;
         end else if(field_combo.dst_addr_h.addr_h.load_next) begin
@@ -1430,7 +1430,7 @@ module axi_dma_reg (
         field_combo.byte_count.count.next = next_c;
         field_combo.byte_count.count.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.byte_count.count.value <= 32'h0;
         end else if(field_combo.byte_count.count.load_next) begin
@@ -1451,7 +1451,7 @@ module axi_dma_reg (
         field_combo.block_size.size.next = next_c;
         field_combo.block_size.size.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.block_size.size.value <= 12'h0;
         end else if(field_combo.block_size.size.load_next) begin
@@ -1474,7 +1474,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.global_intr_en_r.error_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.global_intr_en_r.error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.error_en.load_next) begin
@@ -1494,7 +1494,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.global_intr_en_r.notif_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.global_intr_en_r.notif_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next) begin
@@ -1514,7 +1514,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_cmd_dec_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_cmd_dec_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_cmd_dec_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_cmd_dec_en.load_next) begin
@@ -1534,7 +1534,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_axi_rd_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_axi_rd_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_axi_rd_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_axi_rd_en.load_next) begin
@@ -1554,7 +1554,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_axi_wr_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_axi_wr_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_axi_wr_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_axi_wr_en.load_next) begin
@@ -1574,7 +1574,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_mbox_lock_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_mbox_lock_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_mbox_lock_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_mbox_lock_en.load_next) begin
@@ -1594,7 +1594,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_sha_lock_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_sha_lock_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_sha_lock_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_sha_lock_en.load_next) begin
@@ -1614,7 +1614,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_fifo_oflow_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_fifo_oflow_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_fifo_oflow_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_fifo_oflow_en.load_next) begin
@@ -1634,7 +1634,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_fifo_uflow_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_fifo_uflow_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_fifo_uflow_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_fifo_uflow_en.load_next) begin
@@ -1654,7 +1654,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_aes_cif_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_aes_cif_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_aes_cif_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_aes_cif_en.load_next) begin
@@ -1674,7 +1674,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_kv_rd_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_kv_rd_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_kv_rd_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_kv_rd_en.load_next) begin
@@ -1694,7 +1694,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_kv_rd_large_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_kv_rd_large_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_kv_rd_large_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_kv_rd_large_en.load_next) begin
@@ -1714,7 +1714,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_txn_done_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_txn_done_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_txn_done_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_txn_done_en.load_next) begin
@@ -1734,7 +1734,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_empty_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_empty_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_fifo_empty_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_empty_en.load_next) begin
@@ -1754,7 +1754,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_not_empty_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_not_empty_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_fifo_not_empty_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_not_empty_en.load_next) begin
@@ -1774,7 +1774,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_full_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_full_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_fifo_full_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_full_en.load_next) begin
@@ -1794,7 +1794,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_not_full_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_not_full_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_fifo_not_full_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_fifo_not_full_en.load_next) begin
@@ -1814,7 +1814,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next) begin
@@ -1836,7 +1836,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next) begin
@@ -1864,7 +1864,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_cmd_dec_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_cmd_dec_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_cmd_dec_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_cmd_dec_sts.load_next) begin
@@ -1890,7 +1890,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_axi_rd_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_axi_rd_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_axi_rd_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_axi_rd_sts.load_next) begin
@@ -1916,7 +1916,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_axi_wr_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_axi_wr_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_axi_wr_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_axi_wr_sts.load_next) begin
@@ -1942,7 +1942,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_mbox_lock_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_mbox_lock_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_mbox_lock_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_mbox_lock_sts.load_next) begin
@@ -1968,7 +1968,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_sha_lock_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_sha_lock_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_sha_lock_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_sha_lock_sts.load_next) begin
@@ -1994,7 +1994,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_fifo_oflow_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_fifo_oflow_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_fifo_oflow_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_fifo_oflow_sts.load_next) begin
@@ -2020,7 +2020,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_fifo_uflow_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_fifo_uflow_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_fifo_uflow_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_fifo_uflow_sts.load_next) begin
@@ -2046,7 +2046,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_aes_cif_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_aes_cif_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_aes_cif_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_aes_cif_sts.load_next) begin
@@ -2072,7 +2072,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_kv_rd_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_kv_rd_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_kv_rd_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_kv_rd_sts.load_next) begin
@@ -2098,7 +2098,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_kv_rd_large_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_kv_rd_large_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_kv_rd_large_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_kv_rd_large_sts.load_next) begin
@@ -2135,7 +2135,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_txn_done_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_txn_done_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_txn_done_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_txn_done_sts.load_next) begin
@@ -2161,7 +2161,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_empty_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_empty_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_fifo_empty_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_empty_sts.load_next) begin
@@ -2187,7 +2187,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_not_empty_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_not_empty_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_fifo_not_empty_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_not_empty_sts.load_next) begin
@@ -2213,7 +2213,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_full_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_full_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_fifo_full_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_full_sts.load_next) begin
@@ -2239,7 +2239,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_not_full_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_not_full_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_fifo_not_full_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_fifo_not_full_sts.load_next) begin
@@ -2268,7 +2268,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_cmd_dec_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_cmd_dec_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_cmd_dec_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_cmd_dec_trig.load_next) begin
@@ -2291,7 +2291,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_axi_rd_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_axi_rd_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_axi_rd_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_axi_rd_trig.load_next) begin
@@ -2314,7 +2314,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_axi_wr_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_axi_wr_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_axi_wr_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_axi_wr_trig.load_next) begin
@@ -2337,7 +2337,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_mbox_lock_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_mbox_lock_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_mbox_lock_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_mbox_lock_trig.load_next) begin
@@ -2360,7 +2360,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_sha_lock_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_sha_lock_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_sha_lock_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_sha_lock_trig.load_next) begin
@@ -2383,7 +2383,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_fifo_oflow_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_fifo_oflow_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_fifo_oflow_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_fifo_oflow_trig.load_next) begin
@@ -2406,7 +2406,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_fifo_uflow_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_fifo_uflow_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_fifo_uflow_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_fifo_uflow_trig.load_next) begin
@@ -2429,7 +2429,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_aes_cif_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_aes_cif_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_aes_cif_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_aes_cif_trig.load_next) begin
@@ -2452,7 +2452,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_kv_rd_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_kv_rd_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_kv_rd_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_kv_rd_trig.load_next) begin
@@ -2475,7 +2475,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_kv_rd_large_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_kv_rd_large_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_kv_rd_large_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_kv_rd_large_trig.load_next) begin
@@ -2498,7 +2498,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_txn_done_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_txn_done_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_txn_done_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_txn_done_trig.load_next) begin
@@ -2521,7 +2521,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_empty_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_empty_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_fifo_empty_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_empty_trig.load_next) begin
@@ -2544,7 +2544,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_not_empty_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_not_empty_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_fifo_not_empty_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_not_empty_trig.load_next) begin
@@ -2567,7 +2567,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_full_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_full_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_fifo_full_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_full_trig.load_next) begin
@@ -2590,7 +2590,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_not_full_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_not_full_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_fifo_not_full_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_fifo_not_full_trig.load_next) begin
@@ -2624,7 +2624,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_cmd_dec_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_cmd_dec_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_cmd_dec_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_cmd_dec_intr_count_r.cnt.load_next) begin
@@ -2658,7 +2658,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_axi_rd_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_axi_rd_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_axi_rd_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_axi_rd_intr_count_r.cnt.load_next) begin
@@ -2692,7 +2692,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_axi_wr_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_axi_wr_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_axi_wr_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_axi_wr_intr_count_r.cnt.load_next) begin
@@ -2726,7 +2726,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_mbox_lock_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_mbox_lock_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_mbox_lock_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_mbox_lock_intr_count_r.cnt.load_next) begin
@@ -2760,7 +2760,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_sha_lock_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_sha_lock_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_sha_lock_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_sha_lock_intr_count_r.cnt.load_next) begin
@@ -2794,7 +2794,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_fifo_oflow_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_fifo_oflow_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_fifo_oflow_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_fifo_oflow_intr_count_r.cnt.load_next) begin
@@ -2828,7 +2828,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_fifo_uflow_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_fifo_uflow_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_fifo_uflow_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_fifo_uflow_intr_count_r.cnt.load_next) begin
@@ -2862,7 +2862,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_aes_cif_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_aes_cif_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_aes_cif_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_aes_cif_intr_count_r.cnt.load_next) begin
@@ -2896,7 +2896,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_kv_rd_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_kv_rd_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_kv_rd_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_kv_rd_intr_count_r.cnt.load_next) begin
@@ -2930,7 +2930,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_kv_rd_large_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_kv_rd_large_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_kv_rd_large_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_kv_rd_large_intr_count_r.cnt.load_next) begin
@@ -2964,7 +2964,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_txn_done_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_txn_done_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_txn_done_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_txn_done_intr_count_r.cnt.load_next) begin
@@ -2998,7 +2998,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_fifo_empty_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_fifo_empty_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_fifo_empty_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_fifo_empty_intr_count_r.cnt.load_next) begin
@@ -3032,7 +3032,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_fifo_not_empty_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_fifo_not_empty_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_fifo_not_empty_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_fifo_not_empty_intr_count_r.cnt.load_next) begin
@@ -3066,7 +3066,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_fifo_full_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_fifo_full_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_fifo_full_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_fifo_full_intr_count_r.cnt.load_next) begin
@@ -3100,7 +3100,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_fifo_not_full_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_fifo_not_full_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_fifo_not_full_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_fifo_not_full_intr_count_r.cnt.load_next) begin
@@ -3131,7 +3131,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_cmd_dec_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_cmd_dec_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_cmd_dec_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_cmd_dec_intr_count_incr_r.pulse.load_next) begin
@@ -3162,7 +3162,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_axi_rd_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_axi_rd_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_axi_rd_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_axi_rd_intr_count_incr_r.pulse.load_next) begin
@@ -3193,7 +3193,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_axi_wr_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_axi_wr_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_axi_wr_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_axi_wr_intr_count_incr_r.pulse.load_next) begin
@@ -3224,7 +3224,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_mbox_lock_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_mbox_lock_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_mbox_lock_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_mbox_lock_intr_count_incr_r.pulse.load_next) begin
@@ -3255,7 +3255,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_sha_lock_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_sha_lock_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_sha_lock_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_sha_lock_intr_count_incr_r.pulse.load_next) begin
@@ -3286,7 +3286,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_fifo_oflow_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_fifo_oflow_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_fifo_oflow_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_fifo_oflow_intr_count_incr_r.pulse.load_next) begin
@@ -3317,7 +3317,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_fifo_uflow_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_fifo_uflow_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_fifo_uflow_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_fifo_uflow_intr_count_incr_r.pulse.load_next) begin
@@ -3348,7 +3348,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_aes_cif_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_aes_cif_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_aes_cif_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_aes_cif_intr_count_incr_r.pulse.load_next) begin
@@ -3379,7 +3379,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_kv_rd_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_kv_rd_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_kv_rd_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_kv_rd_intr_count_incr_r.pulse.load_next) begin
@@ -3410,7 +3410,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.error_kv_rd_large_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_kv_rd_large_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_kv_rd_large_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_kv_rd_large_intr_count_incr_r.pulse.load_next) begin
@@ -3441,7 +3441,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_txn_done_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_txn_done_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_txn_done_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_txn_done_intr_count_incr_r.pulse.load_next) begin
@@ -3472,7 +3472,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_fifo_empty_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_fifo_empty_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_fifo_empty_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_fifo_empty_intr_count_incr_r.pulse.load_next) begin
@@ -3503,7 +3503,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_fifo_not_empty_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_fifo_not_empty_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_fifo_not_empty_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_fifo_not_empty_intr_count_incr_r.pulse.load_next) begin
@@ -3534,7 +3534,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_fifo_full_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_fifo_full_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_fifo_full_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_fifo_full_intr_count_incr_r.pulse.load_next) begin
@@ -3565,7 +3565,7 @@ module axi_dma_reg (
         field_combo.intr_block_rf.notif_fifo_not_full_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_fifo_not_full_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_fifo_not_full_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_fifo_not_full_intr_count_incr_r.pulse.load_next) begin

@@ -208,7 +208,7 @@ module doe_core_cbc(
   //----------------------------------------------------------------
 
 
-  always @ (posedge clk or negedge reset_n)
+  always @ (posedge clk)
   begin:IV_storage_management
       if (!reset_n)
         begin
@@ -328,7 +328,7 @@ module doe_core_cbc(
   // All registers are positive edge triggered with asynchronous
   // active low reset. All registers have write enable.
   //----------------------------------------------------------------
-  always @ (posedge clk or negedge reset_n)
+  always @ (posedge clk)
     begin: reg_update
       if (!reset_n)
         begin

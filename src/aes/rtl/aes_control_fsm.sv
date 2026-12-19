@@ -905,7 +905,7 @@ module aes_control_fsm
   // SEC_CM: MAIN.FSM.SPARSE
   `CALIPTRA_PRIM_FLOP_SPARSE_FSM(u_state_regs, aes_ctrl_ns, aes_ctrl_cs, aes_ctrl_e, CTRL_IDLE)
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_fsm
+  always_ff @(posedge clk_i) begin : reg_fsm
     if (!rst_ni) begin
       prng_reseed_done_q <= 1'b0;
     end else begin
@@ -914,7 +914,7 @@ module aes_control_fsm
   end
 
   if (AESGCMEnable) begin : gen_reg_fsm_gcm
-    always_ff @(posedge clk_i or negedge rst_ni) begin : reg_fsm_gcm
+    always_ff @(posedge clk_i) begin : reg_fsm_gcm
       if (!rst_ni) begin
         hash_subkey_ready_q <= 1'b0;
         s_ready_q           <= 1'b0;
@@ -1010,7 +1010,7 @@ module aes_control_fsm
   assign ctrl_we_d = ctrl_we_o |
                     (ctrl_we_q & (key_iv_data_in_clear_i | data_out_clear_i | prng_reseed_i));
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_ctrl_we
+  always_ff @(posedge clk_i) begin : reg_ctrl_we
     if (!rst_ni) begin
       ctrl_we_q <= 1'b0;
     end else begin
@@ -1035,7 +1035,7 @@ module aes_control_fsm
       data_out_read_q | data_out_re_i;
   assign data_out_read   = &data_out_read_d;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_edge_detection
+  always_ff @(posedge clk_i) begin : reg_edge_detection
     if (!rst_ni) begin
       data_in_new_q   <= '0;
       data_out_read_q <= '0;
@@ -1061,7 +1061,7 @@ module aes_control_fsm
   assign output_valid_we = data_out_we_o | data_out_read | data_out_clear_we |
       clear_in_out_status;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_output_valid
+  always_ff @(posedge clk_i) begin : reg_output_valid
     if (!rst_ni) begin
       output_valid_q <= '0;
     end else if (output_valid_we) begin
@@ -1085,7 +1085,7 @@ module aes_control_fsm
   assign gcm_clear = (gcm_phase_i == GCM_INIT) & ctrl_gcm_we_q & ~ctrl_gcm_phase_i;
 
   if (AESGCMEnable) begin : gen_reg_ctrl_gcm_we
-    always_ff @(posedge clk_i or negedge rst_ni) begin : reg_ctrl_gcm_we
+    always_ff @(posedge clk_i) begin : reg_ctrl_gcm_we
       if (!rst_ni) begin
         ctrl_gcm_we_q <= 1'b0;
       end else begin
@@ -1155,7 +1155,7 @@ module aes_control_fsm
     assign block_ctr_d = block_ctr_set  ? block_ctr_set_val  :
                          block_ctr_decr ? block_ctr_decr_val : block_ctr_q;
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin : reg_block_ctr
+    always_ff @(posedge clk_i) begin : reg_block_ctr
       if (!rst_ni) begin
         block_ctr_q <= '0;
       end else begin

@@ -263,7 +263,6 @@ import pv_defines_pkg::*;
         .clk               (clk               ),
         .clk_cg            (clk               ),
         .soc_ifc_clk_cg    (clk               ),
-        .rdc_clk_cg        (clk               ),
 
         .cptra_pwrgood           (soc_ifc_ctrl_agent_bus.cptra_pwrgood             ),
         .cptra_rst_b             (soc_ifc_ctrl_agent_bus.cptra_rst_b               ),
@@ -422,7 +421,6 @@ import pv_defines_pkg::*;
         .cptra_uc_rst_b (cptra_status_agent_bus.cptra_uc_rst_b),
         //Clock gating
         .clk_gating_en        (                                           ), // TODO
-        .rdc_clk_dis          (                                           ), // TODO
         .fw_update_rst_window (cptra_status_agent_bus.fw_update_rst_window),
         .cptra_hw_fatal_errors(cptra_hw_fatal_errors_i                  ),
         .iccm_fmc_start_addr  (                                           ),

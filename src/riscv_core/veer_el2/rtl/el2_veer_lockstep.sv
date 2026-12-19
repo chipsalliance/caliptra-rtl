@@ -426,20 +426,33 @@ module el2_veer_lockstep
     // Shadow core enters reset immediately with main core but gets out of reset
     // after the delay. In scan mode, the reset inputs drive it directly.
     logic [LockstepDelayPipeStages:0] rst_shadow_sr, rst_dbg_shadow_sr;
+    logic rst_shadow_pre, rst_dbg_shadow_pre;
+`ifdef RV_SYNC_RESET
+    assign rst_shadow_pre = rst_l & (&rst_shadow_sr);
+    assign rst_dbg_shadow_pre = dbg_rst_l & (&rst_dbg_shadow_sr);
+`else
+    assign rst_shadow_pre = &rst_shadow_sr;
+    assign rst_dbg_shadow_pre = &rst_dbg_shadow_sr;
+`endif
+
     el2_prim_rst_mux2 u_rst_shadow_mux (
-      .rst0_i(&rst_shadow_sr),
+      .rst0_i(rst_shadow_pre),
       .rst1_i(rst_l),
       .sel_i (scan_mode),
       .rst_o (rst_shadow)
     );
     el2_prim_rst_mux2 u_rst_dbg_shadow_mux (
-      .rst0_i(&rst_dbg_shadow_sr),
+      .rst0_i(rst_dbg_shadow_pre),
       .rst1_i(dbg_rst_l),
       .sel_i (scan_mode),
       .rst_o (rst_dbg_shadow)
     );
 
+`ifdef RV_SYNC_RESET
+    always_ff @(posedge clk) begin
+`else
     always_ff @(posedge clk or negedge rst_l) begin
+`endif
       if (!rst_l) begin
         rst_shadow_sr <= '0;
       end else begin
@@ -447,7 +460,11 @@ module el2_veer_lockstep
       end
     end
 
+`ifdef RV_SYNC_RESET
+    always_ff @(posedge clk) begin
+`else
     always_ff @(posedge clk or negedge dbg_rst_l) begin
+`endif
       if (!dbg_rst_l) begin
         rst_dbg_shadow_sr <= '0;
       end else begin
@@ -455,7 +472,11 @@ module el2_veer_lockstep
       end
     end
     // Delay the inputs and outputs
+`ifdef RV_SYNC_RESET
+    always_ff @(posedge clk) begin
+`else
     always_ff @(posedge clk or negedge rst_l) begin
+`endif
       if (~rst_l) begin
         delay_input_d[0]  <= veer_inputs_t'(0);
         delay_output_d[0] <= veer_outputs_t'(0);
@@ -465,7 +486,11 @@ module el2_veer_lockstep
       end
     end
     for (genvar i = 0; i < LockstepDelayPipeStages; i++) begin
+`ifdef RV_SYNC_RESET
+      always_ff @(posedge clk) begin
+`else
       always_ff @(posedge clk or negedge rst_l) begin
+`endif
         if (!rst_l) begin
           delay_input_d[i+1]  <= veer_inputs_t'(0);
           delay_output_d[i+1] <= veer_outputs_t'(0);
@@ -782,7 +807,11 @@ module el2_veer_lockstep
   el2_mubi_t debug_mode_status_latch;
   el2_mubi_t dbg_detected;
 
+`ifdef RV_SYNC_RESET
+  always_ff @(posedge clk) begin
+`else
   always_ff @(posedge clk or negedge rst_l) begin
+`endif
     if (~rst_l) begin
       debug_mode_status_latch <= El2MuBiFalse;
     end else begin
@@ -801,7 +830,11 @@ module el2_veer_lockstep
   el2_mubi_t scan_mode_latch;
   el2_mubi_t scan_detected;
 
+`ifdef RV_SYNC_RESET
+  always_ff @(posedge clk) begin
+`else
   always_ff @(posedge clk or negedge rst_l) begin
+`endif
     if (~rst_l) begin
       scan_mode_latch <= El2MuBiFalse;
     end else begin
@@ -824,7 +857,11 @@ module el2_veer_lockstep
   if (LockstepDelay > 0) begin : delayed_regfile
       el2_regfile_if delayed_main_core_regfile[LockstepDelayPipeStages:0] ();
 
+`ifdef RV_SYNC_RESET
+      always_ff @(posedge clk) begin
+`else
       always_ff @(posedge clk or negedge rst_l) begin
+`endif
         if (!rst_l) begin
           delayed_main_core_regfile[0].gpr <= '0;
           delayed_main_core_regfile[0].tlu <= '0;
@@ -834,7 +871,11 @@ module el2_veer_lockstep
         end
       end
       for (genvar i = 0; i < LockstepDelayPipeStages; i++) begin
+`ifdef RV_SYNC_RESET
+        always_ff @(posedge clk) begin
+`else
         always_ff @(posedge clk or negedge rst_l) begin
+`endif
           if (!rst_l) begin
             delayed_main_core_regfile[i+1].gpr <= '0;
             delayed_main_core_regfile[i+1].tlu <= '0;

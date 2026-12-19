@@ -55,7 +55,7 @@ module caliptra_prim_fifo_async #(
   // decimal version
   assign fifo_wptr_d = fifo_wptr_q + PTR_WIDTH'(1'b1);
 
-  always_ff @(posedge clk_wr_i or negedge rst_wr_ni) begin
+  always_ff @(posedge clk_wr_i) begin
     if (!rst_wr_ni) begin
       fifo_wptr_q <= '0;
     end else if (fifo_incr_wptr) begin
@@ -64,7 +64,7 @@ module caliptra_prim_fifo_async #(
   end
 
   // gray-coded version
-  always_ff @(posedge clk_wr_i or negedge rst_wr_ni) begin
+  always_ff @(posedge clk_wr_i) begin
     if (!rst_wr_ni) begin
       fifo_wptr_gray_q <= '0;
     end else if (fifo_incr_wptr) begin
@@ -88,7 +88,7 @@ module caliptra_prim_fifo_async #(
   // decimal version
   assign fifo_rptr_d = fifo_rptr_q + PTR_WIDTH'(1'b1);
 
-  always_ff @(posedge clk_rd_i or negedge rst_rd_ni) begin
+  always_ff @(posedge clk_rd_i) begin
     if (!rst_rd_ni) begin
       fifo_rptr_q <= '0;
     end else if (fifo_incr_rptr) begin
@@ -97,7 +97,7 @@ module caliptra_prim_fifo_async #(
   end
 
   // gray-coded version
-  always_ff @(posedge clk_rd_i or negedge rst_rd_ni) begin
+  always_ff @(posedge clk_rd_i) begin
     if (!rst_rd_ni) begin
       fifo_rptr_gray_q <= '0;
     end else if (fifo_incr_rptr) begin
@@ -113,7 +113,7 @@ module caliptra_prim_fifo_async #(
     .q_o      (fifo_rptr_gray_sync));
 
   // Registered version of synced read pointer
-  always_ff @(posedge clk_wr_i or negedge rst_wr_ni) begin
+  always_ff @(posedge clk_wr_i) begin
     if (!rst_wr_ni) begin
       fifo_rptr_sync_q <= '0;
     end else begin

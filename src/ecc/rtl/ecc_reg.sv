@@ -713,7 +713,7 @@ module ecc_reg (
         field_combo.ECC_CTRL.CTRL.next = next_c;
         field_combo.ECC_CTRL.CTRL.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ECC_CTRL.CTRL.value <= 2'h0;
         end else if(field_combo.ECC_CTRL.CTRL.load_next) begin
@@ -737,7 +737,7 @@ module ecc_reg (
         field_combo.ECC_CTRL.ZEROIZE.next = next_c;
         field_combo.ECC_CTRL.ZEROIZE.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ECC_CTRL.ZEROIZE.value <= 1'h0;
         end else if(field_combo.ECC_CTRL.ZEROIZE.load_next) begin
@@ -761,7 +761,7 @@ module ecc_reg (
         field_combo.ECC_CTRL.PCR_SIGN.next = next_c;
         field_combo.ECC_CTRL.PCR_SIGN.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ECC_CTRL.PCR_SIGN.value <= 1'h0;
         end else if(field_combo.ECC_CTRL.PCR_SIGN.load_next) begin
@@ -785,7 +785,7 @@ module ecc_reg (
         field_combo.ECC_CTRL.DH_SHAREDKEY.next = next_c;
         field_combo.ECC_CTRL.DH_SHAREDKEY.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ECC_CTRL.DH_SHAREDKEY.value <= 1'h0;
         end else if(field_combo.ECC_CTRL.DH_SHAREDKEY.load_next) begin
@@ -813,7 +813,7 @@ module ecc_reg (
             field_combo.ECC_SEED[i0].SEED.next = next_c;
             field_combo.ECC_SEED[i0].SEED.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_SEED[i0].SEED.value <= 32'h0;
             end else if(field_combo.ECC_SEED[i0].SEED.load_next) begin
@@ -842,7 +842,7 @@ module ecc_reg (
             field_combo.ECC_MSG[i0].MSG.next = next_c;
             field_combo.ECC_MSG[i0].MSG.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_MSG[i0].MSG.value <= 32'h0;
             end else if(field_combo.ECC_MSG[i0].MSG.load_next) begin
@@ -868,7 +868,7 @@ module ecc_reg (
             field_combo.ECC_PRIVKEY_OUT[i0].PRIVKEY_OUT.next = next_c;
             field_combo.ECC_PRIVKEY_OUT[i0].PRIVKEY_OUT.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_PRIVKEY_OUT[i0].PRIVKEY_OUT.value <= 32'h0;
             end else if(field_combo.ECC_PRIVKEY_OUT[i0].PRIVKEY_OUT.load_next) begin
@@ -896,7 +896,7 @@ module ecc_reg (
             field_combo.ECC_PUBKEY_X[i0].PUBKEY_X.next = next_c;
             field_combo.ECC_PUBKEY_X[i0].PUBKEY_X.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_PUBKEY_X[i0].PUBKEY_X.value <= 32'h0;
             end else if(field_combo.ECC_PUBKEY_X[i0].PUBKEY_X.load_next) begin
@@ -925,7 +925,7 @@ module ecc_reg (
             field_combo.ECC_PUBKEY_Y[i0].PUBKEY_Y.next = next_c;
             field_combo.ECC_PUBKEY_Y[i0].PUBKEY_Y.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_PUBKEY_Y[i0].PUBKEY_Y.value <= 32'h0;
             end else if(field_combo.ECC_PUBKEY_Y[i0].PUBKEY_Y.load_next) begin
@@ -954,7 +954,7 @@ module ecc_reg (
             field_combo.ECC_SIGN_R[i0].SIGN_R.next = next_c;
             field_combo.ECC_SIGN_R[i0].SIGN_R.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_SIGN_R[i0].SIGN_R.value <= 32'h0;
             end else if(field_combo.ECC_SIGN_R[i0].SIGN_R.load_next) begin
@@ -983,7 +983,7 @@ module ecc_reg (
             field_combo.ECC_SIGN_S[i0].SIGN_S.next = next_c;
             field_combo.ECC_SIGN_S[i0].SIGN_S.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_SIGN_S[i0].SIGN_S.value <= 32'h0;
             end else if(field_combo.ECC_SIGN_S[i0].SIGN_S.load_next) begin
@@ -1009,7 +1009,7 @@ module ecc_reg (
             field_combo.ECC_VERIFY_R[i0].VERIFY_R.next = next_c;
             field_combo.ECC_VERIFY_R[i0].VERIFY_R.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_VERIFY_R[i0].VERIFY_R.value <= 32'h0;
             end else if(field_combo.ECC_VERIFY_R[i0].VERIFY_R.load_next) begin
@@ -1035,7 +1035,7 @@ module ecc_reg (
             field_combo.ECC_IV[i0].IV.next = next_c;
             field_combo.ECC_IV[i0].IV.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_IV[i0].IV.value <= 32'h0;
             end else if(field_combo.ECC_IV[i0].IV.load_next) begin
@@ -1061,7 +1061,7 @@ module ecc_reg (
             field_combo.ECC_NONCE[i0].NONCE.next = next_c;
             field_combo.ECC_NONCE[i0].NONCE.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_NONCE[i0].NONCE.value <= 32'h0;
             end else if(field_combo.ECC_NONCE[i0].NONCE.load_next) begin
@@ -1090,7 +1090,7 @@ module ecc_reg (
             field_combo.ECC_PRIVKEY_IN[i0].PRIVKEY_IN.next = next_c;
             field_combo.ECC_PRIVKEY_IN[i0].PRIVKEY_IN.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_PRIVKEY_IN[i0].PRIVKEY_IN.value <= 32'h0;
             end else if(field_combo.ECC_PRIVKEY_IN[i0].PRIVKEY_IN.load_next) begin
@@ -1116,7 +1116,7 @@ module ecc_reg (
             field_combo.ECC_DH_SHARED_KEY[i0].DH_SHARED_KEY.next = next_c;
             field_combo.ECC_DH_SHARED_KEY[i0].DH_SHARED_KEY.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.ECC_DH_SHARED_KEY[i0].DH_SHARED_KEY.value <= 32'h0;
             end else if(field_combo.ECC_DH_SHARED_KEY[i0].DH_SHARED_KEY.load_next) begin
@@ -1140,7 +1140,7 @@ module ecc_reg (
         field_combo.ecc_kv_rd_pkey_ctrl.read_en.next = next_c;
         field_combo.ecc_kv_rd_pkey_ctrl.read_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_rd_pkey_ctrl.read_en.value <= 1'h0;
         end else if(field_combo.ecc_kv_rd_pkey_ctrl.read_en.load_next) begin
@@ -1161,7 +1161,7 @@ module ecc_reg (
         field_combo.ecc_kv_rd_pkey_ctrl.read_entry.next = next_c;
         field_combo.ecc_kv_rd_pkey_ctrl.read_entry.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_rd_pkey_ctrl.read_entry.value <= 5'h0;
         end else if(field_combo.ecc_kv_rd_pkey_ctrl.read_entry.load_next) begin
@@ -1182,7 +1182,7 @@ module ecc_reg (
         field_combo.ecc_kv_rd_pkey_ctrl.pcr_hash_extend.next = next_c;
         field_combo.ecc_kv_rd_pkey_ctrl.pcr_hash_extend.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_rd_pkey_ctrl.pcr_hash_extend.value <= 1'h0;
         end else if(field_combo.ecc_kv_rd_pkey_ctrl.pcr_hash_extend.load_next) begin
@@ -1203,7 +1203,7 @@ module ecc_reg (
         field_combo.ecc_kv_rd_pkey_ctrl.rsvd.next = next_c;
         field_combo.ecc_kv_rd_pkey_ctrl.rsvd.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_rd_pkey_ctrl.rsvd.value <= 25'h0;
         end else if(field_combo.ecc_kv_rd_pkey_ctrl.rsvd.load_next) begin
@@ -1227,7 +1227,7 @@ module ecc_reg (
         field_combo.ecc_kv_rd_pkey_status.VALID.next = next_c;
         field_combo.ecc_kv_rd_pkey_status.VALID.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_rd_pkey_status.VALID.value <= 1'h0;
         end else if(field_combo.ecc_kv_rd_pkey_status.VALID.load_next) begin
@@ -1250,7 +1250,7 @@ module ecc_reg (
         field_combo.ecc_kv_rd_seed_ctrl.read_en.next = next_c;
         field_combo.ecc_kv_rd_seed_ctrl.read_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_rd_seed_ctrl.read_en.value <= 1'h0;
         end else if(field_combo.ecc_kv_rd_seed_ctrl.read_en.load_next) begin
@@ -1271,7 +1271,7 @@ module ecc_reg (
         field_combo.ecc_kv_rd_seed_ctrl.read_entry.next = next_c;
         field_combo.ecc_kv_rd_seed_ctrl.read_entry.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_rd_seed_ctrl.read_entry.value <= 5'h0;
         end else if(field_combo.ecc_kv_rd_seed_ctrl.read_entry.load_next) begin
@@ -1292,7 +1292,7 @@ module ecc_reg (
         field_combo.ecc_kv_rd_seed_ctrl.pcr_hash_extend.next = next_c;
         field_combo.ecc_kv_rd_seed_ctrl.pcr_hash_extend.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_rd_seed_ctrl.pcr_hash_extend.value <= 1'h0;
         end else if(field_combo.ecc_kv_rd_seed_ctrl.pcr_hash_extend.load_next) begin
@@ -1313,7 +1313,7 @@ module ecc_reg (
         field_combo.ecc_kv_rd_seed_ctrl.rsvd.next = next_c;
         field_combo.ecc_kv_rd_seed_ctrl.rsvd.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_rd_seed_ctrl.rsvd.value <= 25'h0;
         end else if(field_combo.ecc_kv_rd_seed_ctrl.rsvd.load_next) begin
@@ -1337,7 +1337,7 @@ module ecc_reg (
         field_combo.ecc_kv_rd_seed_status.VALID.next = next_c;
         field_combo.ecc_kv_rd_seed_status.VALID.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_rd_seed_status.VALID.value <= 1'h0;
         end else if(field_combo.ecc_kv_rd_seed_status.VALID.load_next) begin
@@ -1360,7 +1360,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.write_en.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.write_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.write_en.value <= 1'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.write_en.load_next) begin
@@ -1381,7 +1381,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.write_entry.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.write_entry.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.write_entry.value <= 5'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.write_entry.load_next) begin
@@ -1402,7 +1402,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.hmac_key_dest_valid.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.hmac_key_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.hmac_key_dest_valid.value <= 1'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.hmac_key_dest_valid.load_next) begin
@@ -1423,7 +1423,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.hmac_block_dest_valid.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.hmac_block_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.hmac_block_dest_valid.value <= 1'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.hmac_block_dest_valid.load_next) begin
@@ -1444,7 +1444,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.mldsa_seed_dest_valid.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.mldsa_seed_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.mldsa_seed_dest_valid.value <= 1'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.mldsa_seed_dest_valid.load_next) begin
@@ -1465,7 +1465,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.ecc_pkey_dest_valid.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.ecc_pkey_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.ecc_pkey_dest_valid.value <= 1'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.ecc_pkey_dest_valid.load_next) begin
@@ -1486,7 +1486,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.ecc_seed_dest_valid.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.ecc_seed_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.ecc_seed_dest_valid.value <= 1'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.ecc_seed_dest_valid.load_next) begin
@@ -1507,7 +1507,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.aes_key_dest_valid.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.aes_key_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.aes_key_dest_valid.value <= 1'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.aes_key_dest_valid.load_next) begin
@@ -1528,7 +1528,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.mlkem_seed_dest_valid.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.mlkem_seed_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.mlkem_seed_dest_valid.value <= 1'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.mlkem_seed_dest_valid.load_next) begin
@@ -1549,7 +1549,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.dma_data_dest_valid.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.dma_data_dest_valid.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.dma_data_dest_valid.value <= 1'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.dma_data_dest_valid.load_next) begin
@@ -1570,7 +1570,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_ctrl.rsvd.next = next_c;
         field_combo.ecc_kv_wr_pkey_ctrl.rsvd.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_ctrl.rsvd.value <= 17'h0;
         end else if(field_combo.ecc_kv_wr_pkey_ctrl.rsvd.load_next) begin
@@ -1594,7 +1594,7 @@ module ecc_reg (
         field_combo.ecc_kv_wr_pkey_status.VALID.next = next_c;
         field_combo.ecc_kv_wr_pkey_status.VALID.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.ecc_kv_wr_pkey_status.VALID.value <= 1'h0;
         end else if(field_combo.ecc_kv_wr_pkey_status.VALID.load_next) begin
@@ -1614,7 +1614,7 @@ module ecc_reg (
         field_combo.intr_block_rf.global_intr_en_r.error_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.global_intr_en_r.error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.error_en.load_next) begin
@@ -1634,7 +1634,7 @@ module ecc_reg (
         field_combo.intr_block_rf.global_intr_en_r.notif_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.global_intr_en_r.notif_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next) begin
@@ -1654,7 +1654,7 @@ module ecc_reg (
         field_combo.intr_block_rf.error_intr_en_r.error_internal_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error_internal_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error_internal_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error_internal_en.load_next) begin
@@ -1674,7 +1674,7 @@ module ecc_reg (
         field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.load_next) begin
@@ -1694,7 +1694,7 @@ module ecc_reg (
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next) begin
@@ -1716,7 +1716,7 @@ module ecc_reg (
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next) begin
@@ -1744,7 +1744,7 @@ module ecc_reg (
         field_combo.intr_block_rf.error_internal_intr_r.error_internal_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error_internal_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.hard_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.error_internal_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error_internal_sts.load_next) begin
@@ -1772,7 +1772,7 @@ module ecc_reg (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.load_next) begin
@@ -1797,7 +1797,7 @@ module ecc_reg (
         field_combo.intr_block_rf.error_intr_trig_r.error_internal_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error_internal_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error_internal_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error_internal_trig.load_next) begin
@@ -1820,7 +1820,7 @@ module ecc_reg (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.load_next) begin
@@ -1854,7 +1854,7 @@ module ecc_reg (
         field_combo.intr_block_rf.error_internal_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.hard_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_count_r.cnt.load_next) begin
@@ -1888,7 +1888,7 @@ module ecc_reg (
         field_combo.intr_block_rf.notif_cmd_done_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_cmd_done_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_cmd_done_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_cmd_done_intr_count_r.cnt.load_next) begin
@@ -1919,7 +1919,7 @@ module ecc_reg (
         field_combo.intr_block_rf.error_internal_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_count_incr_r.pulse.load_next) begin
@@ -1950,7 +1950,7 @@ module ecc_reg (
         field_combo.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.load_next) begin

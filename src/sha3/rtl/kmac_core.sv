@@ -265,7 +265,7 @@ module kmac_core
   // the secret key to SHA3 hashing engine (the empty message case)
   assign process_o = (kmac_en_i) ? kmac_process : process_i ;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       process_latched <= 1'b 0;
     end else if (process_i && !process_o) begin

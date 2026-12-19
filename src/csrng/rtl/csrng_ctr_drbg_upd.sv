@@ -218,7 +218,7 @@ module csrng_ctr_drbg_upd #(
   `CALIPTRA_PRIM_FLOP_SPARSE_FSM(u_outblk_state_regs, outblk_state_d,
       outblk_state_q, outblk_state_e, AckIdle)
 
-  always_ff @(posedge clk_i or negedge rst_ni)
+  always_ff @(posedge clk_i)
     if (!rst_ni) begin
       interate_ctr_q     <= '0;
       concat_ctr_q       <= '0;

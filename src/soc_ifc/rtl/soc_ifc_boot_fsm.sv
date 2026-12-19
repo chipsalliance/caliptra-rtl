@@ -37,7 +37,6 @@ module soc_ifc_boot_fsm
     output logic cptra_uc_rst_b, //Global + fw update rst that goes to VeeR core only,
     output logic iccm_unlock,
     output logic fw_upd_rst_executed,
-    output logic rdc_clk_dis,
     output logic fw_update_rst_window,
     output logic fsm_error
 );
@@ -61,21 +60,16 @@ logic arc_BOOT_FWRST_BOOT_WAIT;
 logic arc_BOOT_WAIT_BOOT_DONE;
 logic arc_IDLE;
 //reset generation
-logic fsm_synch_noncore_rst_b;
-logic synch_noncore_rst_b;
-logic fsm_synch_uc_rst_b;
-logic synch_uc_rst_b;
+logic fsm_noncore_rst_b;
+logic fsm_uc_rst_b;
 
 logic fsm_iccm_unlock;
 logic [7:0] wait_count;
 logic wait_count_rst;
 logic wait_count_decr;
 
-logic cptra_rst_window;
-logic cptra_rst_window_sync, cptra_rst_window_sync_f, cptra_rst_window_sync_2f;
-
 //move to fuse state when SoC de-asserts reset
-always_comb arc_BOOT_IDLE_BOOT_FUSE = (boot_fsm_ps == BOOT_IDLE) & ~cptra_rst_window_sync & ~cptra_rst_window_sync_f & ~cptra_rst_window_sync_2f;
+always_comb arc_BOOT_IDLE_BOOT_FUSE = (boot_fsm_ps == BOOT_IDLE) & cptra_rst_b;
 //move from fuse state to done when fuse done register is set OR
 //if it was already set (since its locked across warm reset), that the write was observed from SOC
 always_comb arc_BOOT_FUSE_BOOT_DONE = fuse_done & fuse_wr_done_observed;
@@ -86,19 +80,16 @@ always_comb arc_BOOT_FUSE_BOOT_WAIT = BootFSM_BrkPoint;
 //dummy arc for terminal state lint check
 always_comb arc_BOOT_DONE_BOOT_IDLE = '0;
 
-always_comb arc_IDLE = cptra_rst_window_sync;
+always_comb arc_IDLE = ~cptra_rst_b;
 
 //Masks combo paths from uc reset flops into other reset domains
 always_comb fw_update_rst_window = (boot_fsm_ps == BOOT_FW_RST) |
                                    ((boot_fsm_ps == BOOT_WAIT) & (wait_count != 0));
-//clock gate all flops on warm reset to prevent RDC metastability issues
-//cover 2 clocks after synchronized reset assertion (cptra_rst_window_sync) to handle bootfsm transitions
-always_comb rdc_clk_dis = cptra_rst_window_sync | cptra_rst_window_sync_f | cptra_rst_window_sync_2f;
 
 //move to rst state when reg bit is set to 1. This state will assert fw_rst to uc
 always_comb arc_BOOT_DONE_BOOT_FWRST = (boot_fsm_ps == BOOT_DONE) & fw_update_rst;
 //advance to boot wait when reset starts to propagate
-always_comb arc_BOOT_FWRST_BOOT_WAIT = ~synch_uc_rst_b;
+always_comb arc_BOOT_FWRST_BOOT_WAIT = ~cptra_uc_rst_b_nq;
 
 // Move to BOOT_DONE state when
 // a fixed time is met AND
@@ -109,9 +100,9 @@ always_comb arc_BOOT_WAIT_BOOT_DONE = (wait_count == '0) & ~(BootFSM_BrkPoint & 
 always_comb begin
     boot_fsm_ns = boot_fsm_ps;
     fw_upd_rst_executed = '0;
-    fsm_synch_noncore_rst_b = '0;
+    fsm_noncore_rst_b = '0;
     fsm_iccm_unlock = '0;
-    fsm_synch_uc_rst_b = '0;
+    fsm_uc_rst_b = '0;
     wait_count_decr = 0;
     wait_count_rst = 0;
     fsm_error = '0;
@@ -124,8 +115,8 @@ always_comb begin
             //reset flags in IDLE
             // NOTE: FSM is only in BOOT_IDLE when system reset is asserted, so
             //       also assert the internal core/noncore resets
-            fsm_synch_uc_rst_b = '0;
-            fsm_synch_noncore_rst_b = '0;
+            fsm_uc_rst_b = '0;
+            fsm_noncore_rst_b = '0;
             fsm_iccm_unlock = '0;
             wait_count_decr = 0;
             wait_count_rst = 0;
@@ -141,8 +132,8 @@ always_comb begin
             end
 
             //reset flags
-            fsm_synch_uc_rst_b = '0;
-            fsm_synch_noncore_rst_b = '1;
+            fsm_uc_rst_b = '0;
+            fsm_noncore_rst_b = '1;
             fsm_iccm_unlock = '0;
             wait_count_decr = 0;
             wait_count_rst = 0;
@@ -151,8 +142,8 @@ always_comb begin
             if (arc_BOOT_FWRST_BOOT_WAIT) boot_fsm_ns = BOOT_WAIT;
 
             //Assert core reset
-            fsm_synch_uc_rst_b = '0;
-            fsm_synch_noncore_rst_b = '1;
+            fsm_uc_rst_b = '0;
+            fsm_noncore_rst_b = '1;
             //Keep ICCM locked until end of fw rst
             fsm_iccm_unlock = '0;
             //Start timer
@@ -169,8 +160,8 @@ always_comb begin
             else begin
                 fsm_iccm_unlock = '0;
             end
-            fsm_synch_uc_rst_b = '0;
-            fsm_synch_noncore_rst_b = '1;
+            fsm_uc_rst_b = '0;
+            fsm_noncore_rst_b = '1;
             wait_count_decr = 1;
             wait_count_rst = 0;
         end
@@ -188,26 +179,26 @@ always_comb begin
             end
 
             //Deassert reset
-            fsm_synch_uc_rst_b = '1;
-            fsm_synch_noncore_rst_b = '1;
+            fsm_uc_rst_b = '1;
+            fsm_noncore_rst_b = '1;
             fsm_iccm_unlock = '0;
             //Timer re-init
             wait_count_rst = 0;
             wait_count_decr = 0;
         end
         BOOT_ERROR: begin
-            // Terminal error state — hold resets asserted, only exit via cptra_pwrgood
+            // Terminal error state - hold resets asserted, only exit via cptra_pwrgood
             boot_fsm_ns = BOOT_ERROR;
             fsm_error = 1'b1;
-            fsm_synch_uc_rst_b = '0;
-            fsm_synch_noncore_rst_b = '1;
+            fsm_uc_rst_b = '0;
+            fsm_noncore_rst_b = '1;
         end
         default: begin
-            // Invalid encoding detected — go to terminal error
+            // Invalid encoding detected - go to terminal error
             boot_fsm_ns = BOOT_ERROR;
             fsm_error = 1'b1;
-            fsm_synch_uc_rst_b = '0;
-            fsm_synch_noncore_rst_b = '1;
+            fsm_uc_rst_b = '0;
+            fsm_noncore_rst_b = '1;
         end
     endcase
 end
@@ -221,54 +212,34 @@ always_comb boot_fsm_ns_muxed = arc_IDLE ? BOOT_IDLE : boot_fsm_ns;
 
 `CALIPTRA_PRIM_FLOP_SPARSE_FSM(u_boot_state_regs, boot_fsm_ns_muxed, boot_fsm_ps, boot_fsm_state_e, BOOT_IDLE, clk, cptra_pwrgood, 0)
 
-always_ff @(posedge clk or negedge cptra_pwrgood) begin
+always_ff @(posedge clk) begin
     if (~cptra_pwrgood) begin
-        synch_noncore_rst_b <= '0;
-        synch_uc_rst_b <= 0;
         cptra_noncore_rst_b_nq <= '0;
         cptra_uc_rst_b_nq <= '0;
-
-        cptra_rst_window_sync_f <= '1;
-        cptra_rst_window_sync_2f <= '1;
     end
     else begin
-        synch_noncore_rst_b <= fsm_synch_noncore_rst_b;
-        synch_uc_rst_b <= fsm_synch_uc_rst_b;
-        cptra_noncore_rst_b_nq <= synch_noncore_rst_b;
-        cptra_uc_rst_b_nq <= synch_noncore_rst_b && synch_uc_rst_b; //uc comes out of rst only when both global and fw rsts are deasserted (through 2FF sync)
-
-        cptra_rst_window_sync_f <= cptra_rst_window_sync;
-        cptra_rst_window_sync_2f <= cptra_rst_window_sync_f;
+        cptra_noncore_rst_b_nq <= arc_IDLE ? 1'b0 : fsm_noncore_rst_b;
+        cptra_uc_rst_b_nq      <= arc_IDLE ? 1'b0 : (fsm_noncore_rst_b && fsm_uc_rst_b);
     end
 end
 
 //protect resets during scan mode
 //utilize warm reset pin to drive reset during scan mode
 caliptra_prim_rst_mux2 cptra_noncore_rst_mux (
-  .rst0_i(cptra_noncore_rst_b_nq),
+  .rst0_i(cptra_noncore_rst_b_nq & cptra_rst_b),
   .rst1_i(cptra_rst_b),
   .sel_i (scan_mode),
   .rst_o (cptra_noncore_rst_b)
 );
 caliptra_prim_rst_mux2 cptra_uc_rst_mux (
-  .rst0_i(cptra_uc_rst_b_nq),
+  .rst0_i(cptra_uc_rst_b_nq & cptra_rst_b),
   .rst1_i(cptra_rst_b),
   .sel_i (scan_mode),
   .rst_o (cptra_uc_rst_b)
 );
 
-//uC reset generation
-always_ff @(posedge clk or negedge cptra_rst_b) begin
-    if (~cptra_rst_b) begin
-        cptra_rst_window <= '1;
-    end
-    else begin
-        cptra_rst_window <= 0;
-    end
-end
-
 // Ready for fuses output signal
-always_ff @(posedge clk or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge clk) begin
     if (~cptra_noncore_rst_b) begin
         ready_for_fuses <= 1'b0;
         wait_count <= '0;
@@ -283,8 +254,6 @@ always_ff @(posedge clk or negedge cptra_noncore_rst_b) begin
     end
 end
 
-caliptra_prim_flop_2sync #(.Width(1), .ResetValue(1'd1)) i_rst_window_sync (.clk_i(clk), .rst_ni(cptra_pwrgood), .d_i(cptra_rst_window), .q_o(cptra_rst_window_sync));
-
 //Check for x prop
 `CALIPTRA_ASSERT_KNOWN(ERR_FSM_ARC_X, {arc_BOOT_FUSE_BOOT_DONE, arc_BOOT_DONE_BOOT_FWRST, arc_BOOT_WAIT_BOOT_DONE}, clk, !cptra_rst_b)
 `CALIPTRA_ASSERT_KNOWN(ERR_FSM_STATE_X, boot_fsm_ps, clk, !cptra_rst_b)
@@ -293,9 +262,5 @@ caliptra_prim_flop_2sync #(.Width(1), .ResetValue(1'd1)) i_rst_window_sync (.clk
 
 // Encode sparse state to 3-bit sequential value for register visibility
 always_comb boot_fsm_ps_encoded = boot_fsm_ps_encode(boot_fsm_ps);
-
-//Reset got asserted, but cptra rst window wasn't asserted to protect RDC
-`CALIPTRA_ASSERT_NEVER(ERR_RST_ASSERT_NO_WINDOW, $fell(cptra_noncore_rst_b) && ~rdc_clk_dis && (boot_fsm_ps != BOOT_ERROR) && ~fsm_error, clk, !(cptra_pwrgood && ~scan_mode))
-`CALIPTRA_ASSERT_NEVER(ERR_UC_RST_ASSERT_NO_WINDOW, $fell(cptra_uc_rst_b) && ~(fw_update_rst_window || rdc_clk_dis) && (boot_fsm_ps != BOOT_ERROR) && ~fsm_error, clk, !(cptra_pwrgood && ~scan_mode))
 
 endmodule

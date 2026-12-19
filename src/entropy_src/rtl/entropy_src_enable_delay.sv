@@ -70,7 +70,7 @@ module entropy_src_enable_delay import caliptra_prim_mubi_pkg::*; (
   logic                     sha3_block_processed_q;
   logic                     extend_enable_q;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       sha3_active_post_en_q   <= 1'b0;
       fifo_timer_q            <= '0;

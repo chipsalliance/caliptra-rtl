@@ -79,7 +79,7 @@ module aes_prng_clearing import aes_pkg::*;
     // Only update the buffer upon receiving the first EntropyWidth bits.
     assign buffer_d = entropy_req_o && entropy_ack_i && !buffer_valid_q ? entropy_i : buffer_q;
 
-    always_ff @(posedge clk_i or negedge rst_ni) begin : reg_buffer
+    always_ff @(posedge clk_i) begin : reg_buffer
       if (!rst_ni) begin
         buffer_q       <= '0;
         buffer_valid_q <= 1'b0;

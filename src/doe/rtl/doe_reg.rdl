@@ -35,8 +35,8 @@ addrmap doe_reg {
      * ----------------------- */
 
     /* ---- Reset ---- */
-    signal {activelow; async; cpuif_reset; field_reset;} reset_b;
-    signal {activelow; async;} cptra_pwrgood; // Driven by Caliptra pwrgood from SoC
+    signal {activelow; sync; cpuif_reset; field_reset;} reset_b;
+    signal {activelow; sync;} cptra_pwrgood; // Driven by Caliptra pwrgood from SoC
 
     /* ---- DOE command lockout ---- */
     signal {} doe_cmd_lock; // Blocks SW writes to CMD/CMD_EXT once boot flow enters FMC/RT

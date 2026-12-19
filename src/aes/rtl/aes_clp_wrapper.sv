@@ -171,7 +171,7 @@ logic aes_cmd_done_pulse;
 
 always_comb aes_output_valid = output_valid_o && caliptra_prim_mubi_pkg::mubi4_test_true_loose(aes_idle);
 
-always_ff @(posedge clk or negedge reset_n) begin
+always_ff @(posedge clk) begin
     if (!reset_n) begin
         aes_output_valid_r <= 1'b0;
     end else begin
@@ -439,7 +439,7 @@ always_comb hwif_in.AES_KV_WR_CTRL.rsvd.swwe                  = 0;
 `CALIPTRA_KV_WRITE_CTRL_REG2STRUCT(kv_write_ctrl_reg, AES_KV_WR_CTRL)
 
 //Read Key context
-always_ff@(posedge clk or negedge reset_n) begin
+always_ff@(posedge clk) begin
     if (!reset_n) begin
         kv_key_present_slot <= '0;
     end
@@ -569,7 +569,7 @@ genvar g_byte;
 generate
   for (g_dword = 0; g_dword < keymgr_pkg::KeyWidth/32; g_dword++) begin
     for (g_byte = 0; g_byte < 4; g_byte++) begin
-      always_ff @(posedge clk or negedge reset_n) begin
+      always_ff @(posedge clk) begin
         if (~reset_n) begin
           kv_key_masked[g_dword][g_byte] <= '0;
           kv_key_mask  [g_dword][g_byte] <= '0;
@@ -601,7 +601,7 @@ generate
 endgenerate
 
 //Drive keymgr interface into AES
-always_ff @(posedge clk or negedge reset_n) begin
+always_ff @(posedge clk) begin
   if (~reset_n) begin
     keymgr_key.valid <= '0;
     keymgr_key.key <= '0;
@@ -668,7 +668,7 @@ assign trivium_seed_chunk_vld_d = trivium_seed_en_nq ? '0 : trivium_seed_chunk_v
 assign trivium_seed_en_nq = &trivium_seed_chunk_vld_q;
 assign trivium_seed_en = trivium_seed_en_nq & ~trivium_seeded;
 
-always_ff @(posedge clk or negedge reset_n) begin
+always_ff @(posedge clk) begin
   if (~reset_n) begin
     trivium_seed_chunk_vld_q <= '0;
   end else begin
@@ -676,7 +676,7 @@ always_ff @(posedge clk or negedge reset_n) begin
   end
 end
 
-always_ff @(posedge clk or negedge reset_n) begin
+always_ff @(posedge clk) begin
   if (~reset_n) begin
     trivium_seeded <= 1'b0;
   end else if (trivium_seed_en) begin  

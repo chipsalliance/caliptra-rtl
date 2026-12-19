@@ -80,8 +80,8 @@ The following tables describe the interface signals.
 
 | Signal name | Width | Driver | Synchronous (as viewed from Caliptra’s boundary) | Description|
 | :--------- | :--------- | :--------- | :--------- | :--------- |
-| cptra_pwrgood | 1 | Input | Asynchronous Assertion<br> Synchronous deassertion to clk | Active high power good indicator.<br> Deassertion hard resets Caliptra. |
-| cptra_rst_b | 1 | Input | Asynchronous Assertion<br> Synchronous deassertion to clk | Active low asynchronous reset. |
+| cptra_pwrgood | 1 | Input | Synchronous to clk | Active high power good indicator.<br> Deassertion synchronously hard resets Caliptra. Clock must run while asserted. |
+| cptra_rst_b | 1 | Input | Synchronous to clk | Active low synchronous reset. Clock must run while asserted. |
 | clk | 1 | Input | | Convergence and validation done at 400MHz. All other frequencies are up to the user. |
 
 *Table 5: AXI Subordinate Interface*
@@ -1253,7 +1253,7 @@ For additional information, see [Caliptra assets and threats](https://github.com
 | Sec-State-2                     | If SoC is under debug, then SoC shall drive debug security state to Caliptra.                                                                                                                                                                                                                                        | Required by Caliptra threat model                |
 | Rst-and-clk-1                   | SoC shall start input clock before cptra\_pwrgood assertion. The clock must operate for a minimum of 10 clock cycles before SoC asserts cptra\_pwrgood.                                                                                                                                                              | Functional Requirement                           |
 | Rst-and-clk-2                   | After asserting cptra\_pwrgood, SoC shall wait for a minimum of 10 clock cycles before deasserting cptra\_rst\_b.                                                                                                                                                                                                    | Functional Requirement                           |
-| Rst-and-clk-3                   | SoC reset logic shall assume reset assertions are asynchronous and deassertions are synchronous.                                                                                                                                                                                                                     | Functional Requirement                           |
+| Rst-and-clk-3                   | SoC reset logic shall drive `cptra_pwrgood` and `cptra_rst_b` synchronously to `clk` (both assertion and deassertion) with `clk` running while reset is asserted. Only JTAG TAP `jtag_trst_n` remains asynchronous assertion / synchronous deassertion to `jtag_tck`. | Functional Requirement                           |
 | Rst-and-clk-4                   | SoC shall ensure Caliptra's powergood is tied to SoC’s own powergood or any other reset that triggers SoC’s cold boot flow.                                                                                                                                                                                          | Required by Caliptra threat model                |
 | Rst-and-clk-5                   | SoC shall ensure Caliptra's clock is driven by an on-die source such as an internal oscillator, PLL, or other clock generation circuit. This is to protect against clock fault injection or clock stretching attacks.                                                                                                | Required by Caliptra threat model                |
 | Rst-and-clk-6                   | SoC shall ensure that any programmable Caliptra clock controls are restricted to the SoC Manager.                                                                                                                                                                                                                    | Required by Caliptra threat model                |
@@ -1483,13 +1483,15 @@ The following code snippets and schematic diagrams illustrate the CDC violations
 * cdc signal reg\_wr\_addr  -module dmi\_wrapper -stable
 * cdc signal rd\_data       -module dmi\_wrapper -stable
 
-# RDC analysis and constraints
+# Synchronous Reset Architecture and RDC Notes
 
-Reset Domain Crossing (RDC) analysis is performed on the Caliptra core IP. The following are the results and recommended constraints for Caliptra integrators using standard RDC analysis EDA tools.
+All Caliptra Core functional flip-flops (including CSRs, primitives, crypto blocks, and VeeR EL2 configured with `RV_SYNC_RESET`) use active-low synchronous resets sampled on `posedge clk`. Only JTAG TAP flip-flops (`rvjtag_tap`) on `jtag_tck`/`jtag_trst_n` remain asynchronously reset.
 
-In an unconstrained environment, several RDC violations are anticipated. RDC analysis requires the addition of constraints to identify valid synchronization mechanisms from one reset domain to another.
-
-The constraints and waivers in this section were reviewed with Real Intent Meridian RDC version 2022.A.P10.2. If a different tool or tool version is used, recheck that each waiver matches only the intended findings.
+Because all `clk`-domain flip-flops reset synchronously on the clock edge, asynchronous Reset Domain Crossing (RDC) metastability paths between `cptra_pwrgood`, `cptra_rst_b`, `cptra_noncore_rst_b`, and `cptra_uc_rst_b` are eliminated:
+- `clk_gate` no longer gates clocks during reset (`rdc_clk_dis`, `rdc_clk_cg`, and `uc_clk_cg` are removed). Instead, `clk_gate` and VeeR internal clock headers (`rvclkhdr` / `rvoclkhdr`) force clocks enabled whenever any reset is asserted so every synchronous-reset flip-flop receives active clock edges during reset.
+- `soc_ifc_boot_fsm` samples `cptra_rst_b` synchronously without an asynchronous reset-window synchronizer (`cptra_rst_window*`) or multi-stage RDC delay.
+- `fw_update_rst_window` is retained solely to quiesce AHB interfaces (`force_bus_idle`) and mask spurious fatal-error writes during firmware-update reset, not to gate clocks.
+- SoC integrators must synchronize `cptra_pwrgood` and `cptra_rst_b` to `clk` and keep `clk` running for at least 2 active cycles while reset is asserted (to cover lockstep shadow-core reset propagation).
 
 ## Constraining reset domains
 
@@ -1500,13 +1502,13 @@ The following table identifies the major reset domains in Caliptra core IP desig
 
 | Reset name | Reset type | Reset polarity | Definition point | Reset generated by |
 | ---------- | ---------- | -------------- | ---------------- | ------------------ |
-| **CPTRA_PWRGD**        | Async | Active Low | cptra_pwrgood                                                    | Primary Input                                                                                    |
-| **CPTRA_RST**          | Async | Active Low | cptra_rst_b                                                      | Primary Input                                                                                    |
-| **CPTRA_UC_RST**       | Async | Active Low | caliptra_top.soc_ifc_top1.i_soc_ifc_boot_fsm.cptra_uc_rst_b      | Generated by Boot FSM                                                                            |
-| **CPTRA_NON_CORE_RST** | Async | Active Low | caliptra_top.soc_ifc_top1.i_soc_ifc_boot_fsm.cptra_noncore_rst_b | Generated by Boot FSM                                                                            |
-| RISCV_VEER_CORE_RST    | Async | Active Low | caliptra_top.rvtop.veer.core_rst_l                               | AND of BOOT_FSM_CPTRA_UC_RST and RISCV_VEER_DBG_CORE_RST<br>*Functionally same as CPTRA_UC_RST*  |
-| RISCV_VEER_DBG_DM_RST  | Async | Active Low | caliptra_top.rvtop.veer.dbg.dbg_dm_rst_l                         | AND of CPTRA_PWRGD and a bit controlled from JTAG TAP<br>*Functionally same as CPTRA_PWRGD*      |
-| CPTRA_JTAG_RST     | Async | Active Low | jtag_trst_n                                                      | Primary Input                                                                                    |
+| **CPTRA_PWRGD**        | Sync  | Active Low | cptra_pwrgood                                                    | Primary Input                                                                                    |
+| **CPTRA_RST**          | Sync  | Active Low | cptra_rst_b                                                      | Primary Input                                                                                    |
+| **CPTRA_UC_RST**       | Sync  | Active Low | caliptra_top.soc_ifc_top1.i_soc_ifc_boot_fsm.cptra_uc_rst_b      | Generated by Boot FSM                                                                            |
+| **CPTRA_NON_CORE_RST** | Sync  | Active Low | caliptra_top.soc_ifc_top1.i_soc_ifc_boot_fsm.cptra_noncore_rst_b | Generated by Boot FSM                                                                            |
+| RISCV_VEER_CORE_RST    | Sync  | Active Low | caliptra_top.rvtop.veer.core_rst_l                               | AND of BOOT_FSM_CPTRA_UC_RST and RISCV_VEER_DBG_CORE_RST<br>*Functionally same as CPTRA_UC_RST*  |
+| RISCV_VEER_DBG_DM_RST  | Sync  | Active Low | caliptra_top.rvtop.veer.dbg.dbg_dm_rst_l                         | AND of CPTRA_PWRGD and a bit controlled from JTAG TAP<br>*Functionally same as CPTRA_PWRGD*      |
+| CPTRA_JTAG_RST         | Async | Active Low | jtag_trst_n                                                      | Primary Input                                                                                    |
 
 ### Reset structure
 

@@ -59,7 +59,6 @@ interface soc_ifc_cov_if
     input logic clk,
     input logic clk_cg,
     input logic soc_ifc_clk_cg,
-    input logic rdc_clk_cg,
 
     //SoC boot signals
     input logic cptra_pwrgood,
@@ -201,7 +200,6 @@ interface soc_ifc_cov_if
     input logic cptra_uc_rst_b,
     //Clock gating
     input logic clk_gating_en,
-    input logic rdc_clk_dis,
     input logic fw_update_rst_window,
 
     input cptra_hw_fatal_error_t cptra_hw_fatal_errors,
@@ -265,7 +263,6 @@ interface soc_ifc_cov_if
         cptra_noncore_rst_b_cp: coverpoint cptra_noncore_rst_b;
         cptra_uc_rst_b_cp: coverpoint cptra_uc_rst_b;
         clk_gating_en_cp: coverpoint clk_gating_en;
-        rdc_clk_dis_cp: coverpoint rdc_clk_dis;
         fw_update_rst_window_cp: coverpoint fw_update_rst_window;
         crypto_error_cp: coverpoint cptra_hw_fatal_errors.crypto_err;
         security_state_cp: coverpoint security_state;

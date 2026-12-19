@@ -44,7 +44,7 @@ module entropy_src_repcnt_ht #(
   logic [RngBusWidth-1:0] prev_sample_q, prev_sample_d;
   logic fail_sample_mask_d, fail_sample_mask_q;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       prev_sample_q       <= '0;
       fail_sample_mask_q  <= '0;

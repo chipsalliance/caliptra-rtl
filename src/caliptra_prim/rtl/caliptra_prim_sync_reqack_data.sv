@@ -79,7 +79,7 @@ module caliptra_prim_sync_reqack_data #(
     // Sample the data when seing the REQ/ACK handshake in the DST domain.
     assign data_we = dst_req_o & dst_ack_i;
     assign data_d  = data_i;
-    always_ff @(posedge clk_dst_i or negedge rst_dst_ni) begin
+    always_ff @(posedge clk_dst_i) begin
       if (!rst_dst_ni) begin
         data_q <= '0;
       end else if (data_we) begin
@@ -106,7 +106,7 @@ module caliptra_prim_sync_reqack_data #(
     logic chk_flag_d, chk_flag_q;
     assign chk_flag_d = src_req_i && !chk_flag_q ? 1'b1 : chk_flag_q;
 
-    always_ff @(posedge clk_src_i or negedge effective_rst_n) begin
+    always_ff @(posedge clk_src_i) begin
       if (!effective_rst_n) begin
         chk_flag_q <= '0;
       end else begin
@@ -155,7 +155,7 @@ module caliptra_prim_sync_reqack_data #(
     logic chk_flag_d, chk_flag_q;
     assign chk_flag_d = src_req_i && !chk_flag_q ? 1'b1 : chk_flag_q;
 
-    always_ff @(posedge clk_src_i or negedge effective_rst_n) begin
+    always_ff @(posedge clk_src_i) begin
       if (!effective_rst_n) begin
         chk_flag_q <= '0;
       end else begin

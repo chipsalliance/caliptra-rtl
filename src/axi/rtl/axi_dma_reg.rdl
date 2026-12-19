@@ -15,8 +15,8 @@
 addrmap axi_dma_reg {
     desc="Address map for SoC Interface DMA Hardware Assist block registers";
 
-    signal {activelow; async; cpuif_reset; field_reset; } cptra_rst_b;
-    signal {activelow; async; } cptra_pwrgood;
+    signal {activelow; sync; cpuif_reset; field_reset; } cptra_rst_b;
+    signal {activelow; sync; } cptra_pwrgood;
 
     // indicate request is coming from soc side
     signal {} soc_req;

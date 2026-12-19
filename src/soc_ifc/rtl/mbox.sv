@@ -514,7 +514,7 @@ always_comb mbox_protocol_sram_we = inc_wrptr & ~mbox_wr_full;
 `CALIPTRA_PRIM_FLOP_SPARSE_FSM(u_mbox_state_regs, mbox_fsm_ns, mbox_fsm_ps,
     mbox_fsm_state_sparse_e, MBOX_IDLE_SPARSE, clk, rst_b, 0)
 
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
     if (!rst_b)begin
         soc_has_lock <= '0;
         uc_has_lock <= '0;

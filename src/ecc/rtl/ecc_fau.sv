@@ -112,7 +112,7 @@ module ecc_fau #(
     //----------------------------------------------------------------
     // Registers including update enables.
     //----------------------------------------------------------------
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin
         if (!reset_n) begin
             mult_start <= '0;
@@ -131,7 +131,7 @@ module ecc_fau #(
         end
     end
 
-    always_ff @(posedge clk or negedge reset_n) begin
+    always_ff @(posedge clk) begin
         if (!reset_n) begin
             mult_start_dly <= '0;
             add_start_dly  <= '0;

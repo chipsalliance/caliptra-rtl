@@ -36,7 +36,11 @@ else begin
    end
 `endif
 
+`ifdef RV_SYNC_RESET
+   always_ff @(posedge clk) begin
+`else
    always_ff @(posedge clk or negedge rst_l) begin
+`endif
       if (rst_l == 0)
         dout[WIDTH-1:0] <= 0;
       else
@@ -470,7 +474,11 @@ module rvsyncss_sim_ff1 #(parameter WIDTH = 1)
    end
 
    // Plain always (not always_ff): rng is updated in place by $random.
+`ifdef RV_SYNC_RESET
+   always @(posedge clk) begin
+`else
    always @(posedge clk or negedge rst_l) begin
+`endif
       if (rst_l == 0) begin
          din_q <= '0;
          dout  <= '0;
@@ -862,6 +870,9 @@ module rvclkhdr
   (
    input  logic en,
    input  logic clk,
+`ifdef RV_SYNC_RESET
+   input  logic rst_l,
+`endif
    // Excluding scan_mode from coverage as its usage is determined by the integrator of the VeeR core.
    /*pragma coverage off*/
    input  logic scan_mode,
@@ -870,12 +881,18 @@ module rvclkhdr
    );
 
    logic   SE;
+   logic   en_eff;
    assign       SE = 0;
+`ifdef RV_SYNC_RESET
+   assign       en_eff = en | ~rst_l;
+`else
+   assign       en_eff = en;
+`endif
 
 `ifdef TECH_SPECIFIC_EC_RV_ICG
-   `USER_EC_RV_ICG clkhdr ( .*, .EN(en), .CK(clk), .Q(l1clk));
+   `USER_EC_RV_ICG clkhdr ( .*, .EN(en_eff), .CK(clk), .Q(l1clk));
 `else
-   `TEC_RV_ICG clkhdr ( .*, .EN(en), .CK(clk), .Q(l1clk));
+   `TEC_RV_ICG clkhdr ( .*, .EN(en_eff), .CK(clk), .Q(l1clk));
 `endif
 
 endmodule // rvclkhdr
@@ -885,6 +902,9 @@ module rvoclkhdr
   (
    input  logic en,
    input  logic clk,
+`ifdef RV_SYNC_RESET
+   input  logic rst_l,
+`endif
    // Excluding scan_mode from coverage as its usage is determined by the integrator of the VeeR core.
    /*pragma coverage off*/
    input  logic scan_mode,
@@ -893,15 +913,21 @@ module rvoclkhdr
    );
 
    logic   SE;
+   logic   en_eff;
    assign       SE = 0;
+`ifdef RV_SYNC_RESET
+   assign       en_eff = en | ~rst_l;
+`else
+   assign       en_eff = en;
+`endif
 
 `ifdef RV_FPGA_OPTIMIZE
    assign l1clk = clk;
 `else
    `ifdef TECH_SPECIFIC_EC_RV_ICG
-      `USER_EC_RV_ICG clkhdr ( .*, .EN(en), .CK(clk), .Q(l1clk));
+      `USER_EC_RV_ICG clkhdr ( .*, .EN(en_eff), .CK(clk), .Q(l1clk));
    `else
-      `TEC_RV_ICG clkhdr ( .*, .EN(en), .CK(clk), .Q(l1clk));
+      `TEC_RV_ICG clkhdr ( .*, .EN(en_eff), .CK(clk), .Q(l1clk));
     `endif
 `endif
 

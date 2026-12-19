@@ -35,7 +35,7 @@ module aes_reg_status #(
   assign armed_d = (clear_i || use_i) ? 1'b0 :
                    (armed_q && |we_i) ? 1'b0 : armed_q | arm_i;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_ops
+  always_ff @(posedge clk_i) begin : reg_ops
     if (!rst_ni) begin
       we_q    <= '0;
       armed_q <= 1'b0;
@@ -62,7 +62,7 @@ module aes_reg_status #(
                     all_written  ? 1'b1    :
                     none_written ? clean_q : 1'b0;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin : reg_status
+  always_ff @(posedge clk_i) begin : reg_status
     if (!rst_ni) begin
       new_q   <= 1'b0;
       clean_q <= 1'b0;

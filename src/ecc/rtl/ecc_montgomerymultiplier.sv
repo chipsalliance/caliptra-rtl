@@ -177,7 +177,7 @@ module ecc_montgomerymultiplier #(
     
     // Determines the input s for the final PE
     assign s_array[PE_UNITS+1] = last_s_reg;
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin
         if (~reset_n)
             last_s_reg <= 'b0;
@@ -190,7 +190,7 @@ module ecc_montgomerymultiplier #(
     end
 
     // Set odd flag
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin
         if (~reset_n)
             odd <= 0;
@@ -202,7 +202,7 @@ module ecc_montgomerymultiplier #(
             odd <= ~odd;
     end
 
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : input_reg
         if (~reset_n) begin
             a_reg <= 'b0;
@@ -257,7 +257,7 @@ module ecc_montgomerymultiplier #(
     generate 
         for (t0=0; t0 < ((2*(PE_UNITS+1))+1); t0++) begin : gen_t_reg
             if ((t0 == 0) | (t0 == 1)) begin
-                always_ff @(posedge clk or negedge reset_n) begin
+                always_ff @(posedge clk) begin
                     if (~reset_n)
                         t_reg[t0] <= '0;
                     else if (zeroize)
@@ -271,7 +271,7 @@ module ecc_montgomerymultiplier #(
             else begin
                 localparam int t0_WIDTH  = $clog2((2*(PE_UNITS+1))+1);
                 localparam bit [t0_WIDTH-1:0] t0_unsigned = t0[t0_WIDTH-1:0];
-                always_ff @(posedge clk or negedge reset_n) begin
+                always_ff @(posedge clk) begin
                     if (~reset_n)
                         t_reg[t0] <= '0;
                     else if (zeroize)
@@ -293,7 +293,7 @@ module ecc_montgomerymultiplier #(
             else
                 always_comb sub_b_i[t1] = sub_b_o[t1 - 1];
             
-            always_ff @(posedge clk or negedge reset_n) begin
+            always_ff @(posedge clk) begin
                 if (~reset_n)
                     sub_b_o[t1] <= '0;
                 else if (zeroize)
@@ -323,7 +323,7 @@ module ecc_montgomerymultiplier #(
     genvar t3;
     generate 
         for (t3=0; t3 < ((2*(PE_UNITS+1))+1); t3++) begin : gen_t_sub_reg
-            always_ff @(posedge clk or negedge reset_n) begin
+            always_ff @(posedge clk) begin
                 if (~reset_n)
                     t_subtracted_reg[t3] <= '0;
                 else if (zeroize)
@@ -349,7 +349,7 @@ module ecc_montgomerymultiplier #(
     assign p_o = (last_reduction)? p_subtracted_internal[REG_SIZE-1:0] : p_internal[REG_SIZE-1:0];
 
     // Determines when results are ready based on S_NUM
-    always_ff @(posedge clk or negedge reset_n) begin
+    always_ff @(posedge clk) begin
         if (!reset_n)
             push_reg <= 'b0;
         else if (zeroize)
@@ -360,7 +360,7 @@ module ecc_montgomerymultiplier #(
             push_reg <= {1'b0, push_reg[(3*S_NUM)-1 : 1]};
     end
     
-    always_ff @(posedge clk or negedge reset_n) begin
+    always_ff @(posedge clk) begin
         if (!reset_n)
             push_reg_eq_zero_ff <= '0;
         else if (zeroize)

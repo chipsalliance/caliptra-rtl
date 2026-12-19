@@ -108,7 +108,7 @@ module axi_mgr_rd import axi_pkg::*; #(
         .o_data (axi_ctx            )
     );
 
-    always_ff@(posedge clk or negedge rst_n) begin
+    always_ff@(posedge clk) begin
         if (!rst_n) begin
             axi_ctx_sent <= 1'b0;
         end
@@ -142,7 +142,7 @@ module axi_mgr_rd import axi_pkg::*; #(
     // --------------------------------------- //
     // Datapath                                //
     // --------------------------------------- //
-    always_ff@(posedge clk or negedge rst_n) begin
+    always_ff@(posedge clk) begin
         if (!rst_n) begin
             txn_active <= 1'b0;
         end
@@ -162,7 +162,7 @@ module axi_mgr_rd import axi_pkg::*; #(
         data_o  = m_axi_if.rdata;
     end
 
-    always_ff@(posedge clk or negedge rst_n) begin
+    always_ff@(posedge clk) begin
         if (!rst_n) begin
             req_if.resp       <= AXI_RESP_OKAY;
             req_if.resp_valid <= 1'b0;

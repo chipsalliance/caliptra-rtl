@@ -96,7 +96,7 @@ module caliptra_prim_subreg_shadow
   // Phase tracker:
   // - Reads from SW clear the phase back to 0.
   // - Writes have priority (can come from SW or HW).
-  always_ff @(posedge clk_i or negedge rst_ni) begin : phase_reg
+  always_ff @(posedge clk_i) begin : phase_reg
     if (!rst_ni) begin
       phase_q <= 1'b0;
     end else if (wr_en && !err_storage) begin

@@ -107,7 +107,7 @@ module csrng_cmd_stage import csrng_pkg::*; #(
   logic                    local_escalate;
 
 
-  always_ff @(posedge clk_i or negedge rst_ni)
+  always_ff @(posedge clk_i)
     if (!rst_ni) begin
       cmd_ack_q       <= '0;
       cmd_ack_sts_q   <= CMD_STS_SUCCESS;

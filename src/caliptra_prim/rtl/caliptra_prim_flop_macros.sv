@@ -28,7 +28,7 @@
 
 // Register with asynchronous reset.
 `define CALIPTRA_PRIM_FLOP_A(__d, __q, __resval = `CALIPTRA_PRIM_FLOP_RESVAL, __clk = `CALIPTRA_PRIM_FLOP_CLK, __rst_n = `CALIPTRA_PRIM_FLOP_RST) \
-  always_ff @(posedge __clk or negedge __rst_n) begin \
+  always_ff @(posedge __clk) begin \
     if (!__rst_n) begin                               \
       __q <= __resval;                                \
     end else begin                                    \

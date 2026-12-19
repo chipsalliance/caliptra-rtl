@@ -54,7 +54,7 @@ module caliptra_prim_lc_sender #(
     // or nothing at all.
     // This logic will be removed for sythesis since it is unloaded.
     lc_ctrl_pkg::lc_tx_t unused_logic;
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
          unused_logic <= lc_ctrl_pkg::Off;
       end else begin

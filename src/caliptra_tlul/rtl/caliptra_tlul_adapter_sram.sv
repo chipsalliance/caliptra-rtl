@@ -96,7 +96,7 @@ module caliptra_tlul_adapter_sram
   if (EnableReadback) begin : gen_cmd_readback_check
     assign readback_error = sram_byte_readback_error;
     // permanently latch readback error until reset
-    always_ff @(posedge clk_i or negedge rst_ni) begin
+    always_ff @(posedge clk_i) begin
       if (!rst_ni) begin
         readback_error_q <= '0;
       end else if (readback_error) begin
@@ -126,7 +126,7 @@ module caliptra_tlul_adapter_sram
 
   // permanently latch integrity error until reset
   logic intg_error_q;
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       intg_error_q <= '0;
     end else if (intg_error || rsp_fifo_error || sramreqfifo_error || reqfifo_error) begin
@@ -359,7 +359,7 @@ module caliptra_tlul_adapter_sram
   // Track whether we've seen an incoming transaction with an error that didn't get a ready
   assign missed_err_gnt_d = error_internal & tl_i_int.a_valid & ~tl_o_int.a_ready;
 
-  always_ff @(posedge clk_i or negedge rst_ni) begin
+  always_ff @(posedge clk_i) begin
     if (!rst_ni) begin
       missed_err_gnt_q <= 1'b0;
     end else begin

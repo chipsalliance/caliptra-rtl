@@ -27,7 +27,7 @@ module entropy_src_watermark_reg #(
   // flops
   logic [RegWidth-1:0] event_cntr_q, event_cntr_d;
 
-  always_ff @(posedge clk_i or negedge rst_ni)
+  always_ff @(posedge clk_i)
     if (!rst_ni) begin
       event_cntr_q <= ResVal;
     end else begin

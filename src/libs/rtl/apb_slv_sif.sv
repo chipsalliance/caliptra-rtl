@@ -54,7 +54,7 @@ logic access_phase;
 //flop the addr, write, write data and user attribute
 always_comb setup_phase = PSEL & ~PENABLE;
 
-always_ff @(posedge PCLK or negedge PRESETn) begin
+always_ff @(posedge PCLK) begin
     if (!PRESETn) begin
         addr <= '0;
         write <= '0;

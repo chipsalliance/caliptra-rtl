@@ -53,7 +53,7 @@ module caliptra_prim_cdc_rand_delay #(
     end
 
     // Clear data_del on any cycle start.
-    always @(posedge clk_i or negedge rst_ni) begin
+    always @(posedge clk_i) begin
       data_sel <= 0;
     end
 

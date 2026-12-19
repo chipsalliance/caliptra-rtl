@@ -100,7 +100,7 @@ logic initiator0_hwrite, initiator1_hwrite;
 always_comb initiator0_address_ph = hsel_i_0 & hready_i_0 & htrans_i_0 inside {2'b10, 2'b11} & ~force_bus_idle;
 always_comb initiator1_address_ph = hsel_i_1 & hready_i_1 & htrans_i_1 inside {2'b10, 2'b11} & ~force_bus_idle;
 
-always_ff @(posedge hclk or negedge hreset_n) begin
+always_ff @(posedge hclk) begin
     if (~hreset_n) begin
         initiator0_pend_haddr <= '0;
         initiator1_pend_haddr <= '0;

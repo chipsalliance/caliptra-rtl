@@ -26,8 +26,8 @@ addrmap interrupt_regs {
      * ----------------------- */
 
     /* ---- Reset ---- */
-    signal {activelow; async; cpuif_reset; field_reset;} reset_b;
-    signal {activelow; async;} error_reset_b; // Driven by Caliptra pwrgood from SoC
+    signal {activelow; sync; cpuif_reset; field_reset;} reset_b;
+    signal {activelow; sync;} error_reset_b; // Driven by Caliptra pwrgood from SoC
 
 
     /* -----------------------

@@ -107,7 +107,7 @@ always_comb kv_write.write_data = KV_WRITE_SWAP_DWORDS ? dest_data[(DATA_NUM_DWO
 //write zeroes here until last cycle
 always_comb kv_write.write_dest_valid = write_last ? write_ctrl_reg.write_dest_vld : '0;
 
-always_ff @(posedge clk or negedge rst_b) begin
+always_ff @(posedge clk) begin
     if (!rst_b) begin
         error_code <= KV_SUCCESS;
     end

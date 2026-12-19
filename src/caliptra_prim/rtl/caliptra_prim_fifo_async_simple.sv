@@ -9,9 +9,11 @@ module caliptra_prim_fifo_async_simple #(
   parameter int unsigned Width  = 16,
   parameter bit          EnRstChks = 1'b0, // Enable reset-related assertion checks, disabled by
                                            // default.
-  parameter bit          EnRzHs = 1'b0     // By Default, the faster NRZ handshake protocol
+  parameter bit          EnRzHs = 1'b0,    // By Default, the faster NRZ handshake protocol
                                            // (EnRzHs = 0) is used. Enable the RZ handshake protocol
                                            // if the FSMs need to be partial-reset-safe.
+  parameter bit          AsyncWrRst = 1'b0,// Keep write-domain flops async reset (e.g. JTAG TCK/TRST).
+  parameter bit          AsyncRdRst = 1'b0 // Keep read-domain flops async reset (e.g. JTAG TCK/TRST).
 ) (
   // write port
   input  logic              clk_wr_i,
@@ -47,13 +49,25 @@ module caliptra_prim_fifo_async_simple #(
   assign rvalid_o = dst_req;
   assign dst_ack = dst_req && rready_i;
 
-  always_ff @(posedge clk_wr_i or negedge rst_wr_ni) begin
-    if (!rst_wr_ni) begin
-      pending_q <= 1'b0;
-      not_in_reset_q <= 1'b0;
-    end else begin
-      pending_q <= pending_d;
-      not_in_reset_q <= 1'b1;
+  if (AsyncWrRst) begin : gen_async_wr_rst
+    always_ff @(posedge clk_wr_i or negedge rst_wr_ni) begin
+      if (!rst_wr_ni) begin
+        pending_q <= 1'b0;
+        not_in_reset_q <= 1'b0;
+      end else begin
+        pending_q <= pending_d;
+        not_in_reset_q <= 1'b1;
+      end
+    end
+  end else begin : gen_sync_wr_rst
+    always_ff @(posedge clk_wr_i) begin
+      if (!rst_wr_ni) begin
+        pending_q <= 1'b0;
+        not_in_reset_q <= 1'b0;
+      end else begin
+        pending_q <= pending_d;
+        not_in_reset_q <= 1'b1;
+      end
     end
   end
 
@@ -63,7 +77,9 @@ module caliptra_prim_fifo_async_simple #(
 
   caliptra_prim_sync_reqack #(
     .EnRstChks(EnRstChks),
-    .EnRzHs(EnRzHs)
+    .EnRzHs(EnRzHs),
+    .AsyncSrcRst(AsyncWrRst),
+    .AsyncDstRst(AsyncRdRst)
   ) u_caliptra_prim_sync_reqack (
     .clk_src_i(clk_wr_i),
     .rst_src_ni(rst_wr_ni),

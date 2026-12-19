@@ -244,6 +244,7 @@
 `define REGWIDTH 32
 `define RV_RESET_VEC 'h00000000
 `define RV_RET_STACK_SIZE 8
+`define RV_SYNC_RESET 1
 `define RV_TARGET default_ahb
 `define TEC_RV_ICG clockhdr
 `define CPU_TOP `RV_TOP.veer

@@ -597,7 +597,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.global_intr_en_r.error_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.global_intr_en_r.error_en.value <= 'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.error_en.load_next) begin
@@ -615,7 +615,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.global_intr_en_r.notif_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.global_intr_en_r.notif_en.value <= 'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next) begin
@@ -633,7 +633,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_intr_en_r.error0_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error0_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error0_en.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error0_en.load_next) begin
@@ -651,7 +651,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_intr_en_r.error1_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error1_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error1_en.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error1_en.load_next) begin
@@ -669,7 +669,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_intr_en_r.error2_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error2_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error2_en.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error2_en.load_next) begin
@@ -687,7 +687,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_intr_en_r.error3_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error3_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error3_en.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error3_en.load_next) begin
@@ -705,7 +705,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_intr_en_r.notif0_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif0_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif0_en.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif0_en.load_next) begin
@@ -723,7 +723,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_intr_en_r.notif1_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif1_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif1_en.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif1_en.load_next) begin
@@ -741,7 +741,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_intr_en_r.notif2_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif2_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif2_en.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif2_en.load_next) begin
@@ -759,7 +759,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_intr_en_r.notif3_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif3_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif3_en.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif3_en.load_next) begin
@@ -777,7 +777,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_global_intr_r.agg_sts.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next) begin
@@ -797,7 +797,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_global_intr_r.agg_sts.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next) begin
@@ -823,7 +823,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_internal_intr_r.error0_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error0_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.error0_sts.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error0_sts.load_next) begin
@@ -847,7 +847,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_internal_intr_r.error1_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error1_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.error1_sts.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error1_sts.load_next) begin
@@ -871,7 +871,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_internal_intr_r.error2_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error2_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.error2_sts.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error2_sts.load_next) begin
@@ -895,7 +895,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_internal_intr_r.error3_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error3_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error_internal_intr_r.error3_sts.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error3_sts.load_next) begin
@@ -924,7 +924,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_internal_intr_r.notif0_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif0_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif0_sts.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif0_sts.load_next) begin
@@ -948,7 +948,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_internal_intr_r.notif1_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif1_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif1_sts.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif1_sts.load_next) begin
@@ -972,7 +972,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_internal_intr_r.notif2_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif2_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif2_sts.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif2_sts.load_next) begin
@@ -996,7 +996,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_internal_intr_r.notif3_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif3_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif3_sts.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif3_sts.load_next) begin
@@ -1022,7 +1022,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_intr_trig_r.error0_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error0_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error0_trig.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error0_trig.load_next) begin
@@ -1043,7 +1043,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_intr_trig_r.error1_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error1_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error1_trig.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error1_trig.load_next) begin
@@ -1064,7 +1064,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_intr_trig_r.error2_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error2_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error2_trig.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error2_trig.load_next) begin
@@ -1085,7 +1085,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error_intr_trig_r.error3_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error3_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error3_trig.value <= 'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error3_trig.load_next) begin
@@ -1106,7 +1106,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_intr_trig_r.notif0_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif0_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif0_trig.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif0_trig.load_next) begin
@@ -1127,7 +1127,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_intr_trig_r.notif1_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif1_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif1_trig.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif1_trig.load_next) begin
@@ -1148,7 +1148,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_intr_trig_r.notif2_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif2_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif2_trig.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif2_trig.load_next) begin
@@ -1169,7 +1169,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif_intr_trig_r.notif3_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif3_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif3_trig.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif3_trig.load_next) begin
@@ -1201,7 +1201,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error0_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error0_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error0_intr_count_r.cnt.value <= 'h0;
         end else if(field_combo.intr_block_rf.error0_intr_count_r.cnt.load_next) begin
@@ -1233,7 +1233,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error1_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error1_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error1_intr_count_r.cnt.value <= 'h0;
         end else if(field_combo.intr_block_rf.error1_intr_count_r.cnt.load_next) begin
@@ -1265,7 +1265,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error2_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error2_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error2_intr_count_r.cnt.value <= 'h0;
         end else if(field_combo.intr_block_rf.error2_intr_count_r.cnt.load_next) begin
@@ -1297,7 +1297,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error3_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error3_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.error_reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.error_reset_b) begin
             field_storage.intr_block_rf.error3_intr_count_r.cnt.value <= 'h0;
         end else if(field_combo.intr_block_rf.error3_intr_count_r.cnt.load_next) begin
@@ -1329,7 +1329,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif0_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif0_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif0_intr_count_r.cnt.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif0_intr_count_r.cnt.load_next) begin
@@ -1361,7 +1361,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif1_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif1_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif1_intr_count_r.cnt.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif1_intr_count_r.cnt.load_next) begin
@@ -1393,7 +1393,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif2_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif2_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif2_intr_count_r.cnt.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif2_intr_count_r.cnt.load_next) begin
@@ -1425,7 +1425,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif3_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif3_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif3_intr_count_r.cnt.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif3_intr_count_r.cnt.load_next) begin
@@ -1454,7 +1454,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error0_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error0_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error0_intr_count_incr_r.pulse.value <= 'h0;
         end else if(field_combo.intr_block_rf.error0_intr_count_incr_r.pulse.load_next) begin
@@ -1483,7 +1483,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error1_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error1_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error1_intr_count_incr_r.pulse.value <= 'h0;
         end else if(field_combo.intr_block_rf.error1_intr_count_incr_r.pulse.load_next) begin
@@ -1512,7 +1512,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error2_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error2_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error2_intr_count_incr_r.pulse.value <= 'h0;
         end else if(field_combo.intr_block_rf.error2_intr_count_incr_r.pulse.load_next) begin
@@ -1541,7 +1541,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.error3_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error3_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.error3_intr_count_incr_r.pulse.value <= 'h0;
         end else if(field_combo.intr_block_rf.error3_intr_count_incr_r.pulse.load_next) begin
@@ -1570,7 +1570,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif0_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif0_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif0_intr_count_incr_r.pulse.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif0_intr_count_incr_r.pulse.load_next) begin
@@ -1599,7 +1599,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif1_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif1_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif1_intr_count_incr_r.pulse.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif1_intr_count_incr_r.pulse.load_next) begin
@@ -1628,7 +1628,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif2_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif2_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif2_intr_count_incr_r.pulse.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif2_intr_count_incr_r.pulse.load_next) begin
@@ -1657,7 +1657,7 @@ module interrupt_regs (
         field_combo.intr_block_rf.notif3_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif3_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.intr_block_rf.notif3_intr_count_incr_r.pulse.value <= 'h0;
         end else if(field_combo.intr_block_rf.notif3_intr_count_incr_r.pulse.load_next) begin

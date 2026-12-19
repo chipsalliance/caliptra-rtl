@@ -204,7 +204,7 @@ module kv_reg (
             field_combo.KEY_CTRL[i0].lock_wr.next = next_c;
             field_combo.KEY_CTRL[i0].lock_wr.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.core_only_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.core_only_rst_b) begin
                 field_storage.KEY_CTRL[i0].lock_wr.value <= 1'h0;
             end else if(field_combo.KEY_CTRL[i0].lock_wr.load_next) begin
@@ -228,7 +228,7 @@ module kv_reg (
             field_combo.KEY_CTRL[i0].lock_use.next = next_c;
             field_combo.KEY_CTRL[i0].lock_use.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.core_only_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.core_only_rst_b) begin
                 field_storage.KEY_CTRL[i0].lock_use.value <= 1'h0;
             end else if(field_combo.KEY_CTRL[i0].lock_use.load_next) begin
@@ -252,7 +252,7 @@ module kv_reg (
             field_combo.KEY_CTRL[i0].clear.next = next_c;
             field_combo.KEY_CTRL[i0].clear.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.KEY_CTRL[i0].clear.value <= 1'h0;
             end else if(field_combo.KEY_CTRL[i0].clear.load_next) begin
@@ -276,7 +276,7 @@ module kv_reg (
             field_combo.KEY_CTRL[i0].rsvd0.next = next_c;
             field_combo.KEY_CTRL[i0].rsvd0.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.KEY_CTRL[i0].rsvd0.value <= 1'h0;
             end else if(field_combo.KEY_CTRL[i0].rsvd0.load_next) begin
@@ -297,7 +297,7 @@ module kv_reg (
             field_combo.KEY_CTRL[i0].rsvd1.next = next_c;
             field_combo.KEY_CTRL[i0].rsvd1.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.reset_b) begin
                 field_storage.KEY_CTRL[i0].rsvd1.value <= 5'h0;
             end else if(field_combo.KEY_CTRL[i0].rsvd1.load_next) begin
@@ -321,7 +321,7 @@ module kv_reg (
             field_combo.KEY_CTRL[i0].dest_valid.next = next_c;
             field_combo.KEY_CTRL[i0].dest_valid.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.hard_reset_b) begin
                 field_storage.KEY_CTRL[i0].dest_valid.value <= 9'h0;
             end else if(field_combo.KEY_CTRL[i0].dest_valid.load_next) begin
@@ -345,7 +345,7 @@ module kv_reg (
             field_combo.KEY_CTRL[i0].last_dword.next = next_c;
             field_combo.KEY_CTRL[i0].last_dword.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.hard_reset_b) begin
                 field_storage.KEY_CTRL[i0].last_dword.value <= 4'h0;
             end else if(field_combo.KEY_CTRL[i0].last_dword.load_next) begin
@@ -375,7 +375,7 @@ module kv_reg (
                 field_combo.KEY_ENTRY[i0][i1].data.next = next_c;
                 field_combo.KEY_ENTRY[i0][i1].data.load_next = load_next_c;
             end
-            always_ff @(posedge clk or negedge hwif_in.hard_reset_b) begin
+            always_ff @(posedge clk) begin
                 if(~hwif_in.hard_reset_b) begin
                     field_storage.KEY_ENTRY[i0][i1].data.value <= 32'h0;
                 end else if(field_combo.KEY_ENTRY[i0][i1].data.load_next) begin
@@ -401,7 +401,7 @@ module kv_reg (
         field_combo.CLEAR_SECRETS.wr_debug_values.next = next_c;
         field_combo.CLEAR_SECRETS.wr_debug_values.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.CLEAR_SECRETS.wr_debug_values.value <= 1'h0;
         end else if(field_combo.CLEAR_SECRETS.wr_debug_values.load_next) begin
@@ -422,7 +422,7 @@ module kv_reg (
         field_combo.CLEAR_SECRETS.sel_debug_value.next = next_c;
         field_combo.CLEAR_SECRETS.sel_debug_value.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.reset_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.reset_b) begin
             field_storage.CLEAR_SECRETS.sel_debug_value.value <= 1'h0;
         end else if(field_combo.CLEAR_SECRETS.sel_debug_value.load_next) begin

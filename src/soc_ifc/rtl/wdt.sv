@@ -82,7 +82,7 @@ assign wdt_timer2_timeout_serviced_restart = (wdt_timer1_timeout_serviced_qual &
 
 
 //Timer1
-always_ff @(posedge clk or negedge cptra_rst_b) begin
+always_ff @(posedge clk) begin
     if(!cptra_rst_b) begin
         timer1_count <= 'h0;
     end
@@ -100,7 +100,7 @@ always_ff @(posedge clk or negedge cptra_rst_b) begin
 end
 
 //Timer2
-always_ff @(posedge clk or negedge cptra_rst_b) begin
+always_ff @(posedge clk) begin
     if(!cptra_rst_b) begin
         timer2_count <= 'h0;
     end

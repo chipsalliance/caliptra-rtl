@@ -604,7 +604,7 @@ module sha512_acc_csr (
         field_combo.LOCK.LOCK.next = next_c;
         field_combo.LOCK.LOCK.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.LOCK.LOCK.value <= 1'h1;
         end else if(field_combo.LOCK.LOCK.load_next) begin
@@ -626,7 +626,7 @@ module sha512_acc_csr (
         field_combo.USER.USER.next = next_c;
         field_combo.USER.USER.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.USER.USER.value <= 32'h0;
         end else if(field_combo.USER.USER.load_next) begin
@@ -647,7 +647,7 @@ module sha512_acc_csr (
         field_combo.MODE.MODE.next = next_c;
         field_combo.MODE.MODE.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.MODE.MODE.value <= 2'h0;
         end else if(field_combo.MODE.MODE.load_next) begin
@@ -669,7 +669,7 @@ module sha512_acc_csr (
         field_combo.MODE.ENDIAN_TOGGLE.next = next_c;
         field_combo.MODE.ENDIAN_TOGGLE.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.MODE.ENDIAN_TOGGLE.value <= 1'h0;
         end else if(field_combo.MODE.ENDIAN_TOGGLE.load_next) begin
@@ -690,7 +690,7 @@ module sha512_acc_csr (
         field_combo.START_ADDRESS.ADDR.next = next_c;
         field_combo.START_ADDRESS.ADDR.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.START_ADDRESS.ADDR.value <= 32'h0;
         end else if(field_combo.START_ADDRESS.ADDR.load_next) begin
@@ -711,7 +711,7 @@ module sha512_acc_csr (
         field_combo.DLEN.LENGTH.next = next_c;
         field_combo.DLEN.LENGTH.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.DLEN.LENGTH.value <= 32'h0;
         end else if(field_combo.DLEN.LENGTH.load_next) begin
@@ -732,7 +732,7 @@ module sha512_acc_csr (
         field_combo.DATAIN.DATAIN.next = next_c;
         field_combo.DATAIN.DATAIN.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.DATAIN.DATAIN.value <= 32'h0;
         end else if(field_combo.DATAIN.DATAIN.load_next) begin
@@ -756,7 +756,7 @@ module sha512_acc_csr (
         field_combo.EXECUTE.EXECUTE.next = next_c;
         field_combo.EXECUTE.EXECUTE.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.EXECUTE.EXECUTE.value <= 1'h0;
         end else if(field_combo.EXECUTE.EXECUTE.load_next) begin
@@ -777,7 +777,7 @@ module sha512_acc_csr (
         field_combo.STATUS.VALID.next = next_c;
         field_combo.STATUS.VALID.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.STATUS.VALID.value <= 1'h0;
         end else if(field_combo.STATUS.VALID.load_next) begin
@@ -798,7 +798,7 @@ module sha512_acc_csr (
         field_combo.STATUS.SOC_HAS_LOCK.next = next_c;
         field_combo.STATUS.SOC_HAS_LOCK.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.STATUS.SOC_HAS_LOCK.value <= 1'h0;
         end else if(field_combo.STATUS.SOC_HAS_LOCK.load_next) begin
@@ -823,7 +823,7 @@ module sha512_acc_csr (
             field_combo.DIGEST[i0].DIGEST.next = next_c;
             field_combo.DIGEST[i0].DIGEST.load_next = load_next_c;
         end
-        always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+        always_ff @(posedge clk) begin
             if(~hwif_in.cptra_rst_b) begin
                 field_storage.DIGEST[i0].DIGEST.value <= 32'h0;
             end else if(field_combo.DIGEST[i0].DIGEST.load_next) begin
@@ -847,7 +847,7 @@ module sha512_acc_csr (
         field_combo.CONTROL.ZEROIZE.next = next_c;
         field_combo.CONTROL.ZEROIZE.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.CONTROL.ZEROIZE.value <= 1'h0;
         end else if(field_combo.CONTROL.ZEROIZE.load_next) begin
@@ -868,7 +868,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.global_intr_en_r.error_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.error_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.global_intr_en_r.error_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.error_en.load_next) begin
@@ -888,7 +888,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.global_intr_en_r.notif_en.next = next_c;
         field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.global_intr_en_r.notif_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.global_intr_en_r.notif_en.load_next) begin
@@ -908,7 +908,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_intr_en_r.error0_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error0_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error0_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error0_en.load_next) begin
@@ -928,7 +928,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_intr_en_r.error1_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error1_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error1_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error1_en.load_next) begin
@@ -948,7 +948,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_intr_en_r.error2_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error2_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error2_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error2_en.load_next) begin
@@ -968,7 +968,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_intr_en_r.error3_en.next = next_c;
         field_combo.intr_block_rf.error_intr_en_r.error3_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_en_r.error3_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_en_r.error3_en.load_next) begin
@@ -988,7 +988,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.next = next_c;
         field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_en_r.notif_cmd_done_en.load_next) begin
@@ -1008,7 +1008,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_global_intr_r.agg_sts.load_next) begin
@@ -1030,7 +1030,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.next = next_c;
         field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_global_intr_r.agg_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_global_intr_r.agg_sts.load_next) begin
@@ -1058,7 +1058,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_internal_intr_r.error0_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error0_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error0_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error0_sts.load_next) begin
@@ -1084,7 +1084,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_internal_intr_r.error1_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error1_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error1_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error1_sts.load_next) begin
@@ -1110,7 +1110,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_internal_intr_r.error2_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error2_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error2_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error2_sts.load_next) begin
@@ -1136,7 +1136,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_internal_intr_r.error3_sts.next = next_c;
         field_combo.intr_block_rf.error_internal_intr_r.error3_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error_internal_intr_r.error3_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_internal_intr_r.error3_sts.load_next) begin
@@ -1167,7 +1167,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.next = next_c;
         field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_internal_intr_r.notif_cmd_done_sts.load_next) begin
@@ -1192,7 +1192,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_intr_trig_r.error0_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error0_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error0_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error0_trig.load_next) begin
@@ -1215,7 +1215,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_intr_trig_r.error1_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error1_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error1_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error1_trig.load_next) begin
@@ -1238,7 +1238,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_intr_trig_r.error2_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error2_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error2_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error2_trig.load_next) begin
@@ -1261,7 +1261,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error_intr_trig_r.error3_trig.next = next_c;
         field_combo.intr_block_rf.error_intr_trig_r.error3_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error_intr_trig_r.error3_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error_intr_trig_r.error3_trig.load_next) begin
@@ -1284,7 +1284,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.next = next_c;
         field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_intr_trig_r.notif_cmd_done_trig.load_next) begin
@@ -1318,7 +1318,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error0_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error0_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error0_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error0_intr_count_r.cnt.load_next) begin
@@ -1352,7 +1352,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error1_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error1_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error1_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error1_intr_count_r.cnt.load_next) begin
@@ -1386,7 +1386,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error2_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error2_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error2_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error2_intr_count_r.cnt.load_next) begin
@@ -1420,7 +1420,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error3_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.error3_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_pwrgood) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_pwrgood) begin
             field_storage.intr_block_rf.error3_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.error3_intr_count_r.cnt.load_next) begin
@@ -1454,7 +1454,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.notif_cmd_done_intr_count_r.cnt.next = next_c;
         field_combo.intr_block_rf.notif_cmd_done_intr_count_r.cnt.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_cmd_done_intr_count_r.cnt.value <= 32'h0;
         end else if(field_combo.intr_block_rf.notif_cmd_done_intr_count_r.cnt.load_next) begin
@@ -1485,7 +1485,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error0_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error0_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error0_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error0_intr_count_incr_r.pulse.load_next) begin
@@ -1516,7 +1516,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error1_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error1_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error1_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error1_intr_count_incr_r.pulse.load_next) begin
@@ -1547,7 +1547,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error2_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error2_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error2_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error2_intr_count_incr_r.pulse.load_next) begin
@@ -1578,7 +1578,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.error3_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.error3_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.error3_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.error3_intr_count_incr_r.pulse.load_next) begin
@@ -1609,7 +1609,7 @@ module sha512_acc_csr (
         field_combo.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.next = next_c;
         field_combo.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge hwif_in.cptra_rst_b) begin
+    always_ff @(posedge clk) begin
         if(~hwif_in.cptra_rst_b) begin
             field_storage.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.value <= 1'h0;
         end else if(field_combo.intr_block_rf.notif_cmd_done_intr_count_incr_r.pulse.load_next) begin

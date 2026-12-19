@@ -107,7 +107,7 @@ module ecc_pm_ctrl
         .douta(prog_instr)
     );
     
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : ff_stalled_reg
         if(!reset_n) 
             stalled_pipe1 <= '0;
@@ -124,7 +124,7 @@ module ecc_pm_ctrl
     // perform different operations.
     // Active low and async reset.
     //----------------------------------------------------------------
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : pm_fsm
         if(!reset_n) begin
             prog_cntr   <= '0;
@@ -322,7 +322,7 @@ module ecc_pm_ctrl
         end
     end // pm_fsm
 
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : sequencer_pipeline1
         if (!reset_n) 
             prog_instr_pipe1 <= '{UOP_NOP, '0, '0};
@@ -336,7 +336,7 @@ module ecc_pm_ctrl
         end
     end // sequencer_pipeline1
 
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : sequencer_pipeline2
         if (!reset_n) 
             prog_instr_pipe2 <= '{UOP_NOP, '0, '0};
@@ -369,7 +369,7 @@ module ecc_pm_ctrl
      
 
     //Instruction out to arithmetic units and memory
-    always_ff @(posedge clk or negedge reset_n) 
+    always_ff @(posedge clk) 
     begin : instruction_out
         if (!reset_n)
             instr_o <= '{UOP_NOP, '0, '0};

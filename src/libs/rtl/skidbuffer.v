@@ -137,7 +137,7 @@ module skidbuffer #(
 
                 // r_valid
                 // {{{
-                always @(posedge i_clk or negedge i_reset)
+                always @(posedge i_clk)
                 if (!i_reset)
                         r_valid <= 0;
                 else if ((i_valid && o_ready) && (o_valid && !i_ready))
@@ -149,7 +149,7 @@ module skidbuffer #(
 
                 // r_data
                 // {{{
-                always @(posedge i_clk or negedge i_reset)
+                always @(posedge i_clk)
                 if (!i_reset)
                         r_data <= 0;
                 else if (OPT_LOWPOWER && (!o_valid || i_ready))
@@ -196,7 +196,7 @@ module skidbuffer #(
                         // {{{
                         reg     ro_valid;
 
-                        always @(posedge i_clk or negedge i_reset)
+                        always @(posedge i_clk)
                         if (!i_reset)
                                 ro_valid <= 0;
                         else if (!o_valid || i_ready)
@@ -207,7 +207,7 @@ module skidbuffer #(
 
                         // o_data
                         // {{{
-                        always @(posedge i_clk or negedge i_reset)
+                        always @(posedge i_clk)
                         if (!i_reset)
                                 o_data <= 0;
                         else if (!o_valid || i_ready)

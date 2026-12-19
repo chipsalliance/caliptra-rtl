@@ -33,9 +33,11 @@
 
 module caliptra_prim_sync_reqack #(
   parameter bit EnRstChks = 1'b0,   // Enable reset-related assertion checks, disabled by default.
-  parameter bit EnRzHs = 1'b0       // By Default, the faster NRZ handshake protocol
+  parameter bit EnRzHs = 1'b0,      // By Default, the faster NRZ handshake protocol
                                     // (EnRzHs = 0) is used. Enable the RZ handshake protocol
                                     // if the FSMs need to be partial-reset-safe.
+  parameter bit AsyncSrcRst = 1'b0, // Keep SRC-domain flops async reset (e.g. JTAG TCK/TRST).
+  parameter bit AsyncDstRst = 1'b0  // Keep DST-domain flops async reset (e.g. JTAG TCK/TRST).
 ) (
   input  clk_src_i,       // REQ side, SRC domain
   input  rst_src_ni,      // REQ side, SRC domain
@@ -104,21 +106,43 @@ module caliptra_prim_sync_reqack #(
     end
 
     // Move ACK over to SRC domain.
-    caliptra_prim_flop_2sync #(
-      .Width(1)
-    ) ack_sync (
-      .clk_i  (clk_src_i),
-      .rst_ni (rst_src_ni),
-      .d_i    (dst_ack),
-      .q_o    (src_ack)
-    );
+    if (AsyncSrcRst) begin : gen_rz_ack_sync_async
+      logic [1:0] ack_sync_q;
+      always_ff @(posedge clk_src_i or negedge rst_src_ni) begin
+        if (!rst_src_ni) begin
+          ack_sync_q <= 2'b00;
+        end else begin
+          ack_sync_q <= {ack_sync_q[0], dst_ack};
+        end
+      end
+      assign src_ack = ack_sync_q[1];
+    end else begin : gen_rz_ack_sync_sync
+      caliptra_prim_flop_2sync #(
+        .Width(1)
+      ) ack_sync (
+        .clk_i  (clk_src_i),
+        .rst_ni (rst_src_ni),
+        .d_i    (dst_ack),
+        .q_o    (src_ack)
+      );
+    end
 
     // Registers
-    always_ff @(posedge clk_src_i or negedge rst_src_ni) begin
-      if (!rst_src_ni) begin
-        src_fsm_q <= LoSt;
-      end else begin
-        src_fsm_q <= src_fsm_d;
+    if (AsyncSrcRst) begin : gen_rz_src_fsm_async
+      always_ff @(posedge clk_src_i or negedge rst_src_ni) begin
+        if (!rst_src_ni) begin
+          src_fsm_q <= LoSt;
+        end else begin
+          src_fsm_q <= src_fsm_d;
+        end
+      end
+    end else begin : gen_rz_src_fsm_sync
+      always_ff @(posedge clk_src_i) begin
+        if (!rst_src_ni) begin
+          src_fsm_q <= LoSt;
+        end else begin
+          src_fsm_q <= src_fsm_d;
+        end
       end
     end
 
@@ -157,21 +181,43 @@ module caliptra_prim_sync_reqack #(
     end
 
     // Move REQ over to DST domain.
-    caliptra_prim_flop_2sync #(
-      .Width(1)
-    ) req_sync (
-      .clk_i  (clk_dst_i),
-      .rst_ni (rst_dst_ni),
-      .d_i    (src_req),
-      .q_o    (dst_req)
-    );
+    if (AsyncDstRst) begin : gen_rz_req_sync_async
+      logic [1:0] req_sync_q;
+      always_ff @(posedge clk_dst_i or negedge rst_dst_ni) begin
+        if (!rst_dst_ni) begin
+          req_sync_q <= 2'b00;
+        end else begin
+          req_sync_q <= {req_sync_q[0], src_req};
+        end
+      end
+      assign dst_req = req_sync_q[1];
+    end else begin : gen_rz_req_sync_sync
+      caliptra_prim_flop_2sync #(
+        .Width(1)
+      ) req_sync (
+        .clk_i  (clk_dst_i),
+        .rst_ni (rst_dst_ni),
+        .d_i    (src_req),
+        .q_o    (dst_req)
+      );
+    end
 
     // Registers
-    always_ff @(posedge clk_dst_i or negedge rst_dst_ni) begin
-      if (!rst_dst_ni) begin
-        dst_fsm_q <= LoSt;
-      end else begin
-        dst_fsm_q <= dst_fsm_d;
+    if (AsyncDstRst) begin : gen_rz_dst_fsm_async
+      always_ff @(posedge clk_dst_i or negedge rst_dst_ni) begin
+        if (!rst_dst_ni) begin
+          dst_fsm_q <= LoSt;
+        end else begin
+          dst_fsm_q <= dst_fsm_d;
+        end
+      end
+    end else begin : gen_rz_dst_fsm_sync
+      always_ff @(posedge clk_dst_i) begin
+        if (!rst_dst_ni) begin
+          dst_fsm_q <= LoSt;
+        end else begin
+          dst_fsm_q <= dst_fsm_d;
+        end
       end
     end
 
@@ -307,7 +353,7 @@ module caliptra_prim_sync_reqack #(
     end
 
     // Registers
-    always_ff @(posedge clk_src_i or negedge rst_src_ni) begin
+    always_ff @(posedge clk_src_i) begin
       if (!rst_src_ni) begin
         src_fsm_cs <= EVEN;
         src_req_q  <= 1'b0;
@@ -316,7 +362,7 @@ module caliptra_prim_sync_reqack #(
         src_req_q  <= src_req_d;
       end
     end
-    always_ff @(posedge clk_dst_i or negedge rst_dst_ni) begin
+    always_ff @(posedge clk_dst_i) begin
       if (!rst_dst_ni) begin
         dst_fsm_cs <= EVEN;
         dst_ack_q  <= 1'b0;
@@ -339,7 +385,7 @@ module caliptra_prim_sync_reqack #(
     assign effective_rst_n = rst_src_ni && rst_dst_ni;
 
     logic chk_flag;
-    always_ff @(posedge clk_src_i or negedge effective_rst_n) begin
+    always_ff @(posedge clk_src_i) begin
       if (!effective_rst_n) begin
         chk_flag <= '0;
       end else if (src_req_i && !chk_flag) begin

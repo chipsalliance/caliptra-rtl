@@ -25,8 +25,8 @@ addrmap ecc_reg {
                  // SystemRDL 2.0 sections 9.1 and 13.4
 
     default hw = na;
-    signal {activelow; async; cpuif_reset; field_reset;} reset_b;
-    signal {activelow; async;} hard_reset_b;
+    signal {activelow; sync; cpuif_reset; field_reset;} reset_b;
+    signal {activelow; sync;} hard_reset_b;
     signal {} ecc_ready;
 
 

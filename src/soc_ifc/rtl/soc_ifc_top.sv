@@ -41,7 +41,6 @@ module soc_ifc_top
     input logic clk,
     input logic clk_cg,
     input logic soc_ifc_clk_cg,
-    input logic rdc_clk_cg,
 
     // Busy indicator and clocks cannot be gated
     output logic busy,
@@ -221,7 +220,6 @@ module soc_ifc_top
     output logic cold_boot,
     //Clock gating
     output logic clk_gating_en,
-    output logic rdc_clk_dis,
     output logic fw_update_rst_window,
 
     input cptra_hw_fatal_error_t cptra_hw_fatal_errors,
@@ -396,7 +394,6 @@ soc_ifc_boot_fsm i_soc_ifc_boot_fsm (
     .cptra_uc_rst_b(cptra_uc_rst_b), //goes to veer core
     .iccm_unlock(iccm_unlock),
     .fw_upd_rst_executed(fw_upd_rst_executed),
-    .rdc_clk_dis(rdc_clk_dis),
     .fw_update_rst_window(fw_update_rst_window),
     .fsm_error(boot_fsm_error)
 );
@@ -666,7 +663,7 @@ logic cptra_in_dbg_or_manuf_mode;
 // Security State in Debug or Manuf Mode
 assign cptra_in_dbg_or_manuf_mode = mubi4_test_false_strict(security_state.debug_locked) | (security_state.device_lifecycle == DEVICE_MANUFACTURING);
 
-always_ff @(posedge rdc_clk_cg or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge clk) begin
     if (~cptra_noncore_rst_b) begin
         BootFSM_BrkPoint_Latched <= 0;
         BootFSM_BrkPoint_Flag <= 0;
@@ -683,7 +680,7 @@ end
 assign BootFSM_BrkPoint_valid = BootFSM_BrkPoint_Latched & (cptra_in_dbg_or_manuf_mode | cptra_ss_debug_intent);
 
 // pwrgood_hint informs if the powergood toggled
-always_ff @(posedge rdc_clk_cg or negedge cptra_pwrgood) begin
+always_ff @(posedge clk) begin
      if(~cptra_pwrgood) begin
         pwrgood_toggle_hint <= 1;
      end
@@ -693,7 +690,7 @@ always_ff @(posedge rdc_clk_cg or negedge cptra_pwrgood) begin
      end
 end
 
-always_ff @(posedge rdc_clk_cg or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge clk) begin
     if (~cptra_noncore_rst_b) begin
         Warm_Reset_Capture_Flag <= 0;
     end
@@ -722,7 +719,7 @@ always_comb cold_boot = ~(soc_ifc_reg_hwif_out.CPTRA_RESET_REASON.WARM_RESET.val
 
 
 // Generate a pulse to set the interrupt bit
-always_ff @(posedge rdc_clk_cg or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge clk) begin
     if (~cptra_noncore_rst_b) begin
         security_state_debug_locked_d <= MuBi4True;
     end
@@ -737,7 +734,7 @@ end
 always_comb security_state_debug_locked_p = mubi4_test_true_loose(security_state.debug_locked) ^ mubi4_test_true_loose(security_state_debug_locked_d);
 
 // Generate a pulse to set the interrupt bit
-always_ff @(posedge clk or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge clk) begin
     if (~cptra_noncore_rst_b) begin
         scan_mode_f <= '0;
     end
@@ -774,7 +771,7 @@ always_comb soc_ifc_reg_hwif_in.CPTRA_FUSE_AXI_USER_LOCK.LOCK.swwel = soc_ifc_re
 // Can't write to RW-able fuses once fuse_done is set (implies the register is being locked using the fuse_wr_done)
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-always_ff @(posedge soc_ifc_clk_cg or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge soc_ifc_clk_cg) begin
     if(~cptra_noncore_rst_b) begin
         fuse_wr_done_reg_write_observed <= 0;
     end
@@ -987,7 +984,7 @@ always_comb cptra_uncore_dmi_locked_reg_wr_en   = (cptra_uncore_dmi_reg_wr_en & 
 assign strap_we_pre_fuse_done = strap_we & ~fuse_done;
 
 // Subsystem straps capture the initial value from input port on rising edge of noncore_rst
-always_ff @(posedge clk or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge clk) begin
      if(~cptra_noncore_rst_b) begin
         strap_we <= 1'b1;
     end
@@ -1213,7 +1210,7 @@ always_comb valid_sha_user = '0;
 
 
 // Generate a pulse to set the interrupt bit
-always_ff @(posedge soc_ifc_clk_cg or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge soc_ifc_clk_cg) begin
     if (~cptra_noncore_rst_b) begin
         uc_mbox_data_avail_d <= '0;
     end
@@ -1257,7 +1254,7 @@ always_comb begin
 end
 
 soc_ifc_reg i_soc_ifc_reg (
-    .clk(rdc_clk_cg),
+    .clk(clk),
     .rst('0),
     //qualify request so no addresses alias
     .s_cpuif_req(soc_ifc_reg_req_dv & (soc_ifc_reg_req_data.addr[SOC_IFC_ADDR_W-1:SOC_IFC_REG_ADDR_WIDTH] == SOC_IFC_REG_START_ADDR[SOC_IFC_ADDR_W-1:SOC_IFC_REG_ADDR_WIDTH])),
@@ -1319,7 +1316,7 @@ logic       shadow_update_err;
 // Also cleared by iccm_unlock at the end of every reset flow (incl. hitless/fw-update
 // reset) so the effective lock cannot re-arm with stale boundaries: ROM must re-commit
 // all four region address registers after a hitless update before the monitor arms.
-always_ff @(posedge clk or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge clk) begin
     if (!cptra_noncore_rst_b)
         iccm_shadow_committed <= 4'b0;
     else if (iccm_unlock)
@@ -1455,7 +1452,7 @@ assign clk_gating_en = soc_ifc_reg_hwif_out.CPTRA_CLK_GATING_EN.clk_gating_en.va
 // sets CPTRA_FW_ERROR_FATAL or when a HW condition occurs that sets a bit
 // in CPTRA_HW_ERROR_FATAL
 // Interrupt only deasserts on reset
-always_ff@(posedge rdc_clk_cg or negedge cptra_noncore_rst_b) begin
+always_ff@(posedge clk) begin
     if(~cptra_noncore_rst_b) begin
         cptra_error_fatal <= 1'b0;
     end
@@ -1476,7 +1473,7 @@ always_ff@(posedge rdc_clk_cg or negedge cptra_noncore_rst_b) begin
         cptra_error_fatal <= cptra_error_fatal;
     end
 end
-always_ff@(posedge rdc_clk_cg or negedge cptra_noncore_rst_b) begin
+always_ff@(posedge clk) begin
     if(~cptra_noncore_rst_b) begin
         cptra_error_non_fatal <= 1'b0;
     end
@@ -1629,7 +1626,7 @@ axi_dma_top #(
     .UW(AXIM_USER_WIDTH),         // User Width
     .IW(AXIM_ID_WIDTH)            // ID Width
 ) i_axi_dma (
-    .clk          (rdc_clk_cg         ),
+    .clk          (clk         ),
     .cptra_pwrgood(cptra_pwrgood      ),
     .rst_n        (cptra_noncore_rst_b),
 
@@ -1710,7 +1707,7 @@ always_comb begin
 end
 
 //Generate t1 and t2 timeout interrupt pulse
-always_ff @(posedge rdc_clk_cg or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge clk) begin
     if(!cptra_noncore_rst_b) begin
         t1_timeout_f <= 'b0;
         t2_timeout_f <= 'b0;
@@ -1725,7 +1722,7 @@ always_comb t1_timeout_p = t1_timeout & ~t1_timeout_f;
 always_comb t2_timeout_p = t2_timeout & ~t2_timeout_f;
 
 // Only an accepted Caliptra W1C can clear these sticky status bits outside reset.
-always_ff @(posedge rdc_clk_cg or negedge cptra_noncore_rst_b) begin
+always_ff @(posedge clk) begin
     if(!cptra_noncore_rst_b) begin
         wdt_error_t1_intr_sts_f <= 1'b0;
         wdt_error_t2_intr_sts_f <= 1'b0;
@@ -1744,7 +1741,7 @@ assign wdt_error_t2_intr_serviced = wdt_error_t2_intr_sts_f &
 wdt #(
     .WDT_TIMEOUT_PERIOD_NUM_DWORDS(SOC_IFC_WDT_TIMEOUT_PERIOD_NUM_DWORDS)
 )i_wdt (
-    .clk(rdc_clk_cg),
+    .clk(clk),
     .cptra_rst_b(cptra_noncore_rst_b),
     .timer1_en(timer1_en),
     .timer2_en(timer2_en),
@@ -1949,7 +1946,7 @@ always_comb cptra_uncore_dmi_unlocked_reg_rdata_in = ({32{(cptra_uncore_dmi_reg_
 always_comb dmi_inc_rdptr = cptra_uncore_dmi_reg_dout_access_f & ~cptra_uncore_dmi_locked_reg_en;
 always_comb dmi_inc_wrptr = cptra_uncore_dmi_reg_din_access_f & ~cptra_uncore_dmi_locked_reg_en;
 
-always_ff @(posedge rdc_clk_cg or negedge cptra_pwrgood) begin
+always_ff @(posedge clk) begin
     if (~cptra_pwrgood) begin
         cptra_uncore_dmi_reg_rdata <= '0;
         cptra_uncore_dmi_reg_dout_access_f <= '0;
@@ -1975,11 +1972,11 @@ end
 `CALIPTRA_ASSERT(WdtT1ServiceRequiresStatusClear_A,
     wdt_error_t1_intr_serviced |->
         $fell(soc_ifc_reg_hwif_out.intr_block_rf.error_internal_intr_r.error_wdt_timer1_timeout_sts.value),
-    rdc_clk_cg, !cptra_noncore_rst_b)
+    clk, !cptra_noncore_rst_b)
 `CALIPTRA_ASSERT(WdtT2ServiceRequiresStatusClear_A,
     wdt_error_t2_intr_serviced |->
         $fell(soc_ifc_reg_hwif_out.intr_block_rf.error_internal_intr_r.error_wdt_timer2_timeout_sts.value),
-    rdc_clk_cg, !cptra_noncore_rst_b)
+    clk, !cptra_noncore_rst_b)
 
 `CALIPTRA_ASSERT_KNOWN(ERR_AHB_INF_X, {hreadyout_o,hresp_o}, clk, !cptra_noncore_rst_b)
 endmodule
