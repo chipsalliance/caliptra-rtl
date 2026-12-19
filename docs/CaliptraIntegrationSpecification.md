@@ -1682,17 +1682,19 @@ Note: Any synthesis warnings of logic optimization must be reviewed and accounte
 
 The following table illustrates representative netlist synthesis results using industry standard EDA synthesis tools and tool configurations.
 
-These metrics are inclusive of VeeR core, Caliptra logic, imem/dmem RAM, ROM.
+These metrics are inclusive of VeeR core, Caliptra logic, imem/dmem RAM.
 
-The area is expressed in units of square microns.
+The area is expressed in kilo gate equivalents (KGE): the synthesized area divided by the area of the smallest drive-strength 2-input NAND (NAND2) cell in the same standard-cell library, in thousands. The results are at a 400MHz frequency target.
 
 The target foundry technology node is an industry standard, advanced technology node as of 2026 December.
 
 *Table 27: Netlist synthesis data*
 
-| **IP Name** | **Combinational Area** | **Sequential Area** | **Memory Area** | **Total Area** | **Instance Count** |
-| :--------- |  :--------- | :--------- | :--------- | :--------- | :--------- |
-| CALIPTRA_WRAPPER | 44904 | 402102 | 350641 | 447355 | 1270657 |
+| **IP Name** | **Combinational (KGE)** | **Sequential, excluding memory (KGE)** | **Logic Total (KGE)** | **Memory (KGE)** | **Total (KGE)** | **Instance Count** |
+| :--------- | :--------- | :--------- | :--------- | :--------- | :--------- | :--------- |
+| CALIPTRA_WRAPPER | 1845 | 2115 | 3974 | 14408 | 18382 | 1270657 |
+
+*Memory KGE varies significantly with the memory compiler and bitcell used, so the Logic Total is the more consistent figure for comparison across processes.*
 
 *ROM area is not accounted for in the above table.*
 
