@@ -1674,7 +1674,7 @@ Synthesis has been performed at CALIPTRA_WRAPPER level which encompasses the fol
 * *caliptra_top*
 * Memories instantiated outside using tech specific macros
 
-Design converges at 400MHz 0.72V using an industry standard, advanced technology node as of 2025 April.
+Design converges at 400MHz 0.72V using an industry standard, advanced technology node as of 2026 December.
 
 Note: Any synthesis warnings of logic optimization must be reviewed and accounted for.
 
@@ -1682,17 +1682,19 @@ Note: Any synthesis warnings of logic optimization must be reviewed and accounte
 
 The following table illustrates representative netlist synthesis results using industry standard EDA synthesis tools and tool configurations.
 
-These metrics are inclusive of VeeR core, Caliptra logic, imem/dmem RAM, ROM.
+These metrics are inclusive of VeeR core, Caliptra logic, imem/dmem RAM.
 
-The area is expressed in units of square microns.
+The area is expressed in kilo gate equivalents (KGE): the synthesized area divided by the area of the smallest drive-strength 2-input NAND (NAND2) cell in the same standard-cell library, in thousands. The results are at a 400MHz frequency target.
 
-The target foundry technology node is an industry standard, advanced technology node as of 2025 April.
+The target foundry technology node is an industry standard, advanced technology node as of 2026 December.
 
 *Table 27: Netlist synthesis data*
 
-| **IP Name** | **Combinational Area** | **Sequential Area** | **Memory Area** | **Total Area** | **Instance Count** |
-| :--------- |  :--------- | :--------- | :--------- | :--------- | :--------- |
-| CALIPTRA_WRAPPER | 59934 | 430763 | 319147 | 491159 | 1559238 |
+| **IP Name** | **Combinational (KGE)** | **Sequential, excluding memory (KGE)** | **Logic Total (KGE)** | **Memory (KGE)** | **Total (KGE)** | **Instance Count** |
+| :--------- | :--------- | :--------- | :--------- | :--------- | :--------- | :--------- |
+| CALIPTRA_WRAPPER | 1845 | 2115 | 3974 | 14408 | 18382 | 1270657 |
+
+*Memory KGE varies significantly with the memory compiler and bitcell used, so the Logic Total is the more consistent figure for comparison across processes.*
 
 *ROM area is not accounted for in the above table.*
 
