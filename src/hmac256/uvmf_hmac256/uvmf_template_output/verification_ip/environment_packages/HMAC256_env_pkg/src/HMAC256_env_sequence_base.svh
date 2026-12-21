@@ -19,14 +19,14 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//                                          
+//
 // DESCRIPTION: This file contains environment level sequences that will
 //    be reused from block to top level simulations.
 //
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
 //
-class HMAC256_env_sequence_base #( 
+class HMAC256_env_sequence_base #(
       type CONFIG_T
       ) extends uvmf_virtual_sequence_base #(.CONFIG_T(CONFIG_T));
 
@@ -39,8 +39,8 @@ class HMAC256_env_sequence_base #(
 // This handle needs to be set before use.
   hmac256_reg_model_top  reg_model;
 
-// This HMAC256_env_sequence_base contains a handle to a HMAC256_env_configuration object 
-// named configuration.  This configuration variable contains a handle to each 
+// This HMAC256_env_sequence_base contains a handle to a HMAC256_env_configuration object
+// named configuration.  This configuration variable contains a handle to each
 // sequencer within each agent within this environment and any sub-environments.
 // The configuration object handle is automatically assigned in the pre_body in the
 // base class of this sequence.  The configuration handle is retrieved from the
@@ -61,7 +61,7 @@ class HMAC256_env_sequence_base #(
 
   // pragma uvmf custom class_item_additional begin
   // pragma uvmf custom class_item_additional end
-  
+
   function new(string name = "" );
     super.new(name);
     hmac256_rst_agent_rand_seq = hmac256_rst_agent_random_sequence_t::type_id::create("hmac256_rst_agent_rand_seq");
@@ -81,4 +81,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

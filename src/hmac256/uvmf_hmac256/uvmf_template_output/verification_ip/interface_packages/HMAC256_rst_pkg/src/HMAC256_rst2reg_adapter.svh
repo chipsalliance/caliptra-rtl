@@ -19,8 +19,8 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
-// DESCRIPTION: 
+//
+// DESCRIPTION:
 // This file contains the UVM register adapter for the hmac256_rst interface.
 //
 //----------------------------------------------------------------------
@@ -29,7 +29,7 @@
 class HMAC256_rst2reg_adapter  extends uvm_reg_adapter;
 
   `uvm_object_utils( HMAC256_rst2reg_adapter )
-  
+
   // pragma uvmf custom class_item_additional begin
   // pragma uvmf custom class_item_additional end
 
@@ -47,7 +47,7 @@ class HMAC256_rst2reg_adapter  extends uvm_reg_adapter;
     supports_byte_enable = 0;
 
     // Does the Agent's Driver provide separate response sequence items?
-    // i.e. Does the driver call seq_item_port.put() 
+    // i.e. Does the driver call seq_item_port.put()
     // and do the sequences call get_response()?
     // 0 = NO
     // 1 = YES
@@ -62,7 +62,7 @@ class HMAC256_rst2reg_adapter  extends uvm_reg_adapter;
   virtual function uvm_sequence_item reg2bus(const ref uvm_reg_bus_op rw);
 
     HMAC256_rst_transaction  trans_h = HMAC256_rst_transaction ::type_id::create("trans_h");
-    
+
     // pragma uvmf custom reg2bus begin
     // UVMF_CHANGE_ME : Fill in the reg2bus adapter mapping registe fields to protocol fields.
 
@@ -74,7 +74,7 @@ class HMAC256_rst2reg_adapter  extends uvm_reg_adapter;
     // trans_h.data = rw.data;
 
     // pragma uvmf custom reg2bus end
-    
+
     // Return the adapted transaction
     return trans_h;
 
@@ -93,7 +93,7 @@ class HMAC256_rst2reg_adapter  extends uvm_reg_adapter;
     // pragma uvmf custom bus2reg begin
     // UVMF_CHANGE_ME : Fill in the bus2reg adapter mapping protocol fields to register fields.
     //Adapt the following for your sequence item type
-    //Copy over instruction type 
+    //Copy over instruction type
     // rw.kind = (trans_h.op == WB_WRITE) ? UVM_WRITE : UVM_READ;
     //Copy over address
     // rw.addr = trans_h.addr;
@@ -109,4 +109,3 @@ endclass : HMAC256_rst2reg_adapter
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

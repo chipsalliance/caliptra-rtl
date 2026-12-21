@@ -79,7 +79,7 @@ interface hmac256_ctrl_cov_if
 
         core_tag_we_cp: coverpoint core_tag_we;
 
-        // error0_sts is hwset by invalid_cmd_error_edge. 
+        // error0_sts is hwset by invalid_cmd_error_edge.
         error0_sts_cp: coverpoint invalid_cmd_error_edge { bins fired = {1'b1}; }
 
         // Every combination of {restore, last, next, init, zeroize}.

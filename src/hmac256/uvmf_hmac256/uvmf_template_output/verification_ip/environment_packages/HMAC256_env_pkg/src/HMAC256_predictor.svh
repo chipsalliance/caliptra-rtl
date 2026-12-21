@@ -23,13 +23,13 @@
 //
 // DESCRIPTION: This analysis component contains analysis_exports for receiving
 //   data and analysis_ports for sending data.
-// 
-//   This analysis component has the following analysis_exports that receive the 
+//
+//   This analysis component has the following analysis_exports that receive the
 //   listed transaction type.
-//   
+//
 //   hmac256_rst_agent_ae receives transactions of type  HMAC256_rst_transaction
 //
-//   This analysis component has the following analysis_ports that can broadcast 
+//   This analysis component has the following analysis_ports that can broadcast
 //   the listed transaction type.
 //
 //  hmac256_sb_ahb_ap broadcasts transactions of type ahb_master_burst_transfer #(ahb_lite_slave_0_params::AHB_NUM_MASTERS, ahb_lite_slave_0_params::AHB_NUM_MASTER_BITS, ahb_lite_slave_0_params::AHB_NUM_SLAVES, ahb_lite_slave_0_params::AHB_ADDRESS_WIDTH, ahb_lite_slave_0_params::AHB_WDATA_WIDTH, ahb_lite_slave_0_params::AHB_RDATA_WIDTH)
@@ -54,7 +54,7 @@ class HMAC256_predictor #(
   // Instantiate a handle to the configuration of the environment in which this component resides
   CONFIG_T configuration;
 
-  
+
   // Instantiate the analysis exports
   uvm_analysis_imp_hmac_rst_agent_ae #(HMAC256_rst_transaction, HMAC256_predictor #(
                               .CONFIG_T(CONFIG_T),
@@ -62,11 +62,11 @@ class HMAC256_predictor #(
                               )
 ) hmac256_rst_agent_ae;
 
-  
+
   // Instantiate the analysis ports
   uvm_analysis_port #(mvc_sequence_item_base) hmac256_sb_ahb_ap;
 
- 
+
   // Instantiate QVIP analysis exports
   uvm_analysis_imp_ahb_slave_0_ae #(mvc_sequence_item_base, HMAC256_predictor #(
                               .CONFIG_T(CONFIG_T),
@@ -76,16 +76,16 @@ class HMAC256_predictor #(
 
   // Transaction variable for predicted values to be sent out hmac256_sb_ahb_ap
   // Once a transaction is sent through an analysis_port, another transaction should
-  // be constructed for the next predicted transaction. 
+  // be constructed for the next predicted transaction.
   typedef ahb_master_burst_transfer #(ahb_lite_slave_0_params::AHB_NUM_MASTERS, ahb_lite_slave_0_params::AHB_NUM_MASTER_BITS, ahb_lite_slave_0_params::AHB_NUM_SLAVES, ahb_lite_slave_0_params::AHB_ADDRESS_WIDTH, ahb_lite_slave_0_params::AHB_WDATA_WIDTH, ahb_lite_slave_0_params::AHB_RDATA_WIDTH) hmac256_sb_ahb_ap_output_transaction_t;
   hmac256_sb_ahb_ap_output_transaction_t hmac256_sb_ahb_ap_output_transaction;
   // Code for sending output transaction out through hmac256_sb_ahb_ap
   // hmac256_sb_ahb_ap.write(hmac256_sb_ahb_ap_output_transaction);
 
-  // Define transaction handles for debug visibility 
+  // Define transaction handles for debug visibility
   HMAC256_rst_transaction hmac256_rst_agent_ae_debug;
 
-  // Create QVIP transaction handles for debug visibility 
+  // Create QVIP transaction handles for debug visibility
   mvc_sequence_item_base ahb_slave_0_ae_debug_t;
   // Create transaction handles for visibility in visualizer
 
@@ -121,16 +121,15 @@ class HMAC256_predictor #(
 
   // FUNCTION: write_ahb_slave_0_ae
   // QVIP transactions received through ahb_slave_0_ae initiate the execution of this function.
-  // This function casts incoming QVIP transactions into the correct protocol type and then performs prediction 
+  // This function casts incoming QVIP transactions into the correct protocol type and then performs prediction
   // of DUT output values based on DUT input, configuration and state
   virtual function void write_ahb_slave_0_ae(mvc_sequence_item_base _t);
     // pragma uvmf custom ahb_slave_0_ae_predictor begin
     ahb_slave_0_ae_debug_t = _t;
     // pragma uvmf custom ahb_slave_0_ae_predictor end
   endfunction
-  
-endclass 
+
+endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

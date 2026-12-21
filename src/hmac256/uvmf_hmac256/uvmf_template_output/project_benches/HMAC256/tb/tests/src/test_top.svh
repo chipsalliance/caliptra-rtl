@@ -12,7 +12,7 @@
 //          Configuration:  The top level configuration for the project.
 //          Environment:    The top level environment for the project.
 //          Top_level_sequence:  The top level sequence for the project.
-//                                        
+//
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
 //
@@ -20,25 +20,25 @@
 typedef HMAC256_env_configuration hmac256_env_configuration_t;
 typedef HMAC256_environment hmac256_environment_t;
 
-class test_top extends uvmf_test_base #(.CONFIG_T(hmac256_env_configuration_t), 
-                                        .ENV_T(hmac256_environment_t), 
+class test_top extends uvmf_test_base #(.CONFIG_T(hmac256_env_configuration_t),
+                                        .ENV_T(hmac256_environment_t),
                                         .TOP_LEVEL_SEQ_T(HMAC256_bench_sequence_base));
 
   `uvm_component_utils( test_top );
 
 // This message handler can be used to redirect QVIP Memory Model messages through
-// the UVM messaging mechanism.  How to enable and use it is described in 
+// the UVM messaging mechanism.  How to enable and use it is described in
 //      $UVMF_HOME/common/utility_packages/qvip_utils_pkg/src/qvip_report_catcher.svh
 qvip_memory_message_handler message_handler;
 
 
   string interface_names[] = {
-    uvm_test_top_environment_qvip_ahb_lite_slave_subenv_ahb_lite_slave_0 /* ahb_lite_slave_0     [0] */ , 
-    hmac256_rst_agent_BFM /* HMAC256_rst_agent     [1] */ 
+    uvm_test_top_environment_qvip_ahb_lite_slave_subenv_ahb_lite_slave_0 /* ahb_lite_slave_0     [0] */ ,
+    hmac256_rst_agent_BFM /* HMAC256_rst_agent     [1] */
 };
 
-uvmf_active_passive_t interface_activities[] = { 
-    ACTIVE /* ahb_lite_slave_0     [0] */ , 
+uvmf_active_passive_t interface_activities[] = {
+    ACTIVE /* ahb_lite_slave_0     [0] */ ,
     ACTIVE /* HMAC256_rst_agent     [1] */   };
 
   // pragma uvmf custom class_item_additional begin
@@ -46,7 +46,7 @@ uvmf_active_passive_t interface_activities[] = {
 
   // ****************************************************************************
   // FUNCTION: new()
-  // This is the standard systemVerilog constructor.  All components are 
+  // This is the standard systemVerilog constructor.  All components are
   // constructed in the build_phase to allow factory overriding.
   //
   function new( string name = "", uvm_component parent = null );
@@ -60,7 +60,7 @@ uvmf_active_passive_t interface_activities[] = {
   // The construction of the configuration and environment classes is done in
   // the build_phase of uvmf_test_base.  Once the configuraton and environment
   // classes are built then the initialize call is made to perform the
-  // following: 
+  // following:
   //     Monitor and driver BFM virtual interface handle passing into agents
   //     Set the active/passive state for each agent
   // Once this build_phase completes, the build_phase of the environment is
@@ -80,4 +80,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

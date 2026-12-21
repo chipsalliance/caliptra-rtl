@@ -7,7 +7,7 @@ contents:
       path: ""
       weight: 100
       generations: 1020
-      formats: 
+      formats:
         generate: "reseed {template}.yml -seed {seed}"
         path: "{template_basename}__{seed}.yml"
       templates:

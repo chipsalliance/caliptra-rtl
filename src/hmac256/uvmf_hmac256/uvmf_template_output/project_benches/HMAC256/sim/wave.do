@@ -1,9 +1,9 @@
- 
+
 
 onerror {resume}
 quietly WaveActivateNextPane {} 0
 
-add wave -noupdate -divider HMAC256_rst_agent 
+add wave -noupdate -divider HMAC256_rst_agent
 add wave -noupdate /uvm_root/uvm_test_top/environment/HMAC256_rst_agent/hmac256_rst_agent_monitor/txn_stream
 add wave -noupdate -group hmac256_rst_agent_bus /hdl_top/hmac256_rst_agent_bus/*
 
@@ -24,4 +24,3 @@ configure wave -timeline 0
 configure wave -timelineunits ns
 update
 WaveRestoreZoom {27 ns} {168 ns}
-

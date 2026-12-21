@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
+//
 // PACKAGE: This file defines all of the files contained in the
 //    environment package that will run on the host simulator.
 //
@@ -46,7 +46,7 @@ package HMAC256_env_pkg;
   import HMAC256_reg_model_top_pkg::*;
   import qvip_ahb_lite_slave_pkg::*;
   import qvip_ahb_lite_slave_params_pkg::*;
- 
+
   `uvm_analysis_imp_decl(_hmac_rst_agent_ae)
   `uvm_analysis_imp_decl(_ahb_slave_0_ae)
   `uvm_analysis_imp_decl(_actual_ahb_analysis_export)
@@ -75,4 +75,3 @@ endpackage
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

@@ -54,14 +54,13 @@ class HMAC256_rst_agent  extends uvmf_parameterized_agent #(
     super.build_phase(phase);
     if (configuration.active_passive == ACTIVE) begin
       // Place sequencer handle into configuration object
-      // so that it may be retrieved from configuration 
+      // so that it may be retrieved from configuration
       // rather than using uvm_config_db
       configuration.sequencer = this.sequencer;
     end
   endfunction
-  
+
 endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

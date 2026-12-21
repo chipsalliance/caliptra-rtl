@@ -19,11 +19,11 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
+//
 // DESCRIPTION: This interface contains the hmac256_rst interface signals.
-//      It is instantiated once per hmac256_rst bus.  Bus Functional Models, 
+//      It is instantiated once per hmac256_rst bus.  Bus Functional Models,
 //      BFM's named HMAC256_rst_driver_bfm, are used to drive signals on the bus.
-//      BFM's named HMAC256_rst_monitor_bfm are used to monitor signals on the 
+//      BFM's named HMAC256_rst_monitor_bfm are used to monitor signals on the
 //      bus. This interface signal bundle is passed in the port list of
 //      the BFM in order to give the BFM access to the signals in this
 //      interface.
@@ -33,24 +33,24 @@
 //
 // This template can be used to connect a DUT to these signals
 //
-// .dut_signal_port(hmac256_rst_bus.cptra_pwrgood), // Agent output 
-// .dut_signal_port(hmac256_rst_bus.rst_b), // Agent output 
-// .dut_signal_port(hmac256_rst_bus.debugUnlock_or_scan_mode_switch), // Agent output 
+// .dut_signal_port(hmac256_rst_bus.cptra_pwrgood), // Agent output
+// .dut_signal_port(hmac256_rst_bus.rst_b), // Agent output
+// .dut_signal_port(hmac256_rst_bus.debugUnlock_or_scan_mode_switch), // Agent output
 
 import uvmf_base_pkg_hdl::*;
 import HMAC256_rst_pkg_hdl::*;
 
-interface  HMAC256_rst_if 
+interface  HMAC256_rst_if
 
   (
-  input tri clk, 
+  input tri clk,
   input tri dummy,
   inout tri  cptra_pwrgood,
   inout tri  rst_b,
   inout tri  debugUnlock_or_scan_mode_switch
   );
 
-modport monitor_port 
+modport monitor_port
   (
   input clk,
   input dummy,
@@ -59,7 +59,7 @@ modport monitor_port
   input debugUnlock_or_scan_mode_switch
   );
 
-modport initiator_port 
+modport initiator_port
   (
   input clk,
   input dummy,
@@ -68,15 +68,15 @@ modport initiator_port
   output debugUnlock_or_scan_mode_switch
   );
 
-modport responder_port 
+modport responder_port
   (
   input clk,
-  input dummy,  
+  input dummy,
   input cptra_pwrgood,
   input rst_b,
   input debugUnlock_or_scan_mode_switch
   );
-  
+
 
 // pragma uvmf custom interface_item_additional begin
 // pragma uvmf custom interface_item_additional end
@@ -85,4 +85,3 @@ endinterface
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

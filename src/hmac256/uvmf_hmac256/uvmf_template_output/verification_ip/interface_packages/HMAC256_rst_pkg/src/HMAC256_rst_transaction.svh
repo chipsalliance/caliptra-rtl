@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
+//
 // DESCRIPTION: This class defines the variables required for an hmac256_rst
 //    transaction.  Class variables to be displayed in waveform transaction
 //    viewing are added to the transaction viewing stream in the add_to_wave
@@ -58,13 +58,13 @@ class HMAC256_rst_transaction  extends uvmf_transaction_base;
   // This function packs transaction variables into a hmac256_rst_monitor_s
   // structure.  The function returns the handle to the hmac256_rst_monitor_struct.
   // This function is defined in HMAC256_rst_macros.svh
-  `hmac256_rst_TO_MONITOR_STRUCT_FUNCTION 
+  `hmac256_rst_TO_MONITOR_STRUCT_FUNCTION
   //*******************************************************************
   // FUNCTION: from_monitor_struct()
-  // This function unpacks the struct provided as an argument into transaction 
+  // This function unpacks the struct provided as an argument into transaction
   // variables of this class.
   // This function is defined in HMAC256_rst_macros.svh
-  `hmac256_rst_FROM_MONITOR_STRUCT_FUNCTION 
+  `hmac256_rst_FROM_MONITOR_STRUCT_FUNCTION
 
   //*******************************************************************
   // Initiator macro used by HMAC256_rst_driver and HMAC256_rst_driver_bfm
@@ -77,13 +77,13 @@ class HMAC256_rst_transaction  extends uvmf_transaction_base;
   // This function packs transaction variables into a hmac256_rst_initiator_s
   // structure.  The function returns the handle to the hmac256_rst_initiator_struct.
   // This function is defined in HMAC256_rst_macros.svh
-  `hmac256_rst_TO_INITIATOR_STRUCT_FUNCTION  
+  `hmac256_rst_TO_INITIATOR_STRUCT_FUNCTION
   //*******************************************************************
   // FUNCTION: from_initiator_struct()
-  // This function unpacks the struct provided as an argument into transaction 
+  // This function unpacks the struct provided as an argument into transaction
   // variables of this class.
   // This function is defined in HMAC256_rst_macros.svh
-  `hmac256_rst_FROM_INITIATOR_STRUCT_FUNCTION 
+  `hmac256_rst_FROM_INITIATOR_STRUCT_FUNCTION
 
   //*******************************************************************
   // Responder macro used by HMAC256_rst_driver and HMAC256_rst_driver_bfm
@@ -96,13 +96,13 @@ class HMAC256_rst_transaction  extends uvmf_transaction_base;
   // This function packs transaction variables into a hmac256_rst_responder_s
   // structure.  The function returns the handle to the hmac256_rst_responder_struct.
   // This function is defined in HMAC256_rst_macros.svh
-  `hmac256_rst_TO_RESPONDER_STRUCT_FUNCTION 
+  `hmac256_rst_TO_RESPONDER_STRUCT_FUNCTION
   //*******************************************************************
   // FUNCTION: from_responder_struct()
-  // This function unpacks the struct provided as an argument into transaction 
+  // This function unpacks the struct provided as an argument into transaction
   // variables of this class.
   // This function is defined in HMAC256_rst_macros.svh
-  `hmac256_rst_FROM_RESPONDER_STRUCT_FUNCTION 
+  `hmac256_rst_FROM_RESPONDER_STRUCT_FUNCTION
   // ****************************************************************************
   // FUNCTION : new()
   // This function is the standard SystemVerilog constructor.
@@ -113,7 +113,7 @@ class HMAC256_rst_transaction  extends uvmf_transaction_base;
 
   // ****************************************************************************
   // FUNCTION: convert2string()
-  // This function converts all variables in this class to a single string for 
+  // This function converts all variables in this class to a single string for
   // logfile reporting.
   //
   virtual function string convert2string();
@@ -170,11 +170,11 @@ class HMAC256_rst_transaction  extends uvmf_transaction_base;
 
   // ****************************************************************************
   // FUNCTION: add_to_wave()
-  // This function is used to display variables in this class in the waveform 
-  // viewer.  The start_time and end_time variables must be set before this 
+  // This function is used to display variables in this class in the waveform
+  // viewer.  The start_time and end_time variables must be set before this
   // function is called.  If the start_time and end_time variables are not set
   // the transaction will be hidden at 0ns on the waveform display.
-  // 
+  //
   virtual function void add_to_wave(int transaction_viewing_stream_h);
     `ifdef QUESTA
     if (transaction_view_h == 0) begin
@@ -202,4 +202,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

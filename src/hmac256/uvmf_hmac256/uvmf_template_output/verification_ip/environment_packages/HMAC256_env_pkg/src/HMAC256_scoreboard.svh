@@ -22,13 +22,13 @@
 //
 // DESCRIPTION: This analysis component contains analysis_exports for receiving
 //   data and analysis_ports for sending data.
-// 
-//   This analysis component has the following analysis_exports that receive the 
-//   listed transaction type.
-//   
-//   actual_ahb_analysis_export receives transactions of type  ahb_master_burst_transfer #(ahb_lite_slave_0_params::AHB_NUM_MASTERS, ahb_lite_slave_0_params::AHB_NUM_MASTER_BITS, ahb_lite_slave_0_params::AHB_NUM_SLAVES, ahb_lite_slave_0_params::AHB_ADDRESS_WIDTH, ahb_lite_slave_0_params::AHB_WDATA_WIDTH, ahb_lite_slave_0_params::AHB_RDATA_WIDTH)  
 //
-//   This analysis component has the following analysis_ports that can broadcast 
+//   This analysis component has the following analysis_exports that receive the
+//   listed transaction type.
+//
+//   actual_ahb_analysis_export receives transactions of type  ahb_master_burst_transfer #(ahb_lite_slave_0_params::AHB_NUM_MASTERS, ahb_lite_slave_0_params::AHB_NUM_MASTER_BITS, ahb_lite_slave_0_params::AHB_NUM_SLAVES, ahb_lite_slave_0_params::AHB_ADDRESS_WIDTH, ahb_lite_slave_0_params::AHB_WDATA_WIDTH, ahb_lite_slave_0_params::AHB_RDATA_WIDTH)
+//
+//   This analysis component has the following analysis_ports that can broadcast
 //   the listed transaction type.
 //
 //----------------------------------------------------------------------
@@ -53,7 +53,7 @@ class HMAC256_scoreboard #(
   // Instantiate a handle to the configuration of the environment in which this component resides
   CONFIG_T configuration;
 
-  
+
   // Instantiate the analysis exports
   uvm_analysis_imp_actual_ahb_analysis_export #(mvc_sequence_item_base, HMAC256_scoreboard #(
                               .CONFIG_T(CONFIG_T),
@@ -62,7 +62,7 @@ class HMAC256_scoreboard #(
 ) actual_ahb_analysis_export;
 
 
- 
+
   // Instantiate QVIP analysis exports
   uvm_analysis_imp_expected_ahb_analysis_export #(mvc_sequence_item_base, HMAC256_scoreboard #(
                               .CONFIG_T(CONFIG_T),
@@ -112,7 +112,7 @@ class HMAC256_scoreboard #(
 
   // FUNCTION: write_expected_ahb_analysis_export
   // QVIP transactions received through expected_ahb_analysis_export initiate the execution of this function.
-  // This function casts incoming QVIP transactions into the correct protocol type and then performs prediction 
+  // This function casts incoming QVIP transactions into the correct protocol type and then performs prediction
   // of DUT output values based on DUT input, configuration and state
   virtual function void write_expected_ahb_analysis_export(mvc_sequence_item_base _t);
     // pragma uvmf custom expected_ahb_analysis_export_scoreboard begin
@@ -125,7 +125,7 @@ class HMAC256_scoreboard #(
     `uvm_info("SB_EXP", {"            Data: ",t.convert2string()}, UVM_FULL)
     // pragma uvmf custom expected_ahb_analysis_export_scoreboard end
   endfunction
-  
+
 
   // FUNCTION: extract_phase
   virtual function void extract_phase(uvm_phase phase);
@@ -148,8 +148,7 @@ class HMAC256_scoreboard #(
 // pragma uvmf custom report_phase end
   endfunction
 
-endclass 
+endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

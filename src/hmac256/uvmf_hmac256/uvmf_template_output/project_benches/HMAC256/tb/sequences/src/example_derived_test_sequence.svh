@@ -6,7 +6,7 @@
 //----------------------------------------------------------------------
 //
 //----------------------------------------------------------------------
-//                                          
+//
 // DESCRIPTION: This file contains the top level sequence used in  example_derived_test.
 // It is an example of a sequence that is extended from %(benchName)_bench_sequence_base
 // and can override %(benchName)_bench_sequence_base.
@@ -27,4 +27,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

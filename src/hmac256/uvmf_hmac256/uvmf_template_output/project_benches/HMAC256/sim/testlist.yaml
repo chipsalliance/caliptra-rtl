@@ -40,5 +40,3 @@ uvmf_testlist:
     - name: test_top
       repeat: 3
 # pragma uvmf custom regression_suite end
-
-

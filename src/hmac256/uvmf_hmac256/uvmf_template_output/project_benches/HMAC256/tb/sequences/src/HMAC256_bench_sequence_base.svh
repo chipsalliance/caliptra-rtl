@@ -54,7 +54,7 @@ rand hmac256_env_sequence_base_t hmac256_env_seq;
 
   // Sequencer handles for each active interface in the environment
   typedef HMAC256_rst_transaction  hmac256_rst_agent_transaction_t;
-  uvm_sequencer #(hmac256_rst_agent_transaction_t)  hmac256_rst_agent_sequencer; 
+  uvm_sequencer #(hmac256_rst_agent_transaction_t)  hmac256_rst_agent_sequencer;
 
   // Sequencer handles for each QVIP interface
   mvc_sequencer uvm_test_top_environment_qvip_ahb_lite_slave_subenv_ahb_lite_slave_0_sqr;
@@ -216,15 +216,15 @@ rand hmac256_env_sequence_base_t hmac256_env_seq;
     end
 
     // Retrieve config handles for all agents
-    if( !uvm_config_db #( HMAC256_rst_configuration )::get( null , UVMF_CONFIGURATIONS , hmac256_rst_agent_BFM , hmac256_rst_agent_config ) ) 
+    if( !uvm_config_db #( HMAC256_rst_configuration )::get( null , UVMF_CONFIGURATIONS , hmac256_rst_agent_BFM , hmac256_rst_agent_config ) )
       `uvm_fatal("CFG" , "uvm_config_db #( HMAC256_rst_configuration )::get cannot find resource hmac256_rst_agent_BFM" )
 
     // Assign the sequencer handles from the handles within agent configurations
     hmac256_rst_agent_sequencer = hmac256_rst_agent_config.get_sequencer();
 
     // Retrieve QVIP sequencer handles from the uvm_config_db
-    if( !uvm_config_db #(mvc_sequencer)::get( null,UVMF_SEQUENCERS,"uvm_test_top.environment.qvip_ahb_lite_slave_subenv.ahb_lite_slave_0", uvm_test_top_environment_qvip_ahb_lite_slave_subenv_ahb_lite_slave_0_sqr) ) 
-      `uvm_warning("CFG" , "uvm_config_db #( mvc_sequencer )::get cannot find resource ahb_lite_slave_0" ) 
+    if( !uvm_config_db #(mvc_sequencer)::get( null,UVMF_SEQUENCERS,"uvm_test_top.environment.qvip_ahb_lite_slave_subenv.ahb_lite_slave_0", uvm_test_top_environment_qvip_ahb_lite_slave_subenv_ahb_lite_slave_0_sqr) )
+      `uvm_warning("CFG" , "uvm_config_db #( mvc_sequencer )::get cannot find resource ahb_lite_slave_0" )
     reg_model = top_configuration.hmac256_rm;
 
 
@@ -262,8 +262,8 @@ rand hmac256_env_sequence_base_t hmac256_env_seq;
 
 hmac256_env_seq.start(top_configuration.vsqr);
 
-    // UVMF_CHANGE_ME : Extend the simulation XXX number of clocks after 
-    // the last sequence to allow for the last sequence item to flow 
+    // UVMF_CHANGE_ME : Extend the simulation XXX number of clocks after
+    // the last sequence to allow for the last sequence item to flow
     // through the design.
     fork
       hmac256_rst_agent_config.wait_for_num_clocks(400);
@@ -276,4 +276,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

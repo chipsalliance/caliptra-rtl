@@ -19,8 +19,8 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
-// DESCRIPTION: 
+//
+// DESCRIPTION:
 // This file contains the class used as the base class for all sequences
 // for this interface.
 //
@@ -66,7 +66,7 @@ class HMAC256_rst_sequence_base    extends uvmf_sequence_base #(
   // ****************************************************************************
   // TASK : pre_body()
   // This task is called automatically when start is called with call_pre_post set to 1 (default).
-  // By calling get_responses() within pre_body() any derived sequences are automatically 
+  // By calling get_responses() within pre_body() any derived sequences are automatically
   // processing response transactions. Only un-comment this call to get_responses() if you
   // have configured the interface driver to utilize the response transaction path by setting
   // the configuration variable "return_transaction_response" to 1. Otherwise it is possible
@@ -86,8 +86,8 @@ class HMAC256_rst_sequence_base    extends uvmf_sequence_base #(
   //
   virtual task body();
     // pragma uvmf custom body begin
-  	start_item(req);
-  	finish_item(req);
+	start_item(req);
+	finish_item(req);
     // pragma uvmf custom body end
   endtask
 
@@ -107,4 +107,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

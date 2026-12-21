@@ -6,7 +6,7 @@
 //----------------------------------------------------------------------
 //
 //----------------------------------------------------------------------
-//                                          
+//
 // DESCRIPTION: This module loads the test package and starts the UVM phases.
 //
 //----------------------------------------------------------------------
@@ -30,4 +30,3 @@ endmodule
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

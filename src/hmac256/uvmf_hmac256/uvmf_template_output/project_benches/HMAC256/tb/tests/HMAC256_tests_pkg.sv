@@ -50,7 +50,7 @@ package HMAC256_tests_pkg;
 
    `include "uvm_macros.svh"
 
-  // pragma uvmf custom package_imports_additional begin 
+  // pragma uvmf custom package_imports_additional begin
   // pragma uvmf custom package_imports_additional end
 
    `include "src/test_top.svh"
@@ -68,4 +68,3 @@ endpackage
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

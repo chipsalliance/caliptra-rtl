@@ -33,7 +33,7 @@ class HMAC256_random_sequence extends HMAC256_bench_sequence_base;
   constraint c_block_length { block_length > 0; }
   rand bit       mode;  //   mode = 1'b1 -> HMAC-SHA-256 mode = 1'b0 -> HMAC-SHA-224
   bit [31:0] key_dwords   [8];
-  bit [31:0] block_dwords [];  
+  bit [31:0] block_dwords [];
 
   function new(string name = "HMAC256_random_sequence");
     super.new(name);
@@ -186,7 +186,7 @@ class HMAC256_random_sequence extends HMAC256_bench_sequence_base;
 
     // Compare. HMAC-SHA-224 produces a 7-dword (224-bit) TAG; the upper
     // dword is undefined in HMAC-224 mode. HMAC-SHA-256 fills all
-    // 8 dwords. 
+    // 8 dwords.
     begin
       int unsigned tag_dwords = mode ? 8 : 7;
       for (int i = 0; i < tag_dwords; i++) begin

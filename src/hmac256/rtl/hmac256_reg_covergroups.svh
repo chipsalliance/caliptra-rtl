@@ -14,7 +14,7 @@
 
 `ifndef HMAC256_REG_COVERGROUPS
     `define HMAC256_REG_COVERGROUPS
-    
+
     /*----------------------- HMAC256_REG__HMAC256_NAME COVERGROUPS -----------------------*/
     covergroup hmac256_reg__HMAC256_NAME_bit_cg with function sample(input bit reg_bit);
         option.per_instance = 1;

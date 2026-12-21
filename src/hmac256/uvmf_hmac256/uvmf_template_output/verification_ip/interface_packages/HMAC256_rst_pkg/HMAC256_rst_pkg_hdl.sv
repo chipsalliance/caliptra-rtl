@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
+//
 // PACKAGE: This file defines all of the files contained in the
 //    interface package that needs to be compiled and synthesized
 //    for running on Veloce.
@@ -31,10 +31,10 @@
 //----------------------------------------------------------------------
 //
 package HMAC256_rst_pkg_hdl;
-  
+
   import uvmf_base_pkg_hdl::*;
 
-  // pragma uvmf custom package_imports_additional begin 
+  // pragma uvmf custom package_imports_additional begin
   // pragma uvmf custom package_imports_additional end
 
   // Parameters defined as HDL parameters
@@ -49,4 +49,3 @@ endpackage
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

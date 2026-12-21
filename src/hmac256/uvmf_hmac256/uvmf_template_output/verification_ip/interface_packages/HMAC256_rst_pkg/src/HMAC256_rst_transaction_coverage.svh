@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
+//
 // DESCRIPTION: This class records hmac256_rst transaction information using
 //       a covergroup named hmac256_rst_transaction_cg.  An instance of this
 //       coverage component is instantiated in the uvmf_parameterized_agent
@@ -36,7 +36,7 @@ class hmac256_rst_transaction_coverage  extends uvm_subscriber #(.T(HMAC256_rst_
 
   // pragma uvmf custom class_item_additional begin
   // pragma uvmf custom class_item_additional end
-  
+
   // ****************************************************************************
   covergroup hmac256_rst_transaction_cg;
     // pragma uvmf custom covergroup begin
@@ -71,8 +71,8 @@ class hmac256_rst_transaction_coverage  extends uvm_subscriber #(.T(HMAC256_rst_
   // ****************************************************************************
   // FUNCTION: write (T t)
   // This function is automatically executed when a transaction arrives on the
-  // analysis_export.  It copies values from the variables in the transaction 
-  // to local variables used to collect functional coverage.  
+  // analysis_export.  It copies values from the variables in the transaction
+  // to local variables used to collect functional coverage.
   //
   virtual function void write (T t);
     `uvm_info("COV","Received transaction",UVM_HIGH);
@@ -84,4 +84,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

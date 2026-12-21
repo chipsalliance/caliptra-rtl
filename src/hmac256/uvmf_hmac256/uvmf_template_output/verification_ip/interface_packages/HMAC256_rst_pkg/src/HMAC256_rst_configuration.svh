@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//                                          
+//
 // DESCRIPTION: This class contains all variables and functions used
 //      to configure the hmac256_rst agent and its bfm's.  It gets the
 //      bfm's from the uvm_config_db for use by the agent.
@@ -41,7 +41,7 @@ class HMAC256_rst_configuration  extends uvmf_parameterized_agent_configuration_
 
   // pragma uvmf custom class_item_additional begin
   // pragma uvmf custom class_item_additional end
-  
+
   covergroup hmac256_rst_configuration_cg;
     // pragma uvmf custom covergroup begin
     option.auto_bin_max=1024;
@@ -64,7 +64,7 @@ class HMAC256_rst_configuration  extends uvmf_parameterized_agent_configuration_
   `hmac256_rst_CONFIGURATION_TO_STRUCT_FUNCTION
   //*******************************************************************
   // FUNCTION: from_struct()
-  // This function unpacks the struct provided as an argument into 
+  // This function unpacks the struct provided as an argument into
   // variables of this class.
   // This function is defined in HMAC256_rst_macros.svh
   `hmac256_rst_CONFIGURATION_FROM_STRUCT_FUNCTION
@@ -75,13 +75,13 @@ class HMAC256_rst_configuration  extends uvmf_parameterized_agent_configuration_
   //
   function new( string name = "" );
     super.new( name );
-    // Construct the covergroup for this configuration class 
+    // Construct the covergroup for this configuration class
     hmac256_rst_configuration_cg = new;
   endfunction
 
   // ****************************************************************************
   // FUNCTION: post_randomize()
-  // This function is automatically called after the randomize() function 
+  // This function is automatically called after the randomize() function
   // is executed.
   //
   function void post_randomize();
@@ -111,7 +111,7 @@ class HMAC256_rst_configuration  extends uvmf_parameterized_agent_configuration_
   //                   INTERFACE_NAME:
   //                        This argument identifies the string name of
   //                        this configurations BFM's.  This string
-  //                        name is used to retrieve the driver and 
+  //                        name is used to retrieve the driver and
   //                        monitor BFM from the uvm_config_db.
   //
   virtual function void initialize(uvmf_active_passive_t activity,
@@ -122,14 +122,14 @@ class HMAC256_rst_configuration  extends uvmf_parameterized_agent_configuration_
     // The covergroup is given the same name as the interface
     hmac256_rst_configuration_cg.set_inst_name(interface_name);
 
-    // This configuration places itself into the uvm_config_db for the agent, identified by the agent_path variable, to retrieve.  
-    uvm_config_db #( HMAC256_rst_configuration  
+    // This configuration places itself into the uvm_config_db for the agent, identified by the agent_path variable, to retrieve.
+    uvm_config_db #( HMAC256_rst_configuration
                     )::set( null ,agent_path,UVMF_AGENT_CONFIG, this );
 
     // This configuration also places itself in the config db using the same identifier used by the interface.  This allows users to access
-    // configuration variables and the interface through the bfm api class rather than directly accessing the BFM.  This is useful for 
+    // configuration variables and the interface through the bfm api class rather than directly accessing the BFM.  This is useful for
     // accessingthe BFM when using Veloce
-    uvm_config_db #( HMAC256_rst_configuration  
+    uvm_config_db #( HMAC256_rst_configuration
                     )::set( null ,UVMF_CONFIGURATIONS, interface_name, this );
 
     hmac256_rst_configuration_cg.set_inst_name($sformatf("hmac256_rst_configuration_cg_%s",get_full_name()));
@@ -139,14 +139,14 @@ class HMAC256_rst_configuration  extends uvmf_parameterized_agent_configuration_
 // Setting UVM_VERBOSITY to UVM_DEBUG causes all BFM's and all agents to display their parameter settings.
 // All of the messages from this feature have a UVM messaging id value of "CFG"
 // The transcript or run.log can be parsed to ensure BFM parameter settings match its corresponding agents parameter settings.
-    `uvm_info("CFG", 
+    `uvm_info("CFG",
               $psprintf("The agent at '%s' is using interface named %s has the following parameters: ", agent_path, interface_name, ),
               UVM_DEBUG)
 
     // pragma uvmf custom initialize begin
-    // This controls whether or not the agent returns a transaction handle in the driver when calling 
+    // This controls whether or not the agent returns a transaction handle in the driver when calling
     // item_done() back into the sequencer or not. If set to 1, a transaction is sent back which means
-    // the sequence on the other end must use the get_response() part of the driver/sequence API. If 
+    // the sequence on the other end must use the get_response() part of the driver/sequence API. If
     // this doesn't occur, there will eventually be response_queue overflow errors during the test.
     return_transaction_response = 1'b0;
 
@@ -173,7 +173,7 @@ class HMAC256_rst_configuration  extends uvmf_parameterized_agent_configuration_
   // ****************************************************************************
   // FUNCTION : convert2string()
   // This function is used to convert variables in this class into a string for log messaging.
-  // 
+  //
   virtual function string convert2string ();
     // pragma uvmf custom convert2string begin
     return $sformatf("");
@@ -190,4 +190,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

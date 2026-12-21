@@ -1,7 +1,7 @@
 
 #
 #----------------------------------------------------------------------
-#                                          
+#
 # DESCRIPTION: This makefile includes the shared makefile and contains
 #   bench level make targets.
 #
@@ -56,7 +56,7 @@ endif
 TEST_NAME            ?= test_top
 
 TEST_SEED            ?= random
-UVM_CLI_ARGS         = 
+UVM_CLI_ARGS         =
 
 # Usage of Veloce, etc. to be input by the user (subject to defaults)
 USE_VELOCE          ?= 0
@@ -90,7 +90,7 @@ include $(UVMF_VIP_LIBRARY_HOME)/environment_packages/HMAC256_env_pkg/Makefile
 
 
 # Add to default compile/load/run arguments
-VCOM_ARGS             += 
+VCOM_ARGS             +=
 
 # Note: vsim-3009 error can be eliminated by adding -timescale 1ps/1ps to VLOG_ARGS
 VLOG_ARGS             +=  -timescale 1ps/1ps
@@ -102,14 +102,14 @@ VELANALYZE_HVL_ARGS   +=
 
 BATCH_VOPT_ARGS       +=
 DEBUG_VOPT_ARGS       +=
-EXTRA_VOPT_TOPS       += 
-COMMON_VSIM_ARGS      +=  -mvchome $(QUESTA_MVC_HOME)  
-COMMON_VSIM_ARGS      +=  
+EXTRA_VOPT_TOPS       +=
+COMMON_VSIM_ARGS      +=  -mvchome $(QUESTA_MVC_HOME)
+COMMON_VSIM_ARGS      +=
 
 
 BATCH_VSIM_ARGS       += #-uvmcontrol=none
-DEBUG_VSIM_ARGS       += 
-EXTRA_VSIM_TOPS       += 
+DEBUG_VSIM_ARGS       +=
+EXTRA_VSIM_TOPS       +=
 
 # pragma uvmf custom additional_args begin
 # pragma uvmf custom additional_args end
@@ -150,7 +150,7 @@ q_comp_HMAC256_parameters_pkg:
 
 v_comp_HMAC256_parameters_pkg: q_comp_HMAC256_parameters_pkg
 	$(HDL_COMP_CMD) +incdir+$(UVMF_PROJECT_DIR)/tb/parameters $(HMAC256_PARAMETERS_PKG)
- 
+
 
 comp_HMAC256_sequences_pkg:
 	$(HVL_COMP_CMD) +incdir+$(UVMF_PROJECT_DIR)/tb/sequences $(HMAC256_SEQUENCES_PKG)
@@ -160,20 +160,20 @@ comp_HMAC256_tests_pkg:
 
 # pragma uvmf custom dut_compile_make_target begin
 # UVMF_CHANGE_ME : Add make target to compile your verilog dut here
-comp_hmac256_verilog_dut: 
+comp_hmac256_verilog_dut:
 	echo "Compile your verilog DUT here"
 	$(HDL_COMP_CMD) $(HMAC256_VERILOG_DUT)
 
 # UVMF_CHANGE_ME : Add make target to compile your vhdl dut here
-comp_hmac256_vhdl_dut: 
+comp_hmac256_vhdl_dut:
 	echo "Compile your vhdl DUT here"
 	$(HDL_COMP_CMD_VHDL) $(HMAC256_VHDL_DUT)
 
 # UVMF_CHANGE_ME : Add make target to compile your dut here
-comp_hmac256_dut: comp_hmac256_vhdl_dut comp_hmac256_verilog_dut 
+comp_hmac256_dut: comp_hmac256_vhdl_dut comp_hmac256_verilog_dut
 # pragma uvmf custom dut_compile_make_target end
 
-comp_qvip: 
+comp_qvip:
 	$(HVL_COMP_CMD) +define+MAP_PROT_ATTR +incdir+$(QUESTA_MVC_HOME)/questa_mvc_src/sv/ -f $(QVIP_AHB_LITE_SLAVE_DIR_NAME)/qvip_ahb_lite_slave_filelist.f
 	$(HVL_COMP_CMD) +define+MAP_PROT_ATTR +incdir+$(QVIP_AHB_LITE_SLAVE_DIR_NAME) $(QVIP_AHB_LITE_SLAVE_DIR_NAME)/hdl_qvip_ahb_lite_slave.sv
 
@@ -188,11 +188,11 @@ comp_hvl : comp_hvl_core
 comp_hvl_core :  comp_qvip comp_qvip_utils_pkg   \
 	 comp_HMAC256_rst_pkg  \
 	comp_HMAC256_env_pkg \
-	comp_HMAC256_parameters_pkg comp_HMAC256_sequences_pkg comp_HMAC256_tests_pkg 
+	comp_HMAC256_parameters_pkg comp_HMAC256_sequences_pkg comp_HMAC256_tests_pkg
 
-comp_uvmf_core : comp_uvm_pkg comp_uvmf_base_pkg 
+comp_uvmf_core : comp_uvm_pkg comp_uvmf_base_pkg
 
-make_build: comp_hmac256_dut comp_uvmf_core comp_hvl comp_test_bench  
+make_build: comp_hmac256_dut comp_uvmf_core comp_hvl comp_test_bench
 
 hvl_build:  q_comp_HMAC256_rst_pkg  comp_HMAC256_env_pkg comp_HMAC256_sequences_pkg comp_HMAC256_tests_pkg hvl_comp_testbench link optimize
 
@@ -206,4 +206,3 @@ build: $(BUILD_TGT)
 
 # pragma uvmf custom additional_targets begin
 # pragma uvmf custom additional_targets end
-

@@ -45,4 +45,3 @@ uvmf:
         type: 'int unsigned'
         iscompare: 'False'
         isrand: 'True'
-

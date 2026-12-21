@@ -5,4 +5,3 @@ needs:
 src:
   - registers/HMAC256_reg_model_top_pkg.sv
   - HMAC256_env_pkg.sv
-

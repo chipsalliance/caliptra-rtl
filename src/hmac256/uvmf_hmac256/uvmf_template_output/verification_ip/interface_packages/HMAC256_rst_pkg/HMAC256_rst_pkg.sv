@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
+//
 // PACKAGE: This file defines all of the files contained in the
 //    interface package that will run on the host simulator.
 //
@@ -43,7 +43,7 @@
 //----------------------------------------------------------------------
 //
 package HMAC256_rst_pkg;
-  
+
    import uvm_pkg::*;
    import uvmf_base_pkg_hdl::*;
    import uvmf_base_pkg::*;
@@ -51,13 +51,13 @@ package HMAC256_rst_pkg;
 
    `include "uvm_macros.svh"
 
-   // pragma uvmf custom package_imports_additional begin 
+   // pragma uvmf custom package_imports_additional begin
    // pragma uvmf custom package_imports_additional end
    `include "src/HMAC256_rst_macros.svh"
 
    export HMAC256_rst_pkg_hdl::*;
-   
- 
+
+
 
    // Parameters defined as HVL parameters
 
@@ -88,4 +88,3 @@ endpackage
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
+//
 // DESCRIPTION: This class can be used to provide stimulus when an interface
 //              has been configured to run in a responder mode. It
 //              will never finish by default, always going back to the driver
@@ -28,7 +28,7 @@
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
 //
-class HMAC256_rst_responder_sequence 
+class HMAC256_rst_responder_sequence
   extends HMAC256_rst_sequence_base ;
 
   `uvm_object_utils( HMAC256_rst_responder_sequence )
@@ -60,4 +60,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

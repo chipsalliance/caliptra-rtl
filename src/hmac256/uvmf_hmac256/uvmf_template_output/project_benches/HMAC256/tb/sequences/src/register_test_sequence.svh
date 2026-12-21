@@ -18,7 +18,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//                                          
+//
 // DESCRIPTION: This file contains the top level sequence used in register_test.
 // It uses the UVM built in register test.  Specific UVM built-in tests can be
 // selected in the body task.
@@ -86,7 +86,7 @@ class register_test_sequence extends HMAC256_bench_sequence_base;
     // Reset the DUT
     fork
       // pragma uvmf custom register_test_reset begin
-      // UVMF_CHANGE_ME 
+      // UVMF_CHANGE_ME
       // Select the desired wait_for_reset or provide custom mechanism.
       // fork-join for this code block may be unnecessary based on your situation.
       hmac256_rst_agent_config.wait_for_reset();
@@ -144,4 +144,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

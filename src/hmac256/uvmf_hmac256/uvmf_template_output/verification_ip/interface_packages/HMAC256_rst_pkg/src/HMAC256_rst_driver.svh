@@ -19,12 +19,12 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
+//
 // DESCRIPTION: This class passes transactions between the sequencer
-//        and the BFM driver interface.  It accesses the driver BFM 
+//        and the BFM driver interface.  It accesses the driver BFM
 //        through the bfm handle. This driver
 //        passes transactions to the driver BFM through the access
-//        task.  
+//        task.
 //
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
@@ -40,7 +40,7 @@ class HMAC256_rst_driver   extends uvmf_driver_base #(
 // Macros that define structs located in HMAC256_rst_macros.svh
 //*******************************************************************
 // Initiator macro used by HMAC256_rst_driver and HMAC256_rst_driver_bfm
-// to communicate initiator driven data to HMAC256_rst_driver_bfm.           
+// to communicate initiator driven data to HMAC256_rst_driver_bfm.
 `hmac256_rst_INITIATOR_STRUCT
   hmac256_rst_initiator_s hmac256_rst_initiator_struct;
 //*******************************************************************
@@ -60,7 +60,7 @@ class HMAC256_rst_driver   extends uvmf_driver_base #(
   endfunction
 
 // ****************************************************************************
-// This function sends configuration object variables to the driver BFM 
+// This function sends configuration object variables to the driver BFM
 // using the configuration struct.
 //
   virtual function void configure(input CONFIG_T cfg);
@@ -74,23 +74,23 @@ class HMAC256_rst_driver   extends uvmf_driver_base #(
   virtual function void set_bfm_proxy_handle();
     bfm.proxy = this;  endfunction
 
-// **************************************************************************** 
-// This task is called by the run_phase in uvmf_driver_base.              
+// ****************************************************************************
+// This task is called by the run_phase in uvmf_driver_base.
   virtual task access( inout REQ txn );
 // pragma uvmf custom access begin
     if (configuration.initiator_responder==RESPONDER) begin
       // Complete current transfer and wait for next transfer
-      bfm.respond_and_wait_for_next_transfer( 
-          hmac256_rst_initiator_struct, 
-          txn.to_responder_struct() 
+      bfm.respond_and_wait_for_next_transfer(
+          hmac256_rst_initiator_struct,
+          txn.to_responder_struct()
           );
       // Unpack information about initiated transfer received by this responder
       txn.from_initiator_struct(hmac256_rst_initiator_struct);
-    end else begin    
+    end else begin
       // Initiate a transfer and get response
-      bfm.initiate_and_get_response( 
-          txn.to_initiator_struct(), 
-          hmac256_rst_responder_struct 
+      bfm.initiate_and_get_response(
+          txn.to_initiator_struct(),
+          hmac256_rst_responder_struct
           );
       // Unpack transfer response information received by this initiator
       txn.from_responder_struct(hmac256_rst_responder_struct);
@@ -102,4 +102,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

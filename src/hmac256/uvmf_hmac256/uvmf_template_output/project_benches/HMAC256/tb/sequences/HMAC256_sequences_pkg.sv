@@ -20,7 +20,7 @@
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
 //
-// DESCRIPTION: This package includes all high level sequence classes used 
+// DESCRIPTION: This package includes all high level sequence classes used
 //     in the environment.  These include utility sequences and top
 //     level sequences.
 //
@@ -64,4 +64,3 @@ endpackage
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

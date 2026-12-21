@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
+//
 // DESCRIPTION: This class receives hmac256_rst transactions observed by the
 //     hmac256_rst monitor BFM and broadcasts them through the analysis port
 //     on the agent. It accesses the monitor BFM through the monitor
@@ -44,7 +44,7 @@ class HMAC256_rst_monitor  extends uvmf_monitor_base #(
 
   // pragma uvmf custom class_item_additional begin
   // pragma uvmf custom class_item_additional end
-  
+
 // ****************************************************************************
 // This function is the standard SystemVerilog constructor.
 //
@@ -53,7 +53,7 @@ class HMAC256_rst_monitor  extends uvmf_monitor_base #(
   endfunction
 
 // ****************************************************************************
-// This function sends configuration object variables to the monitor BFM 
+// This function sends configuration object variables to the monitor BFM
 // using the configuration struct.
 //
    virtual function void configure(input CONFIG_T cfg);
@@ -69,33 +69,32 @@ class HMAC256_rst_monitor  extends uvmf_monitor_base #(
    virtual function void set_bfm_proxy_handle();
       bfm.proxy = this;   endfunction
 
-// ***************************************************************************              
-  virtual task run_phase(uvm_phase phase);                                                   
-  // Start monitor BFM thread and don't call super.run() in order to                       
-  // override the default monitor proxy 'pull' behavior with the more                      
-  // emulation-friendly BFM 'push' approach using the notify_transaction                   
-  // function below                                                                        
-  bfm.start_monitoring();                                                   
-  endtask                                                                                    
-  
-// **************************************************************************  
-  
+// ***************************************************************************
+  virtual task run_phase(uvm_phase phase);
+  // Start monitor BFM thread and don't call super.run() in order to
+  // override the default monitor proxy 'pull' behavior with the more
+  // emulation-friendly BFM 'push' approach using the notify_transaction
+  // function below
+  bfm.start_monitoring();
+  endtask
+
+// **************************************************************************
+
 // This function is called by the monitor BFM.  It receives data observed by the
-// monitor BFM.  Data is passed using the hmac256_rst_monitor_struct.          
+// monitor BFM.  Data is passed using the hmac256_rst_monitor_struct.
  virtual function void notify_transaction(input hmac256_rst_monitor_s hmac256_rst_monitor_struct);
- 
- 
+
+
     trans = new("trans");
     trans.from_monitor_struct(hmac256_rst_monitor_struct);
-    trans.start_time = time_stamp;                                                          
-    trans.end_time = $time;                                                                 
+    trans.start_time = time_stamp;
+    trans.end_time = $time;
     time_stamp = trans.end_time;
- 
-    analyze(trans);                                                                         
-  endfunction  
+
+    analyze(trans);
+  endfunction
 
 endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

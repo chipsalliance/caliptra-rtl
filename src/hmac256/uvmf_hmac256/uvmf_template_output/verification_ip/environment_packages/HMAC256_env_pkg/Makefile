@@ -13,7 +13,7 @@ COMP_hmac256_PKG_TGT_0 = q_comp_hmac256_env_pkg
 COMP_hmac256_PKG_TGT_1 = v_comp_hmac256_env_pkg
 COMP_hmac256_PKG_TGT = $(COMP_hmac256_PKG_TGT_$(USE_VELOCE))
 
-comp_hmac256_env_pkg: $(COMP_hmac256_PKG_TGT) 
+comp_hmac256_env_pkg: $(COMP_hmac256_PKG_TGT)
 
 # Backward-compatible aliases (top-level sim/Makefile uses the capitalized
 # HMAC256_env target names because the environment package name is HMAC256_env).
@@ -21,7 +21,7 @@ comp_HMAC256_env_pkg:   comp_hmac256_env_pkg
 q_comp_HMAC256_env_pkg: q_comp_hmac256_env_pkg
 v_comp_HMAC256_env_pkg: v_comp_hmac256_env_pkg
 
-q_comp_hmac256_env_pkg:   
+q_comp_hmac256_env_pkg:
 		$(HVL_COMP_CMD) +incdir+$(UVMF_VIP_LIBRARY_HOME)/environment_packages/HMAC256_env_pkg $(hmac256_ENV_PKG)
 
 v_comp_hmac256_env_pkg: q_comp_hmac256_env_pkg
@@ -42,13 +42,13 @@ C_FILE_COMPILE_LIST_hmac256_env_pkg	= \
 O_FILE_COMPILE_LIST_hmac256_env_pkg = $(notdir $(C_FILE_COMPILE_LIST_hmac256_env_pkg:.c=.o))
 
 GCC_COMP_ARGS_hmac256_env_pkg	+= -I$(hmac256_ENV_DPI_SRC) \
-	-fPIC 
+	-fPIC
 
 GCC_COMP_ARGS_hmac256_env_pkg	+= $(hmac256_ENV_GCC_COMP_ARGUMENTS)
 
 GCC_LINK_ARGS_hmac256_env_pkg	+= \
 	 \
- 	-o .so
+	-o .so
 
 comp_hmac256_env_pkg_c_files:
 	@echo "--------------------------------"
@@ -60,4 +60,3 @@ comp_hmac256_env_pkg_c_files:
 	@echo "--------------------------------"
 	gcc $(GCC_COMP_ARCH) $(GCC_LINK_ARGS_hmac256_env_pkg) $(O_FILE_COMPILE_LIST_hmac256_env_pkg)
 	@echo "--------------------------------"
-

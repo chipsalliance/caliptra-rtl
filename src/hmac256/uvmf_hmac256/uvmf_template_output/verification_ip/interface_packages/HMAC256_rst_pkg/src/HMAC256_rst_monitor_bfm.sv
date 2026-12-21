@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
+//
 // DESCRIPTION: This interface performs the hmac256_rst signal monitoring.
 //      It is accessed by the uvm hmac256_rst monitor through a virtual
 //      interface handle in the hmac256_rst configuration.  It monitors the
@@ -30,7 +30,7 @@
 //     signal with a _i suffix.  The _i signal should be used for sampling.
 //
 //     The input signal connections are as follows:
-//       bus.signal -> signal_i 
+//       bus.signal -> signal_i
 //
 //      Interface functions and tasks used by UVM components:
 //             monitor(inout TRANS_T txn);
@@ -47,10 +47,10 @@ import HMAC256_rst_pkg_hdl::*;
 `include "src/HMAC256_rst_macros.svh"
 
 
-interface HMAC256_rst_monitor_bfm 
+interface HMAC256_rst_monitor_bfm
   ( HMAC256_rst_if  bus );
   // The pragma below and additional ones in-lined further down are for running this BFM on Veloce
-  // pragma attribute HMAC256_rst_monitor_bfm partition_interface_xif                                  
+  // pragma attribute HMAC256_rst_monitor_bfm partition_interface_xif
 
 `ifndef XRTL
 // This code is to aid in debugging parameter mismatches between the BFM and its corresponding agent.
@@ -61,7 +61,7 @@ interface HMAC256_rst_monitor_bfm
 import uvm_pkg::*;
 `include "uvm_macros.svh"
 initial begin : bfm_vs_agent_parameter_debug
-  `uvm_info("CFG", 
+  `uvm_info("CFG",
       $psprintf("The BFM at '%m' has the following parameters: ", ),
       UVM_DEBUG)
 end
@@ -74,11 +74,11 @@ end
 
   // Structure used to pass configuration data from monitor class to monitor BFM.
  `hmac256_rst_CONFIGURATION_STRUCT
- 
 
-  // Config value to determine if this is an initiator or a responder 
+
+  // Config value to determine if this is an initiator or a responder
   uvmf_initiator_responder_t initiator_responder;
-  // Custom configuration variables.  
+  // Custom configuration variables.
   // These are set using the configure function which is called during the UVM connect_phase
 
   tri clk_i;
@@ -94,7 +94,7 @@ end
 
   // Proxy handle to UVM monitor
   HMAC256_rst_pkg::HMAC256_rst_monitor  proxy;
-  // pragma tbx oneway proxy.notify_transaction                 
+  // pragma tbx oneway proxy.notify_transaction
 
   // pragma uvmf custom interface_item_additional begin
     // Shadow registers + edge-detector function. Matches the kv/pv
@@ -113,65 +113,65 @@ end
             |(debugUnlock_or_scan_mode_switch_i ^ debugUnlock_or_scan_mode_switch_o);
   endfunction
   // pragma uvmf custom interface_item_additional end
-  
-  //******************************************************************                         
-  task wait_for_reset();// pragma tbx xtf  
-    @(posedge clk_i) ;                                                                    
-    do_wait_for_reset();                                                                   
-  endtask                                                                                   
 
-  // ****************************************************************************              
-  task do_wait_for_reset(); 
+  //******************************************************************
+  task wait_for_reset();// pragma tbx xtf
+    @(posedge clk_i) ;
+    do_wait_for_reset();
+  endtask
+
+  // ****************************************************************************
+  task do_wait_for_reset();
   // pragma uvmf custom reset_condition begin
-    wait ( dummy_i === 1 ) ;                                                              
-    @(posedge clk_i) ;                                                                    
-  // pragma uvmf custom reset_condition end                                                                
-  endtask    
+    wait ( dummy_i === 1 ) ;
+    @(posedge clk_i) ;
+  // pragma uvmf custom reset_condition end
+  endtask
 
-  //******************************************************************                         
- 
-  task wait_for_num_clocks(input int unsigned count); // pragma tbx xtf 
-    @(posedge clk_i);  
-                                                                   
-    repeat (count-1) @(posedge clk_i);                                                    
-  endtask      
+  //******************************************************************
 
-  //******************************************************************                         
-  event go;                                                                                 
-  function void start_monitoring();// pragma tbx xtf    
+  task wait_for_num_clocks(input int unsigned count); // pragma tbx xtf
+    @(posedge clk_i);
+
+    repeat (count-1) @(posedge clk_i);
+  endtask
+
+  //******************************************************************
+  event go;
+  function void start_monitoring();// pragma tbx xtf
     -> go;
-  endfunction                                                                               
-  
-  // ****************************************************************************              
-  initial begin                                                                             
-    @go;                                                                                   
-    forever begin                                                                        
-      @(posedge clk_i);  
+  endfunction
+
+  // ****************************************************************************
+  initial begin
+    @go;
+    forever begin
+      @(posedge clk_i);
       do_monitor( hmac256_rst_monitor_struct );
-                                                                 
- 
+
+
       proxy.notify_transaction( hmac256_rst_monitor_struct );
- 
-    end                                                                                    
-  end                                                                                       
+
+    end
+  end
 
   //******************************************************************
   // The configure() function is used to pass agent configuration
   // variables to the monitor BFM.  It is called by the monitor within
-  // the agent at the beginning of the simulation.  It may be called 
+  // the agent at the beginning of the simulation.  It may be called
   // during the simulation if agent configuration variables are updated
-  // and the monitor BFM needs to be aware of the new configuration 
+  // and the monitor BFM needs to be aware of the new configuration
   // variables.
   //
-    function void configure(hmac256_rst_configuration_s hmac256_rst_configuration_arg); // pragma tbx xtf  
+    function void configure(hmac256_rst_configuration_s hmac256_rst_configuration_arg); // pragma tbx xtf
     initiator_responder = hmac256_rst_configuration_arg.initiator_responder;
   // pragma uvmf custom configure begin
   // pragma uvmf custom configure end
-  endfunction   
+  endfunction
 
 
-  // ****************************************************************************  
-            
+  // ****************************************************************************
+
   task do_monitor(output hmac256_rst_monitor_s hmac256_rst_monitor_struct);
     //
     // Available struct members:
@@ -183,12 +183,12 @@ end
     // Reference code;
     //    How to wait for signal value
     //      while (control_signal === 1'b1) @(posedge clk_i);
-    //    
-    //    How to assign a struct member, named xyz, from a signal.   
+    //
+    //    How to assign a struct member, named xyz, from a signal.
     //    All available input signals listed.
-    //      hmac256_rst_monitor_struct.xyz = cptra_pwrgood_i;  //     
-    //      hmac256_rst_monitor_struct.xyz = rst_b_i;  //     
-    //      hmac256_rst_monitor_struct.xyz = debugUnlock_or_scan_mode_switch_i;  //     
+    //      hmac256_rst_monitor_struct.xyz = cptra_pwrgood_i;  //
+    //      hmac256_rst_monitor_struct.xyz = rst_b_i;  //
+    //      hmac256_rst_monitor_struct.xyz = debugUnlock_or_scan_mode_switch_i;  //
     // pragma uvmf custom do_monitor begin
     // Wait for any rst-related signal to change vs. its shadow copy
     // (kv/pv pattern -- see HMAC256_rst_monitor_bfm.sv interface_item_additional
@@ -207,11 +207,10 @@ end
     hmac256_rst_monitor_struct.assert_debug_scan = debugUnlock_or_scan_mode_switch_i;
     hmac256_rst_monitor_struct.wait_cycles       = 0;
     // pragma uvmf custom do_monitor end
-  endtask         
-  
- 
+  endtask
+
+
 endinterface
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

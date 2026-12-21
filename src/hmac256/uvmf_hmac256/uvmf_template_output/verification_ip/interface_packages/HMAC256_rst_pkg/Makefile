@@ -4,21 +4,21 @@
 
 hmac256_rst_PKG         = \
 	+incdir+$(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC256_rst_pkg \
-	-F $(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC256_rst_pkg/HMAC256_rst_filelist_hvl.f 
+	-F $(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC256_rst_pkg/HMAC256_rst_filelist_hvl.f
 
 hmac256_rst_PKG_HDL         = \
 	+incdir+$(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC256_rst_pkg \
-	-F $(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC256_rst_pkg/HMAC256_rst_filelist_hdl.f 
+	-F $(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC256_rst_pkg/HMAC256_rst_filelist_hdl.f
 
 hmac256_rst_PKG_XRTL         = \
 	+incdir+$(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC256_rst_pkg \
-	-F $(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC256_rst_pkg/HMAC256_rst_filelist_xrtl.f 
+	-F $(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC256_rst_pkg/HMAC256_rst_filelist_xrtl.f
 
 COMP_hmac256_rst_PKG_TGT_0 = q_comp_hmac256_rst_pkg
 COMP_hmac256_rst_PKG_TGT_1 = v_comp_hmac256_rst_pkg
 COMP_hmac256_rst_PKG_TGT = $(COMP_hmac256_rst_PKG_TGT_$(USE_VELOCE))
 
-comp_hmac256_rst_pkg: $(COMP_hmac256_rst_PKG_TGT) 
+comp_hmac256_rst_pkg: $(COMP_hmac256_rst_PKG_TGT)
 
 # Backward-compatible aliases (top-level sim/Makefile uses the capitalized
 # HMAC256_rst target names because the interface package name is HMAC256_rst).
@@ -29,13 +29,13 @@ v_comp_HMAC256_rst_pkg: v_comp_hmac256_rst_pkg
 q_comp_hmac256_rst_pkg:
 	$(HDL_COMP_CMD) $(hmac256_rst_PKG_HDL)
 	$(HVL_COMP_CMD) $(hmac256_rst_PKG)
-	$(HDL_COMP_CMD) $(hmac256_rst_PKG_XRTL) 
+	$(HDL_COMP_CMD) $(hmac256_rst_PKG_XRTL)
 
 v_comp_hmac256_rst_pkg:
 	$(HVL_COMP_CMD) $(hmac256_rst_PKG_HDL)
 	$(HVL_COMP_CMD) $(hmac256_rst_PKG)
-	$(VELANALYZE_CMD) $(hmac256_rst_PKG_HDL) 
-	$(VELANALYZE_HVL_CMD) $(hmac256_rst_PKG) 
+	$(VELANALYZE_CMD) $(hmac256_rst_PKG_HDL)
+	$(VELANALYZE_HVL_CMD) $(hmac256_rst_PKG)
 	$(HDL_COMP_CMD) $(hmac256_rst_PKG_XRTL)
 
 ifeq ($(MTI_VCO_MODE),64)
@@ -51,13 +51,13 @@ C_FILE_COMPILE_LIST_hmac256_rst_pkg	= \
 O_FILE_COMPILE_LIST_hmac256_rst_pkg = $(notdir $(C_FILE_COMPILE_LIST_hmac256_rst_pkg:.c=.o))
 
 GCC_COMP_ARGS_hmac256_rst_pkg	+= -I$(hmac256_rst_IF_DPI_SRC) \
-	-fPIC 
+	-fPIC
 
 GCC_COMP_ARGS_hmac256_rst_pkg	+= $(hmac256_rst_IF_GCC_COMP_ARGUMENTS)
 
 GCC_LINK_ARGS_hmac256_rst_pkg	+= \
 	 \
- 	-o .so
+	-o .so
 
 comp_hmac256_rst_pkg_c_files:
 	@echo "--------------------------------"
@@ -69,4 +69,3 @@ comp_hmac256_rst_pkg_c_files:
 	@echo "--------------------------------"
 	gcc $(GCC_COMP_ARCH) $(GCC_LINK_ARGS_hmac256_rst_pkg) $(O_FILE_COMPILE_LIST_hmac256_rst_pkg)
 	@echo "--------------------------------"
-

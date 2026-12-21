@@ -95,7 +95,7 @@ package HMAC256_reg_model_top_pkg;
 // pragma uvmf custom define_block_map_coverage_class begin
    //--------------------------------------------------------------------
    // Class: hmac256_ahb_map_coverage
-   // 
+   //
    // Coverage for the 'ahb_map' in 'hmac256_reg_model'
    //--------------------------------------------------------------------
    class hmac256_ahb_map_coverage extends uvm_object;
@@ -104,7 +104,7 @@ package HMAC256_reg_model_top_pkg;
       covergroup ra_cov(string name) with function sample(uvm_reg_addr_t addr, bit is_read);
 
          option.per_instance = 1;
-         option.name = name; 
+         option.name = name;
 
          ADDR: coverpoint addr {
             bins example_reg0 = {'h0};
@@ -133,7 +133,7 @@ package HMAC256_reg_model_top_pkg;
 
    //--------------------------------------------------------------------
    // Class: hmac256_reg_model_top
-   // 
+   //
    //--------------------------------------------------------------------
    class hmac256_reg_model_top extends hmac256_reg;
       `uvm_object_utils(hmac256_reg_model_top)
@@ -189,4 +189,3 @@ endpackage
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

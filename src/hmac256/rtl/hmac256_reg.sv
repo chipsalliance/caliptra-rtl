@@ -945,7 +945,7 @@ module hmac256_reg (
         automatic logic load_next_c;
         next_c = field_storage.intr_block_rf.error_global_intr_r.agg_sts.value;
         load_next_c = '0;
-        
+
         // HW Write
         next_c = hwif_out.intr_block_rf.error_internal_intr_r.intr;
         load_next_c = '1;
@@ -967,7 +967,7 @@ module hmac256_reg (
         automatic logic load_next_c;
         next_c = field_storage.intr_block_rf.notif_global_intr_r.agg_sts.value;
         load_next_c = '0;
-        
+
         // HW Write
         next_c = hwif_out.intr_block_rf.notif_internal_intr_r.intr;
         load_next_c = '1;

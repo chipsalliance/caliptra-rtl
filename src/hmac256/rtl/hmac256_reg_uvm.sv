@@ -1041,14 +1041,14 @@ package hmac256_reg_uvm;
             foreach(this.HMAC256_NAME[i0]) begin
                 this.HMAC256_NAME[i0] = new($sformatf("HMAC256_NAME[%0d]", i0));
                 this.HMAC256_NAME[i0].configure(this);
-                
+
                 this.HMAC256_NAME[i0].build();
                 this.default_map.add_reg(this.HMAC256_NAME[i0], 'h0 + i0*'h4);
             end
             foreach(this.HMAC256_VERSION[i0]) begin
                 this.HMAC256_VERSION[i0] = new($sformatf("HMAC256_VERSION[%0d]", i0));
                 this.HMAC256_VERSION[i0].configure(this);
-                
+
                 this.HMAC256_VERSION[i0].build();
                 this.default_map.add_reg(this.HMAC256_VERSION[i0], 'h8 + i0*'h4);
             end
@@ -1065,28 +1065,28 @@ package hmac256_reg_uvm;
             foreach(this.HMAC256_KEY[i0]) begin
                 this.HMAC256_KEY[i0] = new($sformatf("HMAC256_KEY[%0d]", i0));
                 this.HMAC256_KEY[i0].configure(this);
-                
+
                 this.HMAC256_KEY[i0].build();
                 this.default_map.add_reg(this.HMAC256_KEY[i0], 'h40 + i0*'h4);
             end
             foreach(this.HMAC256_BLOCK[i0]) begin
                 this.HMAC256_BLOCK[i0] = new($sformatf("HMAC256_BLOCK[%0d]", i0));
                 this.HMAC256_BLOCK[i0].configure(this);
-                
+
                 this.HMAC256_BLOCK[i0].build();
                 this.default_map.add_reg(this.HMAC256_BLOCK[i0], 'h80 + i0*'h4);
             end
             foreach(this.HMAC256_TAG[i0]) begin
                 this.HMAC256_TAG[i0] = new($sformatf("HMAC256_TAG[%0d]", i0));
                 this.HMAC256_TAG[i0].configure(this);
-                
+
                 this.HMAC256_TAG[i0].build();
                 this.default_map.add_reg(this.HMAC256_TAG[i0], 'hc0 + i0*'h4);
             end
             foreach(this.HMAC256_LFSR_SEED[i0]) begin
                 this.HMAC256_LFSR_SEED[i0] = new($sformatf("HMAC256_LFSR_SEED[%0d]", i0));
                 this.HMAC256_LFSR_SEED[i0].configure(this);
-                
+
                 this.HMAC256_LFSR_SEED[i0].build();
                 this.default_map.add_reg(this.HMAC256_LFSR_SEED[i0], 'he0 + i0*'h4);
             end

@@ -14,7 +14,7 @@
 
 `ifndef HMAC256_REG_SAMPLE
     `define HMAC256_REG_SAMPLE
-    
+
     /*----------------------- HMAC256_REG__HMAC256_NAME SAMPLE FUNCTIONS -----------------------*/
     function void hmac256_reg__HMAC256_NAME::sample(uvm_reg_data_t  data,
                                                    uvm_reg_data_t  byte_en,

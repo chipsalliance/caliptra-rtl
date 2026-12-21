@@ -1,4 +1,4 @@
- 
+
 
 onerror resume
 wave tags F0
@@ -13,4 +13,3 @@ wave insertion [expr [wave index insertpoint] +1]
 
 wave update on
 WaveSetStreamView
-

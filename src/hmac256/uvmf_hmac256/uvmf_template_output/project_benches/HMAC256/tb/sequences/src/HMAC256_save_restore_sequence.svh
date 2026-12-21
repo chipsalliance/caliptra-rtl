@@ -15,7 +15,7 @@
 //   been interrupted.
 //
 //   Random shape per sim:
-//     B   in [2..10]   raw SHA blocks of MSG1 
+//     B   in [2..10]   raw SHA blocks of MSG1
 //     S   in [1..B-1]  save after S blocks (cannot save on the LAST)
 //     B2  in [1..6]    raw SHA blocks of intervening MSG2
 //

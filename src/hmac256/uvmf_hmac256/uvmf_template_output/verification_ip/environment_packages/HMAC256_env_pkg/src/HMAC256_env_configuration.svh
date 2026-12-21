@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//                                          
+//
 // DESCRIPTION: THis is the configuration for the hmac256 environment.
 //  it contains configuration classes for each agent.  It also contains
 //  environment level configuration variables.
@@ -27,7 +27,7 @@
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
 //
-class HMAC256_env_configuration 
+class HMAC256_env_configuration
 extends uvmf_environment_configuration_base;
 
   `uvm_object_utils( HMAC256_env_configuration )
@@ -89,7 +89,7 @@ extends uvmf_environment_configuration_base;
 
 // ****************************************************************************
 // FUNCTION: post_randomize()
-// This function is automatically called after the randomize() function 
+// This function is automatically called after the randomize() function
 // is executed.
 //
   function void post_randomize();
@@ -97,7 +97,7 @@ extends uvmf_environment_configuration_base;
     // pragma uvmf custom post_randomize begin
     // pragma uvmf custom post_randomize end
   endfunction
-  
+
 // ****************************************************************************
 // FUNCTION: convert2string()
 // This function converts all variables in this class to a single string for
@@ -107,7 +107,7 @@ extends uvmf_environment_configuration_base;
   virtual function string convert2string();
     // pragma uvmf custom convert2string begin
     return {
-     
+
      "\n", hmac256_rst_agent_config.convert2string,
 
      "\n", qvip_ahb_lite_slave_subenv_config.convert2string
@@ -116,15 +116,15 @@ extends uvmf_environment_configuration_base;
   endfunction
 // ****************************************************************************
 // FUNCTION: initialize();
-// This function configures each interface agents configuration class.  The 
+// This function configures each interface agents configuration class.  The
 // sim level determines the active/passive state of the agent.  The environment_path
 // identifies the hierarchy down to and including the instantiation name of the
-// environment for this configuration class.  Each instance of the environment 
-// has its own configuration class.  The string interface names are used by 
+// environment for this configuration class.  Each instance of the environment
+// has its own configuration class.  The string interface names are used by
 // the agent configurations to identify the virtual interface handle to pull from
-// the uvm_config_db.  
+// the uvm_config_db.
 //
-  function void initialize(uvmf_sim_level_t sim_level, 
+  function void initialize(uvmf_sim_level_t sim_level,
                                       string environment_path,
                                       string interface_names[],
                                       uvm_reg_block register_model = null,
@@ -174,4 +174,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

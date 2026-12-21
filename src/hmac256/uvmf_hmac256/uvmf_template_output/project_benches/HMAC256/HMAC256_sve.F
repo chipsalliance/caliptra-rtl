@@ -24,4 +24,3 @@ ${UVM_HOME}/src/uvm_pkg.sv
 
 ./tb/testbench/hdl_top.sv
 ./tb/testbench/hvl_top.sv
-

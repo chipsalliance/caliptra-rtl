@@ -19,7 +19,7 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//                                          
+//
 // DESCRIPTION: This environment contains all agents, predictors and
 // scoreboards required for the block level design.
 //
@@ -28,7 +28,7 @@
 //
 
 class HMAC256_environment  extends uvmf_environment_base #(
-    .CONFIG_T( HMAC256_env_configuration 
+    .CONFIG_T( HMAC256_env_configuration
   ));
   `uvm_component_utils( HMAC256_environment )
 
@@ -86,7 +86,7 @@ class HMAC256_environment  extends uvmf_environment_base #(
 
   // pragma uvmf custom class_item_additional begin
   // pragma uvmf custom class_item_additional end
- 
+
 // ****************************************************************************
 // FUNCTION : new()
 // This function is the standard SystemVerilog constructor.
@@ -138,7 +138,7 @@ class HMAC256_environment  extends uvmf_environment_base #(
     super.connect_phase(phase);
     HMAC256_rst_agent.monitored_ap.connect(hmac256_pred.hmac256_rst_agent_ae);
     hmac256_pred.hmac256_sb_ahb_ap.connect(hmac256_sb.expected_ahb_analysis_export);
-    qvip_ahb_lite_slave_subenv_ahb_lite_slave_0_ap = qvip_ahb_lite_slave_subenv.ahb_lite_slave_0.ap; 
+    qvip_ahb_lite_slave_subenv_ahb_lite_slave_0_ap = qvip_ahb_lite_slave_subenv.ahb_lite_slave_0.ap;
     qvip_ahb_lite_slave_subenv_ahb_lite_slave_0_ap["burst_transfer"].connect(hmac256_pred.ahb_slave_0_ae);
     if ( configuration.qvip_ahb_lite_slave_subenv_interface_activity[0] == ACTIVE )
        uvm_config_db #(mvc_sequencer)::set(null,UVMF_SEQUENCERS,configuration.qvip_ahb_lite_slave_subenv_interface_names[0],qvip_ahb_lite_slave_subenv.ahb_lite_slave_0.m_sequencer  );
@@ -160,7 +160,7 @@ class HMAC256_environment  extends uvmf_environment_base #(
     if (configuration.enable_reg_prediction) begin
       reg_predictor.map     = configuration.hmac256_rm.ahb_map;
       reg_predictor.adapter = reg_adapter;
-      // The connection between the agent analysis_port and uvm_reg_predictor 
+      // The connection between the agent analysis_port and uvm_reg_predictor
       // analysis_export could cause problems due to a uvm register package bug,
       // if this environment is used as a sub-environment at a higher level.
       // The uvm register package does not construct sub-maps within register
@@ -168,8 +168,8 @@ class HMAC256_environment  extends uvmf_environment_base #(
       // write method associated with the analysis_export fails.  It fails because
       // the write method executes the get_reg_by_offset method of the register
       // map, which is null because of the uvm register package bug.
-      // The call works when operating at block level because the uvm register 
-      // package constructs the top level register map.  The call fails when the 
+      // The call works when operating at block level because the uvm register
+      // package constructs the top level register map.  The call fails when the
       // register map associated with this environment is a sub-map.  Construction
       // of the sub-maps must be done manually.
       //qvip_ahb_lite_slave_subenv.ahb_lite_slave_0.monitored_ap.connect(reg_predictor.bus_in);
@@ -181,7 +181,7 @@ class HMAC256_environment  extends uvmf_environment_base #(
 // FUNCTION: end_of_simulation_phase()
 // This function is executed just prior to executing run_phase.  This function
 // was added to the environment to sample environment configuration settings
-// just before the simulation exits time 0.  The configuration structure is 
+// just before the simulation exits time 0.  The configuration structure is
 // randomized in the build phase before the environment structure is constructed.
 // Configuration variables can be customized after randomization in the build_phase
 // of the extended test.
@@ -196,4 +196,3 @@ endclass
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-

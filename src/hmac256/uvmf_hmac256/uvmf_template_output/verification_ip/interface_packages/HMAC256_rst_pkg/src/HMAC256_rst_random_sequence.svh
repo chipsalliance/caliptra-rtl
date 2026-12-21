@@ -19,24 +19,24 @@
 // pragma uvmf custom header end
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
-//     
-// DESCRIPTION: 
-// This sequences randomizes the hmac256_rst transaction and sends it 
+//
+// DESCRIPTION:
+// This sequences randomizes the hmac256_rst transaction and sends it
 // to the UVM driver.
 //
 // This sequence constructs and randomizes a HMAC256_rst_transaction.
-// 
+//
 //----------------------------------------------------------------------
 //----------------------------------------------------------------------
 //
-class HMAC256_rst_random_sequence 
+class HMAC256_rst_random_sequence
   extends HMAC256_rst_sequence_base ;
 
   `uvm_object_utils( HMAC256_rst_random_sequence )
 
   // pragma uvmf custom class_item_additional begin
   // pragma uvmf custom class_item_additional end
-  
+
   //*****************************************************************
   function new(string name = "");
     super.new(name);
@@ -44,11 +44,11 @@ class HMAC256_rst_random_sequence
 
   // ****************************************************************************
   // TASK : body()
-  // This task is automatically executed when this sequence is started using the 
+  // This task is automatically executed when this sequence is started using the
   // start(sequencerHandle) task.
   //
   task body();
-  
+
       // Construct the transaction
       req=HMAC256_rst_transaction::type_id::create("req");
       start_item(req);
@@ -64,4 +64,3 @@ endclass: HMAC256_rst_random_sequence
 
 // pragma uvmf custom external begin
 // pragma uvmf custom external end
-
