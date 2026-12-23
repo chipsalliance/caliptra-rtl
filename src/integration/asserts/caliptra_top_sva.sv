@@ -44,6 +44,7 @@
 `define ABR_REG_PATH        `CPTRA_TOP_PATH.abr_inst.abr_reg_inst
 `define HMAC_PATH           `CPTRA_TOP_PATH.hmac.hmac_inst
 `define HMAC_REG_PATH       `HMAC_PATH.i_hmac_reg
+`define HMAC256_PATH        `CPTRA_TOP_PATH.hmac256.hmac256_inst
 `define ECC_PATH            `CPTRA_TOP_PATH.ecc_top1.ecc_dsa_ctrl_i
 `define ECC_REG_PATH        `CPTRA_TOP_PATH.ecc_top1.ecc_reg1
 `define HMAC_DRBG_PATH      `CPTRA_TOP_PATH.ecc_top1.ecc_dsa_ctrl_i.ecc_hmac_drbg_interface_i.hmac_drbg_i
@@ -1445,6 +1446,23 @@ module caliptra_top_sva
                                     `HMAC_PATH.tag_valid_reg |-> `HMAC_PATH.ready_reg
                                     )
                         else $display("SVA ERROR: HMAC VALID flag mismatch!"); 
+
+  // VALID must indicate a completed operation, including the zeroize barrier.
+  // Both state flags are observed in the same cycle.
+  `CALIPTRA_ASSERT(Hmac256ValidFlag_A,
+      `HMAC256_PATH.tag_valid_reg |->
+      (`HMAC256_PATH.ready_reg || `HMAC256_PATH.awaiting_zeroize),
+      `SVA_RDC_CLK, !`CPTRA_TOP_PATH.cptra_noncore_rst_b)
+
+  // busy_o must reflect engine occupancy only. The mandatory-zeroize barrier
+  // is enforced on the command-acceptance path (ready_reg -> CTRL.swwe), not
+  // on busy_o: hmac256_busy feeds the concurrent-crypto detector that drives
+  // the non-recoverable cptra_hw_fatal_errors.crypto_err. Holding busy_o
+  // through the awaiting_zeroize window would raise a spurious fatal error,
+  // because firmware must read TAG (hwclr'd by ZEROIZE) before it can zeroize.
+  `CALIPTRA_ASSERT(Hmac256BusyNotSticky_A,
+      `HMAC256_PATH.core_ready |-> !`CPTRA_TOP_PATH.hmac256_busy,
+      `SVA_RDC_CLK, !`CPTRA_TOP_PATH.cptra_noncore_rst_b)
 
   ECC_valid_flag:       assert property (
                                     @(posedge `SVA_RDC_CLK)

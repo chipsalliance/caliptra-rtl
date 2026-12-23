@@ -80,6 +80,7 @@ COMP_LIB_NAMES := doe \
 		  mldsa \
 		  mlkem \
 		  hmac \
+		  hmac256 \
 		  keyvault \
 		  datavault \
 		  sha256 \
