@@ -1451,7 +1451,8 @@ The HMAC architecture has the finite-state machine as shown in the following fig
 
 An HMAC operation starts with `INIT` on the first block and ends with the first block that has `LAST` set (`INIT|LAST` for a single block, otherwise `NEXT|LAST`). Each block without `LAST` produces an intermediate SHA-512 chaining state, not an HMAC tag.
 
-* `NEXT` is accepted only while an operation started by `INIT` is in flight. A `NEXT` (with or without `LAST`) issued after the final tag, after zeroize, or before any `INIT` is rejected and sets `error2_sts`.
+* `NEXT` continues an operation started by `INIT` or resumed with `RESTORE`. An idle `NEXT` (with or without `LAST`) issued after zeroize or before any operation is rejected and sets `error2_sts`. `RESTORE|NEXT` and `RESTORE|LAST` resume a saved chaining state.
+* After the final tag, `STATUS.VALID` is set and `STATUS.READY` remains clear until `ZEROIZE`. All other CTRL writes are dropped in this state, including `NEXT`; they do not set `error2_sts`. Read the tag, or wait for `KV_WR_STATUS.VALID` when writing the key vault, before zeroizing and starting another operation.
 * If the key or block was read from the key vault, or the result is routed to the key vault, no intermediate or final result is written to `TAG`. The key vault provenance and the `KEY` register lock are held until the final tag or zeroize, and the key vault write happens only on the final tag.
 * In CSR mode, intermediate results are not written to `TAG`; only the final tag is.
 * Key vault read controls and `CSR_MODE` cannot be changed while an operation is in flight. They must be programmed before `INIT`, or the operation must be zeroized.

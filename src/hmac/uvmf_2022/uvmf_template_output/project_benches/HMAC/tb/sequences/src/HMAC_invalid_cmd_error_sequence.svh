@@ -66,7 +66,8 @@ class HMAC_invalid_cmd_error_sequence extends HMAC_bench_sequence_base;
     `uvm_info(id,
       $sformatf("cmd=5'b%05b mode=%0d csr_mode=%0d expect_illegal=%0d",
                 cmd, mode_bit, csr_mode_bit, expect_illegal), UVM_LOW)
-    reg_model.HMAC512_CTRL.update(status);
+    // Repeated single-pulse commands must not be optimized away by update().
+    reg_model.HMAC512_CTRL.write(status, reg_model.HMAC512_CTRL.get());
 
     fork
       hmac_rst_agent_config.wait_for_num_clocks(200);
@@ -113,7 +114,7 @@ class HMAC_invalid_cmd_error_sequence extends HMAC_bench_sequence_base;
     reg_model.HMAC512_CTRL.LAST.set(1'b0);
     reg_model.HMAC512_CTRL.RESTORE.set(1'b0);
     reg_model.HMAC512_CTRL.ZEROIZE.set(1'b1);
-    reg_model.HMAC512_CTRL.update(status);
+    reg_model.HMAC512_CTRL.write(status, reg_model.HMAC512_CTRL.get());
     reg_model.HMAC512_CTRL.ZEROIZE.set(1'b0);
 
     wait_for_status(32'h1, "READY", read_data);

@@ -171,18 +171,17 @@ void main() {
     VPRINTF(LOW, "KV HMAC flow is completed.\n\n");
 
     // Mandatory zeroize between ops (see hmac.sv awaiting_zeroize gate).
-    // The hwclr on KEY/BLOCK from KV flow is still exercised because we
-    // start the next op without re-loading KEY.
+    // hmac384_flow has already waited for the final KV write to complete.
     hmac_zeroize();
+    hmac_wait_ready();
 
     /*
         Start FW HMAC without injecting the key.
 
-        After KV flow, KEY register should be cleared by hwclr. We re-load
-        only the message block (also cleared by hwclr) and trigger INIT|LAST,
-        which runs IPAD/OPAD with whatever KEY currently holds. If hwclr
-        worked, KEY=0 and the tag equals HMAC-SHA384(K=0, M="Hi There");
-        if KEY retained the KV value, the tag will differ catching the bug.
+        ZEROIZE clears KEY/BLOCK, so re-load only the message and trigger
+        INIT|LAST. This checks KV-to-FW recovery with a zero key; it does not
+        independently check the KV-flow KEY hwclr, since ZEROIZE also clears
+        KEY.
     */
     VPRINTF(LOW, "Start FW HMAC\n");
 

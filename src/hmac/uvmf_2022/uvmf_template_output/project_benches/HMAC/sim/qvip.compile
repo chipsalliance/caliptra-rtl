@@ -1,9 +1,4 @@
-
-incdir:
-  - $QUESTA_MVC_HOME/questa_mvc_src/sv
-  - $QVIP_AHB_LITE_SLAVE_DIR_NAME
+needs:
+  - $UVMF_HOME/uvmf_base_pkg/uvmf_base_pkg.compile
 src:
-  - $QUESTA_MVC_HOME/include/questa_mvc_svapi.svh
-  - $QUESTA_MVC_HOME/questa_mvc_src/sv/mvc_pkg.sv
-  - -f $QVIP_AHB_LITE_SLAVE_DIR_NAME/qvip_ahb_lite_slave_filelist.f
-  - $QVIP_AHB_LITE_SLAVE_DIR_NAME/hdl_qvip_ahb_lite_slave.sv
+  - -f $CALIPTRA_ROOT/src/hmac/uvmf_2022/config/uvmf_hmac_qvip.f

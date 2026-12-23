@@ -240,7 +240,7 @@ module hmac
       else
         begin
           tag_valid_reg <= core_tag_valid & ~error_flag_reg;
-          ready_reg     <= core_ready & ~awaiting_zeroize;
+          ready_reg     <= core_ready & ~awaiting_zeroize & ~(core_tag_we & is_last_op_reg);
 
           //track LAST only for commands the core actually accepts, so it
           //always matches the block the core is processing
@@ -520,6 +520,11 @@ begin : awaiting_zeroize_tracker
     else if (core_tag_we & is_last_op_reg)
       awaiting_zeroize <= 1'b1;
 end
+
+// The final-tag edge must close READY before the registered zeroize gate takes over.
+`CALIPTRA_ASSERT(HmacFinalRequiresZeroize_A,
+    awaiting_zeroize |-> !ready_reg,
+    clk, !reset_n)
 
 always_comb error_flag_edge = error_flag & (!error_flag_reg);
 always_comb key_mode_error_edge = key_mode_error & (!key_mode_error_reg);

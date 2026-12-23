@@ -14,6 +14,15 @@ if {[info exists ::env(VRM_BUILD)]} {
 }
 quietly set ::env(UVMF_VIP_LIBRARY_HOME) [file normalize $::env(UVMF_VIP_LIBRARY_HOME)]
 quietly set ::env(UVMF_PROJECT_DIR) [file normalize $::env(UVMF_PROJECT_DIR)]
+if {![info exists ::env(CALIPTRA_ROOT)]} {
+  set ::env(CALIPTRA_ROOT) [file normalize [file join $::env(UVMF_PROJECT_DIR) .. .. .. .. .. ..]]
+}
+if {![info exists ::env(CALIPTRA_PRIM_ROOT)]} {
+  set ::env(CALIPTRA_PRIM_ROOT) $::env(CALIPTRA_ROOT)/src/caliptra_prim_generic
+}
+if {![info exists ::env(CALIPTRA_PRIM_MODULE_PREFIX)]} {
+  set ::env(CALIPTRA_PRIM_MODULE_PREFIX) caliptra_prim_generic
+}
 quietly echo "UVMF_VIP_LIBRARY_HOME = $::env(UVMF_VIP_LIBRARY_HOME)"
 quietly echo "UVMF_PROJECT_DIR = $::env(UVMF_PROJECT_DIR)"
 
@@ -31,9 +40,8 @@ file delete -force sv_connect.*
 ###################################################################
 vlib work 
 # pragma uvmf custom dut_compile_dofile_target begin
-# UVMF_CHANGE_ME : Add commands to compile your dut here, replacing the default examples
-vlog -sv -timescale 1ps/1ps -suppress 2223,2286 $env(UVMF_PROJECT_DIR)/rtl/verilog/verilog_dut.v
-vcom $env(UVMF_PROJECT_DIR)/rtl/vhdl/vhdl_dut.vhd
+vlog -sv -timescale 1ps/1ps -suppress 2223,2286 \
+  -f $env(UVMF_PROJECT_DIR)/rtl/dut.f
 # pragma uvmf custom dut_compile_dofile_target end
 
 ###################################################################
@@ -45,8 +53,8 @@ vlog -sv -timescale 1ps/1ps -suppress 2223 -suppress 2286 +incdir+$env(UVMF_HOME
 ###################################################################
 ## QVIP COMPILATION
 ###################################################################
-vlog -sv -timescale 1ps/1ps -suppress 2223 -suppress 2286 +incdir+$env(QUESTA_MVC_HOME)/questa_mvc_src/sv/ -f $env(QVIP_AHB_LITE_SLAVE_DIR_NAME)/qvip_ahb_lite_slave_filelist.f
-vlog -sv -timescale 1ps/1ps -suppress 2223 -suppress 2286 +incdir+$env(QVIP_AHB_LITE_SLAVE_DIR_NAME) $env(QVIP_AHB_LITE_SLAVE_DIR_NAME)/hdl_qvip_ahb_lite_slave.sv
+vlog -sv -timescale 1ps/1ps -suppress 2223 -suppress 2286 \
+  -f $env(CALIPTRA_ROOT)/src/hmac/uvmf_2022/config/uvmf_hmac_qvip.f
 vlog -sv -timescale 1ps/1ps +incdir+$env(UVMF_HOME)/common/utility_packages/qvip_utils_pkg $env(UVMF_HOME)/common/utility_packages/qvip_utils_pkg/qvip_utils_pkg.sv
 
 ###################################################################

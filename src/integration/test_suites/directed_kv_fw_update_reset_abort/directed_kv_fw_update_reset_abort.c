@@ -141,6 +141,7 @@
 #include "riscv_hw_if.h"
 #include "kv_boot_flow.h"
 #include "doe.h"
+#include "hmac.h"
 
 volatile uint32_t* stdout = (uint32_t *)STDOUT;
 volatile uint32_t  intr_count = 0;
@@ -219,7 +220,11 @@ static uint32_t kv_read_dest_valid(uint8_t slot) {
 static void hmac_start_kv_write_nonblocking(uint8_t slot, uint32_t dest_valid_mask) {
     uint32_t *reg;
 
-    // Wait for HMAC ready (previous op drained)
+    // The blocking populate helper drained the previous KV write. Explicitly
+    // zeroize before polling READY; a core-only reset does not clear this gate.
+    hmac_zeroize();
+
+    // Wait for HMAC ready
     while ((lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) &
             HMAC_REG_HMAC512_STATUS_READY_MASK) == 0);
 

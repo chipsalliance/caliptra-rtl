@@ -138,7 +138,8 @@ rand hmac_env_sequence_base_t hmac_env_seq;
     reg_model.HMAC512_CTRL.LAST.set(1'b0);
     reg_model.HMAC512_CTRL.RESTORE.set(1'b0);
     reg_model.HMAC512_CTRL.ZEROIZE.set(1'b1);
-    reg_model.HMAC512_CTRL.update(status);
+    // A command must reach the bus even when its mirrored word is unchanged.
+    reg_model.HMAC512_CTRL.write(status, reg_model.HMAC512_CTRL.get());
     fork hmac_rst_agent_config.wait_for_num_clocks(8); join
     wait_for_status(32'h1, "READY", read_data);
   endtask

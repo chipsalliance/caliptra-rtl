@@ -143,7 +143,10 @@ interface hmac_ctrl_cov_if
         // Ready / zeroize crosses.
         mode_ready_cp:             cross ready_cp, mode_cp;
         zeroize_ready_cp:          cross ready_cp, zeroize_cp;
-        awaiting_zeroize_ready_cp: cross awaiting_zeroize_cp, ready_cp;
+        awaiting_zeroize_ready_cp: cross awaiting_zeroize_cp, ready_cp {
+            illegal_bins ready_before_zeroize = binsof(awaiting_zeroize_cp) intersect {1'b1}
+                                               && binsof(ready_cp) intersect {1'b1};
+        }
 
         // Per-bit x mode crosses.
         zeroize_x_mode_cp:  cross zeroize_cp,   mode_cp;

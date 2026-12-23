@@ -86,6 +86,18 @@ module hmac_ctrl_tb
   reg [TAG_SIZE-1 : 0]  digest_data;
 
   kv_defines_pkg::kv_write_t kv_write_tb;
+  kv_defines_pkg::kv_read_t [1:0] kv_read_tb;
+  kv_defines_pkg::kv_rd_resp_t [1:0] kv_rd_resp_tb;
+  logic kv_source_enable;
+
+  always_comb begin
+    kv_rd_resp_tb = '0;
+    if (kv_source_enable) begin
+      kv_rd_resp_tb[0].read_data = 32'h0b0b_0b0b;
+      kv_rd_resp_tb[0].last = (kv_read_tb[0].read_offset == 15);
+      kv_rd_resp_tb[0].entry_last_dword = 15;
+    end
+  end
 
   // KV write monitor: counts the dwords HMAC writes to the key vault and
   // records any dword whose slot or destination differs from what the TB
@@ -139,9 +151,9 @@ module hmac_ctrl_tb
              .hreadyout_o(hreadyout_o_tb),
              .hrdata_o(hrdata_o_tb),
 
-             .kv_read(),
+             .kv_read(kv_read_tb),
              .kv_write(kv_write_tb),
-             .kv_rd_resp('0),
+             .kv_rd_resp(kv_rd_resp_tb),
              .kv_wr_resp('0),
              .busy_o(),
              .error_intr(),
@@ -224,6 +236,7 @@ module hmac_ctrl_tb
       kvw_mon_en    = 0;
       kvw_mon_cnt   = 0;
       kvw_mon_bad   = 0;
+      kv_source_enable = 0;
 
       haddr_i_tb      = 0;
       hwdata_i_tb     = 0;
@@ -1976,6 +1989,114 @@ module hmac_ctrl_tb
     end
   endtask // hmac_kv_wr_ctrl_tests
 
+  task hmac_busy_mode_test;
+    reg [BLOCK_SIZE-1:0] block;
+    reg [TAG_SIZE-1:0] expected;
+    int polls;
+    begin
+      $display("*** TC%01d - Busy MODE write rejection test started.", tc_ctr);
+      block = 1024'h4869205468657265800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000440;
+      expected = 512'hafd03944d84895626b0825f4ab46907f15f9dadbe4101ec682aa034c7cebc59cfaea9ea9076ede7f4af152e8b2fa9cb600000000000000000000000000000000;
+      hmac_write_key({{5{32'h0b0b_0b0b}}, {11{32'h0}}});
+      write_block(block);
+      write_seed(random_gen());
+      write_single_word(`HMAC_REG_HMAC512_CTRL, HMAC384_MODE | CTRL_INIT_VALUE | CTRL_LAST_VALUE);
+      #CLK_PERIOD;
+      hsel_i_tb = 0;
+      repeat (10) #CLK_PERIOD;
+      read_single_word(`HMAC_REG_HMAC512_STATUS);
+      if (read_data & (`HMAC_REG_HMAC512_STATUS_READY_MASK | `HMAC_REG_HMAC512_STATUS_VALID_MASK)) begin
+        $display("TC%01d: ERROR - MODE rejection stimulus did not reach a busy operation.", tc_ctr);
+        error_ctr++;
+      end
+      write_single_word(`HMAC_REG_HMAC512_CTRL, HMAC512_MODE);
+      #CLK_PERIOD;
+      hsel_i_tb = 0;
+      if (dut.hmac_inst.mode_reg !== 1'b0) begin
+        $display("TC%01d: ERROR - busy MODE write was accepted.", tc_ctr);
+        error_ctr++;
+      end
+      read_data = 0;
+      polls = 0;
+      while (!(read_data & `HMAC_REG_HMAC512_STATUS_VALID_MASK) && polls < 4000) begin
+        read_single_word(`HMAC_REG_HMAC512_STATUS);
+        polls++;
+      end
+      hmac_read_digest();
+      if (polls == 4000 || digest_data !== expected) begin
+        $display("TC%01d: ERROR - busy MODE write changed the full HMAC384 tag.", tc_ctr);
+        error_ctr++;
+      end
+      write_single_word(`HMAC_REG_HMAC512_CTRL, CTRL_ZEROIZE);
+      #CLK_PERIOD;
+      hsel_i_tb = 0;
+      #CLK_PERIOD;
+      tc_ctr++;
+    end
+  endtask
+
+  task hmac_kv_completion_clear_test;
+    reg [BLOCK_SIZE-1:0] block;
+    reg [TAG_SIZE-1:0] expected;
+    int polls;
+    begin
+      $display("*** TC%01d - KV completion KEY clear test started.", tc_ctr);
+      block = 1024'h4869205468657265800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000440;
+      expected = 512'h637edc6e01dce7e6742a99451aae82df23da3e92439e590e43e761b33e910fb8ac2878ebd5803f6f0b61dbce5e251ff8789a4722c1be65aea45fd464e89f8f5b;
+      kv_source_enable = 1;
+      write_single_word(`HMAC_REG_HMAC512_KV_RD_KEY_CTRL,
+                        `HMAC_REG_HMAC512_KV_RD_KEY_CTRL_READ_EN_MASK);
+      #CLK_PERIOD;
+      hsel_i_tb = 0;
+      read_data = 0;
+      polls = 0;
+      while (!(read_data & `HMAC_REG_HMAC512_KV_RD_KEY_STATUS_VALID_MASK) && polls < 100) begin
+        read_single_word(`HMAC_REG_HMAC512_KV_RD_KEY_STATUS);
+        polls++;
+      end
+      if (!(read_data & `HMAC_REG_HMAC512_KV_RD_KEY_STATUS_VALID_MASK) ||
+          (read_data & `HMAC_REG_HMAC512_KV_RD_KEY_STATUS_ERROR_MASK) ||
+          dut.hmac_inst.key_reg !== {16{32'h0b0b_0b0b}} ||
+          dut.hmac_inst.kv_key_data_present !== 1'b1) begin
+        $display("TC%01d: ERROR - nonzero KV key was not loaded.", tc_ctr);
+        error_ctr++;
+      end
+
+      write_block(block);
+      write_seed(random_gen());
+      write_single_word(`HMAC_REG_HMAC512_CTRL, HMAC512_MODE | CTRL_INIT_VALUE | CTRL_LAST_VALUE);
+      #CLK_PERIOD;
+      hsel_i_tb = 0;
+      read_data = 0;
+      polls = 0;
+      while (!(read_data & `HMAC_REG_HMAC512_STATUS_VALID_MASK) && polls < 4000) begin
+        read_single_word(`HMAC_REG_HMAC512_STATUS);
+        polls++;
+      end
+      if (!(read_data & `HMAC_REG_HMAC512_STATUS_VALID_MASK) ||
+          dut.hmac_inst.kv_reg !== expected) begin
+        $display("TC%01d: ERROR - KV-keyed operation did not produce the expected tag.", tc_ctr);
+        error_ctr++;
+      end
+      // Check completion-driven clearing before any explicit ZEROIZE can mask it.
+      if (dut.hmac_inst.key_reg !== '0) begin
+        $display("TC%01d: ERROR - completion did not clear the KV KEY registers.", tc_ctr);
+        error_ctr++;
+      end
+      hmac_read_digest();
+      if (digest_data !== '0) begin
+        $display("TC%01d: ERROR - KV-keyed TAG became software-visible.", tc_ctr);
+        error_ctr++;
+      end
+      write_single_word(`HMAC_REG_HMAC512_CTRL, CTRL_ZEROIZE);
+      #CLK_PERIOD;
+      hsel_i_tb = 0;
+      #CLK_PERIOD;
+      kv_source_enable = 0;
+      tc_ctr++;
+    end
+  endtask
+
   task hmac_csr_tests;
     begin
       reg [KEY_SIZE-1   : 0] key;
@@ -2092,6 +2213,8 @@ module hmac_ctrl_tb
       hmac_csr_tests();
 
       hmac_kv_wr_ctrl_tests();
+      hmac_busy_mode_test();
+      hmac_kv_completion_clear_test();
 
       display_test_result();
 

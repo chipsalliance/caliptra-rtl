@@ -109,29 +109,24 @@ static void run_subtest(const char *label, BOOL key_from_kv, BOOL block_from_kv,
         HMAC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R_ERROR3_STS_MASK,
         0x1);
 
-    if (key_from_kv) {
-        lsu_write_32(STDOUT, (KV_KEY_SLOT << 8) | 0xa9);
-        hmac_enable_kv_key(KV_KEY_SLOT);
-    } else {
-        write_hmac_reg((volatile uint32_t *)CLP_HMAC_REG_HMAC512_KEY_0, sw_key, 16);
-    }
-    if (block_from_kv) {
-        lsu_write_32(STDOUT, (KV_BLOCK_SLOT << 8) | 0xb0);
-        hmac_enable_kv_block(KV_BLOCK_SLOT);
-    } else {
-        write_hmac_reg((volatile uint32_t *)CLP_HMAC_REG_HMAC512_BLOCK_0, block_msg, 32);
-    }
-    if (dest_to_kv) {
-        lsu_write_32(CLP_HMAC_REG_HMAC512_KV_WR_CTRL,
-            HMAC_REG_HMAC512_KV_WR_CTRL_WRITE_EN_MASK |
-            HMAC_REG_HMAC512_KV_WR_CTRL_HMAC_KEY_DEST_VALID_MASK   |
-            HMAC_REG_HMAC512_KV_WR_CTRL_HMAC_BLOCK_DEST_VALID_MASK |
-            ((KV_DEST_SLOT << HMAC_REG_HMAC512_KV_WR_CTRL_WRITE_ENTRY_LOW) &
-             HMAC_REG_HMAC512_KV_WR_CTRL_WRITE_ENTRY_MASK));
-    }
+    // Continue with the latched inputs and pending KV destination. KV reads
+    // are locked out between INIT and LAST, so do not attempt to reload them.
     hmac_ctrl_write(HMAC_REG_HMAC512_CTRL_NEXT_MASK |
                     HMAC_REG_HMAC512_CTRL_LAST_MASK, mode, FALSE);
     hmac_wait_valid();
+
+    if (dest_to_kv) {
+        // Final core completion precedes the KV write. Consume its status
+        // before zeroize can abort the write and clear the completion state.
+        while ((lsu_read_32(CLP_HMAC_REG_HMAC512_KV_WR_STATUS) &
+                HMAC_REG_HMAC512_KV_WR_STATUS_VALID_MASK) == 0);
+        if (lsu_read_32(CLP_HMAC_REG_HMAC512_KV_WR_STATUS) &
+            HMAC_REG_HMAC512_KV_WR_STATUS_ERROR_MASK) {
+            VPRINTF(LOW, "FAIL: %s final KV write failed\n", label);
+            SEND_STDOUT_CTRL(0x1);
+            while (1);
+        }
+    }
 
     if (hmac_read_tag_or(tag_dwords) != 0) {
         VPRINTF(LOW, "FAIL: %s leaked final TAG\n", label);

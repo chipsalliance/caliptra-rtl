@@ -6,6 +6,7 @@
 # Include all requisite sub-environment package targets for this bench
 
 hmac_ENV_PKG =\
+		 $(CALIPTRA_ROOT)/src/hmac/rtl/hmac_reg_uvm.sv \
 		 $(UVMF_VIP_LIBRARY_HOME)/environment_packages/HMAC_env_pkg/registers/HMAC_reg_model_top_pkg.sv \
 		 $(UVMF_VIP_LIBRARY_HOME)/environment_packages/HMAC_env_pkg/HMAC_env_pkg.sv
 
@@ -22,10 +23,10 @@ q_comp_HMAC_env_pkg: q_comp_hmac_env_pkg
 v_comp_HMAC_env_pkg: v_comp_hmac_env_pkg
 
 q_comp_hmac_env_pkg:
-		$(HVL_COMP_CMD) +incdir+$(UVMF_VIP_LIBRARY_HOME)/environment_packages/HMAC_env_pkg $(hmac_ENV_PKG)
+		$(HVL_COMP_CMD) +incdir+$(CALIPTRA_ROOT)/src/hmac/rtl +incdir+$(UVMF_VIP_LIBRARY_HOME)/environment_packages/HMAC_env_pkg $(hmac_ENV_PKG)
 
 v_comp_hmac_env_pkg: q_comp_hmac_env_pkg
-	$(VELANALYZE_HVL_CMD) +incdir+$(UVMF_VIP_LIBRARY_HOME)/environment_packages/HMAC_env_pkg $(hmac_ENV_PKG)
+	$(VELANALYZE_HVL_CMD) +incdir+$(CALIPTRA_ROOT)/src/hmac/rtl +incdir+$(UVMF_VIP_LIBRARY_HOME)/environment_packages/HMAC_env_pkg $(hmac_ENV_PKG)
 
 
 

@@ -278,18 +278,32 @@ void main() {
         }
         hmac_zeroize();
 
-        // ---- NEXT-then-INIT recovery: orphan NEXT followed by clean INIT
-        // returns the engine to READY. Mirrors smoke_test_sha256_wntz.c
-        // (CTRL bundled with ZEROIZE in the same write).
+        // ---- Orphan NEXT must raise error2 without starting an operation.
+        // Then confirm a clean INIT|LAST completes without intervening zeroize.
         VPRINTF(LOW, " ***** HMAC next_then_init_recovery !!\n");
         while((lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) & HMAC_REG_HMAC512_STATUS_READY_MASK) == 0);
+        cptra_intr_rcv.hmac_error = 0;
+        cptra_intr_rcv.hmac_notif = 0;
         lsu_write_32(CLP_HMAC_REG_HMAC512_CTRL, HMAC_REG_HMAC512_CTRL_NEXT_MASK |
-                                                HMAC_REG_HMAC512_CTRL_ZEROIZE_MASK |
                                                 (HMAC512_MODE << HMAC_REG_HMAC512_CTRL_MODE_LOW));
+        wait_for_hmac_intr();
+        if ((cptra_intr_rcv.hmac_error & HMAC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R_ERROR2_STS_MASK) == 0 ||
+            cptra_intr_rcv.hmac_notif != 0 ||
+            (lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) & HMAC_REG_HMAC512_STATUS_VALID_MASK) != 0) {
+            VPRINTF(ERROR, "\nHMAC orphan NEXT was not rejected (sts=0x%x).\n", cptra_intr_rcv.hmac_error);
+            SEND_STDOUT_CTRL(0x1);
+            while(1);
+        }
+        hmac_wait_ready();
+        cptra_intr_rcv.hmac_error = 0;
+        cptra_intr_rcv.hmac_notif = 0;
         lsu_write_32(CLP_HMAC_REG_HMAC512_CTRL, HMAC_REG_HMAC512_CTRL_INIT_MASK |
-                                                HMAC_REG_HMAC512_CTRL_ZEROIZE_MASK |
+                                                HMAC_REG_HMAC512_CTRL_LAST_MASK |
                                                 (HMAC512_MODE << HMAC_REG_HMAC512_CTRL_MODE_LOW));
-        if ((lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) & HMAC_REG_HMAC512_STATUS_READY_MASK) == 0){
+        wait_for_hmac_intr();
+        if (cptra_intr_rcv.hmac_error != 0 ||
+            (lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) & HMAC_REG_HMAC512_STATUS_VALID_MASK) == 0 ||
+            hmac_read_tag_or(16) == 0) {
             VPRINTF(ERROR, "\nHMAC failed to recover after orphan NEXT.\n");
             SEND_STDOUT_CTRL(0x1);
             while(1);

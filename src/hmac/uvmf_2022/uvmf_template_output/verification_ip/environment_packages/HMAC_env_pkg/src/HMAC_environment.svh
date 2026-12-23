@@ -77,8 +77,6 @@ class HMAC_environment  extends uvmf_environment_base #(
                              ahb_lite_slave_0_params::AHB_WDATA_WIDTH,
                              ahb_lite_slave_0_params::AHB_RDATA_WIDTH) reg_adapter_t;
    reg_adapter_t    reg_adapter;
-   typedef uvm_reg_predictor #(ahb_reg_transfer_t) reg_predictor_t;
-   reg_predictor_t    reg_predictor;
 
 
   typedef uvmf_virtual_sequencer_base #(.CONFIG_T(HMAC_env_configuration)) hmac_vsqr_t;
@@ -112,10 +110,6 @@ class HMAC_environment  extends uvmf_environment_base #(
     hmac_sb = hmac_sb_t::type_id::create("hmac_sb",this);
     hmac_sb.configuration = configuration;
 // pragma uvmf custom reg_model_build_phase begin
-  // Build register model predictor if prediction is enabled
-  if (configuration.enable_reg_prediction) begin
-    reg_predictor = reg_predictor_t::type_id::create("reg_predictor", this);
-  end
 // pragma uvmf custom reg_model_build_phase end
 
     vsqr = hmac_vsqr_t::type_id::create("vsqr", this);
@@ -156,24 +150,8 @@ class HMAC_environment  extends uvmf_environment_base #(
     // Set sequencer and adapter in register model map
     if ((configuration.enable_reg_adaptation) && (qvip_ahb_lite_slave_subenv.ahb_lite_slave_0.m_sequencer != null ))
       configuration.hmac_rm.ahb_map.set_sequencer(qvip_ahb_lite_slave_subenv.ahb_lite_slave_0.m_sequencer, reg_adapter);
-    // Set map and adapter handles within uvm predictor
-    if (configuration.enable_reg_prediction) begin
-      reg_predictor.map     = configuration.hmac_rm.ahb_map;
-      reg_predictor.adapter = reg_adapter;
-      // The connection between the agent analysis_port and uvm_reg_predictor
-      // analysis_export could cause problems due to a uvm register package bug,
-      // if this environment is used as a sub-environment at a higher level.
-      // The uvm register package does not construct sub-maps within register
-      // sub blocks.  While the connection below succeeds, the execution of the
-      // write method associated with the analysis_export fails.  It fails because
-      // the write method executes the get_reg_by_offset method of the register
-      // map, which is null because of the uvm register package bug.
-      // The call works when operating at block level because the uvm register
-      // package constructs the top level register map.  The call fails when the
-      // register map associated with this environment is a sub-map.  Construction
-      // of the sub-maps must be done manually.
-      //qvip_ahb_lite_slave_subenv.ahb_lite_slave_0.monitored_ap.connect(reg_predictor.bus_in);
-    end
+    // Predict RAL frontdoor accesses; no monitor-based predictor is connected.
+    configuration.hmac_rm.ahb_map.set_auto_predict(configuration.enable_reg_prediction);
     // pragma uvmf custom reg_model_connect_phase end
   endfunction
 

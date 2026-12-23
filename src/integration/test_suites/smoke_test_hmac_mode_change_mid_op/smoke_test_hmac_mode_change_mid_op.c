@@ -16,8 +16,8 @@
 // field has swwe = ready_reg, so a CTRL write attempted while the
 // engine is BUSY must NOT clobber the in-flight mode. The test starts
 // an HMAC-384 multi-block op, attempts to flip CTRL.MODE to HMAC-512
-// before the engine returns to READY, and confirms the final TAG
-// still matches HMAC-384.
+// during NEXT|LAST, and confirms the final TAG still matches HMAC-384
+// with the unused upper four dwords masked to zero.
 //
 #include "caliptra_defines.h"
 #include "caliptra_isr.h"
@@ -80,23 +80,35 @@ void main(void) {
     hmac_load_inputs(key_384, block_a0, lfsr_seed_dwords);
     hmac_ctrl_write(HMAC_REG_HMAC512_CTRL_INIT_MASK, HMAC384_MODE, FALSE);
 
-    VPRINTF(LOW, "Step 2: while engine is BUSY, attempt to flip MODE to HMAC-512 (must be rejected)\n");
-    hmac_ctrl_write(0, HMAC512_MODE, FALSE);
-
-    VPRINTF(LOW, "Step 3: wait_ready and drive block 1 with NEXT|LAST in HMAC-384 mode\n");
+    VPRINTF(LOW, "Step 2: drive NEXT|LAST in HMAC-384, then attempt MODE=512 while BUSY\n");
     hmac_wait_ready();
     write_hmac_reg((volatile uint32_t *)CLP_HMAC_REG_HMAC512_BLOCK_0, block_a1, 32);
     hmac_ctrl_write(HMAC_REG_HMAC512_CTRL_NEXT_MASK |
                     HMAC_REG_HMAC512_CTRL_LAST_MASK, HMAC384_MODE, FALSE);
+    // No logging in this window: the MODE write must reach the busy engine.
+    if (lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) & HMAC_REG_HMAC512_STATUS_READY_MASK) {
+        VPRINTF(LOW, "FAIL: engine not BUSY before MODE write\n");
+        SEND_STDOUT_CTRL(0x1);
+        while (1);
+    }
+    hmac_ctrl_write(0, HMAC512_MODE, FALSE);
     hmac_wait_valid();
 
-    VPRINTF(LOW, "Step 4: compare final TAG against HMAC-384 reference\n");
+    VPRINTF(LOW, "Step 3: compare HMAC-384 TAG and require upper dwords zero\n");
     volatile uint32_t *p = (uint32_t *)CLP_HMAC_REG_HMAC512_TAG_0;
     for (int i = 0; i < 12; i++) {
         if (p[i] != expected_tag_384[i]) {
             VPRINTF(LOW, "FAIL: TAG[%d] = 0x%08x, expected 0x%08x\n",
                     i, p[i], expected_tag_384[i]);
             VPRINTF(LOW, "FAIL: mid-op MODE change was NOT rejected\n");
+            SEND_STDOUT_CTRL(0x1);
+            while (1);
+        }
+    }
+    // Do not rewrite MODE: final TAG masking uses the live wrapper mode.
+    for (int i = 12; i < 16; i++) {
+        if (p[i] != 0) {
+            VPRINTF(LOW, "FAIL: HMAC-384 TAG[%d] = 0x%08x, expected zero\n", i, p[i]);
             SEND_STDOUT_CTRL(0x1);
             while (1);
         }

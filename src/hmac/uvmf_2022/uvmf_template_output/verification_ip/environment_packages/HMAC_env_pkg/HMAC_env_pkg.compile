@@ -3,6 +3,10 @@ needs:
   - ../../../verification_ip/interface_packages/HMAC_rst_pkg/HMAC_rst_hvl.compile
 
 src:
+  - $CALIPTRA_ROOT/src/hmac/rtl/hmac_reg_uvm.sv
   - registers/HMAC_reg_model_top_pkg.sv
   - HMAC_env_pkg.sv
+
+incdir:
+  - $CALIPTRA_ROOT/src/hmac/rtl
 

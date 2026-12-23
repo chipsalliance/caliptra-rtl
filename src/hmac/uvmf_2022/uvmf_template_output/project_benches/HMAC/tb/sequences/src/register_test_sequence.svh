@@ -29,6 +29,7 @@ class register_test_sequence extends HMAC_bench_sequence_base;
 
   // ****************************************************************************
   virtual task body();
+    bit [31:0] read_data;
     uvm_register_test_seq = new("uvm_register_test_seq");
 
     // Reset the DUT
@@ -73,6 +74,16 @@ class register_test_sequence extends HMAC_bench_sequence_base;
 
     // Reset the register model
     reg_model.reset();
+    reg_model.HMAC512_TAG[0].write(status, 32'h1357_9bdf);
+    if (status != UVM_IS_OK ||
+        reg_model.HMAC512_TAG[0].get_mirrored_value() != 32'h1357_9bdf)
+      `uvm_error("HMAC_RAL", "Frontdoor write did not update the TAG mirror")
+    reg_model.HMAC512_TAG[0].read(status, read_data);
+    if (status != UVM_IS_OK || read_data != 32'h1357_9bdf ||
+        reg_model.HMAC512_TAG[0].get_mirrored_value() != read_data)
+      `uvm_error("HMAC_RAL", "Frontdoor TAG readback/mirror mismatch")
+    reg_model.HMAC512_TAG[0].write(status, 32'h0);
+    `uvm_info("HMAC_RAL", "Frontdoor TAG prediction probe complete", UVM_LOW)
     // Identify the register model to test
     uvm_register_test_seq.model = reg_model;
     // Perform the register test

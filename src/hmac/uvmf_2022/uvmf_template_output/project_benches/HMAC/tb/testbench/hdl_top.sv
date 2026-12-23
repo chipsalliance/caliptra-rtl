@@ -86,11 +86,10 @@ import uvm_pkg::*;
   // NOTE (abr-style rewire): hmac_rst_agent_bus is kept so the rst agent
   // class definitions compile and uvm_config_db::set below works, but
   // the bus's reset/pwrgood signals are NOT connected to the DUT --
-  // see assign block below. The .dummy(1'b1) drives the wait_for_reset
-  // sentinel high so the bench's wait_for_reset() returns immediately.
+  // see assign block below. The dummy sentinel follows the real DUT reset.
   HMAC_rst_if  hmac_rst_agent_bus(
      // pragma uvmf custom hmac_rst_agent_bus_connections begin
-     .clk(clk), .dummy(1'b1)
+     .clk(clk), .dummy(rst)
      // pragma uvmf custom hmac_rst_agent_bus_connections end
      );
   HMAC_rst_monitor_bfm  hmac_rst_agent_mon_bfm(hmac_rst_agent_bus.monitor_port);

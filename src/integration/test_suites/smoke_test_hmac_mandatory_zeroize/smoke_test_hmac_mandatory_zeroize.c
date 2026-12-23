@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //
-// Verify the mandatory-zeroize contract enforced by hmac_core's
-// awaiting_zeroize gate state. After any completed HMAC operation, the
+// Verify the mandatory-zeroize contract enforced by the HMAC wrapper's
+// awaiting_zeroize gate state. After a final HMAC operation, the
 // engine parks with STATUS.READY=0 until firmware writes
 // HMAC512_CTRL.ZEROIZE. CTRL writes during the parked window are
 // dropped via swwe=ready_reg, so a stray INIT/RESTORE cannot bypass
@@ -73,12 +73,20 @@ static uint32_t status_read(void) {
 }
 
 static void run_single_block_op(void) {
+    cptra_intr_rcv.hmac_notif = 0;
+    cptra_intr_rcv.hmac_error = 0;
     write_hmac_reg((volatile uint32_t *)CLP_HMAC_REG_HMAC512_KEY_0, (uint32_t *)sw_key, 16);
     write_hmac_reg((volatile uint32_t *)CLP_HMAC_REG_HMAC512_BLOCK_0, (uint32_t *)block_data, 32);
     write_hmac_reg((volatile uint32_t *)CLP_HMAC_REG_HMAC512_LFSR_SEED_0,
                    (uint32_t *)lfsr_seed_dwords, 6);
     hmac512_ctrl_write(HMAC_REG_HMAC512_CTRL_INIT_MASK |
                        HMAC_REG_HMAC512_CTRL_LAST_MASK, FALSE);
+    wait_for_hmac_intr();
+    if (cptra_intr_rcv.hmac_error != 0) {
+        VPRINTF(LOW, "FAIL: unexpected HMAC error\n");
+        SEND_STDOUT_CTRL(0x1);
+        while (1);
+    }
     hmac_wait_valid();
 }
 
@@ -95,6 +103,7 @@ static void check_tag_matches(const uint32_t *expected) {
 }
 
 void main(void) {
+    init_interrupts();
     VPRINTF(LOW, "HMAC mandatory-zeroize test\n");
     hmac_wait_ready();
 
