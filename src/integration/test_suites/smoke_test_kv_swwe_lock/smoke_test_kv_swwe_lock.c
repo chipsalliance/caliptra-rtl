@@ -215,10 +215,10 @@ static int test_hmac_kv_swwe_lock(void) {
     uint32_t rd_block_after = lsu_read_32(CLP_HMAC_REG_HMAC512_KV_RD_BLOCK_CTRL);
 
     // ------------------------------------------------------------------
-    // Step 4: Wait for HMAC to finish (poll STATUS.READY -- no WFI/interrupt
-    //         dependency).  All logging happens after the timing window.
+    // Step 4: Wait for HMAC to finish (poll STATUS.VALID -- READY stays low
+    //         until zeroize). All logging happens after the timing window.
     // ------------------------------------------------------------------
-    while ((lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) & HMAC_REG_HMAC512_STATUS_READY_MASK) == 0);
+    while ((lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) & HMAC_REG_HMAC512_STATUS_VALID_MASK) == 0);
     cptra_intr_rcv.hmac_error = 0;
     cptra_intr_rcv.hmac_notif = 0;
 

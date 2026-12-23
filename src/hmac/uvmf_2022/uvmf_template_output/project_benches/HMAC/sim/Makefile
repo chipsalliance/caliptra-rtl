@@ -32,7 +32,9 @@ export UVMF_VIP_LIBRARY_HOME ?= $(PWD)/../../../verification_ip
 # This variable allows for project_benches to reside independent of verification IP and UVMF release directories.
 # For examples deployed with UVMF this will be $(UVMF_HOME)/<example_group>/project_benches/<example_bench>
 export UVMF_PROJECT_DIR ?= $(PWD)/..
-#
+export CALIPTRA_ROOT ?= $(abspath $(UVMF_PROJECT_DIR)/../../../../../..)
+export CALIPTRA_PRIM_ROOT ?= $(CALIPTRA_ROOT)/src/caliptra_prim_generic
+export CALIPTRA_PRIM_MODULE_PREFIX ?= caliptra_prim_generic
 #
 # pragma uvmf custom exports end
 # *********************************************************************************************
@@ -71,12 +73,12 @@ REPORTING_DO_FILE    = HMAC_reports_script
 # Include makefile that includes targets for UVM_VIP_Library packages
 include $(UVMF_HOME)/scripts/Makefile
 
+include $(UVMF_HOME)/common/utility_packages/qvip_utils_pkg/Makefile
 
 
 
 # Include all requisite interface package targets for this bench
-include $(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC_in_pkg/Makefile
-include $(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC_out_pkg/Makefile
+include $(UVMF_VIP_LIBRARY_HOME)/interface_packages/HMAC_rst_pkg/Makefile
 
 # Include all requisite environment package targets for this bench
 include $(UVMF_VIP_LIBRARY_HOME)/environment_packages/HMAC_env_pkg/Makefile
@@ -87,6 +89,7 @@ include $(UVMF_VIP_LIBRARY_HOME)/environment_packages/HMAC_env_pkg/Makefile
 VCOM_ARGS             += 
 
 # Note: vsim-3009 error can be eliminated by adding -timescale 1ps/1ps to VLOG_ARGS
+VLOG_ARGS             +=  -timescale 1ps/1ps
 
 VLOG_ARGS             += $(UVM_DISABLE_FILE_LINE_CMD)
 
@@ -96,7 +99,7 @@ VELANALYZE_HVL_ARGS   +=
 BATCH_VOPT_ARGS       +=
 DEBUG_VOPT_ARGS       +=
 EXTRA_VOPT_TOPS       += 
-COMMON_VSIM_ARGS      +=  
+COMMON_VSIM_ARGS      +=  -mvchome $(QUESTA_MVC_HOME)
 COMMON_VSIM_ARGS      +=  
 
 
@@ -121,25 +124,8 @@ HMAC_TEST_PKG ?=\
 $(UVMF_PROJECT_DIR)/tb/tests/HMAC_tests_pkg.sv
 
 # pragma uvmf custom dut_files begin
-# UVMF_CHANGE_ME : Reference Verilog DUT source.
 HMAC_VERILOG_DUT ?=\
-$(UVMF_PROJECT_DIR)/../../../../rtl/hmac_ctrl.sv\
-$(UVMF_PROJECT_DIR)/../../../../rtl/hmac_core.v\
-$(UVMF_PROJECT_DIR)/../../../../rtl/hmac.sv\
-$(UVMF_PROJECT_DIR)/../../../../rtl/hmac_param.sv\
-$(UVMF_PROJECT_DIR)/../../../../../sha512/rtl/sha512_ctrl.sv\
-$(UVMF_PROJECT_DIR)/../../../../../sha512/rtl/sha512_core.v\
-$(UVMF_PROJECT_DIR)/../../../../../sha512/rtl/sha512_h_constants.v\
-$(UVMF_PROJECT_DIR)/../../../../../sha512/rtl/sha512_k_constants.v\
-$(UVMF_PROJECT_DIR)/../../../../../sha512/rtl/sha512_param.sv\
-$(UVMF_PROJECT_DIR)/../../../../../sha512/rtl/sha512.v\
-$(UVMF_PROJECT_DIR)/../../../../../sha512/rtl/sha512_w_mem.v\
-$(UVMF_PROJECT_DIR)/../../../../../libs/rtl/ahb_slv_sif.sv\
-$(UVMF_PROJECT_DIR)/../../../../../libs/rtl/caliptra_sva.svh
-
-# UVMF_CHANGE_ME : Reference VHDL DUT source.
-HMAC_VHDL_DUT ?=\
-$(UVMF_PROJECT_DIR)/rtl/vhdl/vhdl_dut.vhd
+-f $(UVMF_PROJECT_DIR)/rtl/dut.f
 # pragma uvmf custom dut_files end
 
 
@@ -157,27 +143,21 @@ v_comp_HMAC_parameters_pkg: q_comp_HMAC_parameters_pkg
 	$(HDL_COMP_CMD) +incdir+$(UVMF_PROJECT_DIR)/tb/parameters $(HMAC_PARAMETERS_PKG)
  
 
-comp_HMAC_sequence_pkg:
+comp_HMAC_sequences_pkg:
 	$(HVL_COMP_CMD) +incdir+$(UVMF_PROJECT_DIR)/tb/sequences $(HMAC_SEQUENCES_PKG)
 
 comp_HMAC_tests_pkg:
 	$(HVL_COMP_CMD) +incdir+$(UVMF_PROJECT_DIR)/tb/tests $(HMAC_TEST_PKG)
 
 # pragma uvmf custom dut_compile_make_target begin
-# UVMF_CHANGE_ME : Add make target to compile your verilog dut here
-comp_HMAC_verilog_dut: 
-	echo "Compile your verilog DUT here"
+comp_hmac_verilog_dut:
 	$(HDL_COMP_CMD) $(HMAC_VERILOG_DUT)
 
-# UVMF_CHANGE_ME : Add make target to compile your vhdl dut here
-comp_HMAC_vhdl_dut: 
-	echo "Compile your vhdl DUT here"
-	$(HDL_COMP_CMD_VHDL) $(HMAC_VHDL_DUT)
-
-# UVMF_CHANGE_ME : Add make target to compile your dut here
-comp_HMAC_dut: comp_HMAC_verilog_dut 
+comp_hmac_dut: comp_hmac_verilog_dut
 # pragma uvmf custom dut_compile_make_target end
 
+comp_qvip: comp_uvmf_core
+	$(HVL_COMP_CMD) -f $(CALIPTRA_ROOT)/src/hmac/uvmf_2022/config/uvmf_hmac_qvip.f
 
 BUILD_TGT_0 = make_build
 BUILD_TGT_1 = vinfo_build
@@ -187,19 +167,19 @@ BUILD_TGT = $(BUILD_TGT_$(USE_VINFO))
 comp_hvl : comp_hvl_core
 
 
-comp_hvl_core :   \
-	 comp_HMAC_in_pkg  comp_HMAC_out_pkg  \
+comp_hvl_core :  comp_qvip comp_qvip_utils_pkg   \
+	 comp_HMAC_rst_pkg  \
 	comp_HMAC_env_pkg \
-	comp_HMAC_parameters_pkg comp_HMAC_sequence_pkg comp_HMAC_tests_pkg 
+	comp_HMAC_parameters_pkg comp_HMAC_sequences_pkg comp_HMAC_tests_pkg
 
 comp_uvmf_core : comp_uvm_pkg comp_uvmf_base_pkg 
 
-make_build: comp_HMAC_dut comp_uvmf_core comp_hvl comp_test_bench  
+make_build: comp_hmac_dut comp_uvmf_core comp_hvl comp_test_bench
 
-hvl_build:  q_comp_HMAC_in_pkg  q_comp_HMAC_out_pkg  comp_HMAC_env_pkg comp_HMAC_sequence_pkg comp_HMAC_tests_pkg hvl_comp_testbench link optimize
+hvl_build:  q_comp_HMAC_rst_pkg  comp_HMAC_env_pkg comp_HMAC_sequences_pkg comp_HMAC_tests_pkg hvl_comp_testbench link optimize
 
 
-vinfo_build: comp_HMAC_vhdl_dut  build_hdl_vinfo build_hvl_vinfo $(VINFO_TGT)
+vinfo_build: comp_qvip build_hdl_vinfo build_hvl_vinfo $(VINFO_TGT)
 
 	$(HDL_COMP_CMD) -F hdl.vf
 	$(VEL_COMP)

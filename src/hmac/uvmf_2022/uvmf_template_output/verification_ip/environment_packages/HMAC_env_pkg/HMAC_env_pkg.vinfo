@@ -1,5 +1,7 @@
 @use $UVMF_HOME/uvmf_base_pkg/uvmf_base_pkg.vinfo
-@use $UVMF_VIP_LIBRARY_HOME/interface_packages/HMAC_in_pkg/HMAC_in_pkg.vinfo
-@use $UVMF_VIP_LIBRARY_HOME/interface_packages/HMAC_out_pkg/HMAC_out_pkg.vinfo
+@use $UVMF_VIP_LIBRARY_HOME/interface_packages/HMAC_rst_pkg/HMAC_rst_pkg.vinfo
++incdir+$CALIPTRA_ROOT/src/hmac/rtl
+$CALIPTRA_ROOT/src/hmac/rtl/hmac_reg_uvm.sv
+registers/HMAC_reg_model_top_pkg.sv
 +incdir+@vinfodir
 HMAC_env_pkg.sv

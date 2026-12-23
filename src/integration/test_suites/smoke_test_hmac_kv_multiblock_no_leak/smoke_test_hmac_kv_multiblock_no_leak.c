@@ -25,8 +25,8 @@
 //     NEXT|LAST. TAG must stay hidden after every block and no KV write may
 //     happen. Without a destination the TAG gate depends on the KV source
 //     taint alone, so this is the direct check for the key source lock.
-//  3. KV key: after a final KV-keyed operation, NEXT without INIT must be
-//     rejected (error2) and must not expose the stale chaining state.
+//  3. KV key: after a final KV-keyed operation, READY stays low and NEXT
+//     is dropped without error2 until zeroize; TAG must remain hidden.
 //  4. KV key: NEXT|LAST without a preceding INIT must be rejected (error2).
 //  5. FW key: INIT (no LAST) exposes the inner state (save path), a KV key
 //     read requested mid-operation is refused, and NEXT|LAST still produces
@@ -369,8 +369,8 @@ static void test_kv_key_next_without_init_rejected(void) {
     hmac_zeroize();
 }
 
-static void test_orphan_next_after_kv_final_rejected(void) {
-    VPRINTF(LOW, "--- KV key final op, then NEXT without INIT rejected ---\n");
+static void test_next_after_kv_final_dropped(void) {
+    VPRINTF(LOW, "--- KV key final op, then NEXT dropped until zeroize ---\n");
     t_wait_ready();
     load_kv_key();
     write_hmac_reg((volatile uint32_t *)CLP_HMAC_REG_HMAC512_LFSR_SEED_0, lfsr_seed_dwords, 6);
@@ -379,12 +379,24 @@ static void test_orphan_next_after_kv_final_rejected(void) {
     t_ctrl_write(HMAC_REG_HMAC512_CTRL_INIT_MASK | HMAC_REG_HMAC512_CTRL_LAST_MASK, HMAC512_MODE, FALSE);
     t_wait_valid();
     while ((lsu_read_32(CLP_HMAC_REG_HMAC512_KV_WR_STATUS) & HMAC_REG_HMAC512_KV_WR_STATUS_VALID_MASK) == 0);
+    if (lsu_read_32(CLP_HMAC_REG_HMAC512_KV_WR_STATUS) & HMAC_REG_HMAC512_KV_WR_STATUS_ERROR_MASK)
+        fail("post-final: KV write error");
+    if (lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) & HMAC_REG_HMAC512_STATUS_READY_MASK)
+        fail("post-final: READY high before zeroize");
+    expect_tag_hidden("post-final: KV-keyed TAG not hidden");
+    if (lsu_read_32(CLP_HMAC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R) &
+        HMAC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R_ERROR2_STS_MASK)
+        fail("post-final: unexpected error2 before NEXT");
 
     write_hmac_reg((volatile uint32_t *)CLP_HMAC_REG_HMAC512_BLOCK_0, b2, 32);
     t_ctrl_write(HMAC_REG_HMAC512_CTRL_NEXT_MASK, HMAC512_MODE, FALSE);
     for (int i = 0; i < 200; i++) __asm__ volatile ("nop");
     if (t_read_tag_or(16) != 0) fail("NEXT after KV-keyed final exposed chaining state");
-    t_check_error_intr(HMAC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R_ERROR2_STS_MASK, 0x1);
+    if (lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) & HMAC_REG_HMAC512_STATUS_READY_MASK)
+        fail("post-final: NEXT reopened READY without zeroize");
+    if (lsu_read_32(CLP_HMAC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R) &
+        HMAC_REG_INTR_BLOCK_RF_ERROR_INTERNAL_INTR_R_ERROR2_STS_MASK)
+        fail("post-final: dropped NEXT raised error2");
     hmac_zeroize();
 }
 
@@ -430,7 +442,7 @@ void main(void) {
     VPRINTF(LOW, "HMAC KV multi-block no-leak test\n");
     test_kv_key_no_intermediate_leak();
     test_kv_key_no_dest_no_leak();
-    test_orphan_next_after_kv_final_rejected();
+    test_next_after_kv_final_dropped();
     test_kv_key_next_without_init_rejected();
     test_fw_key_mid_op_kv_load_refused();
     test_csr_mode_locked_mid_op();

@@ -20,13 +20,19 @@
 #include "caliptra_reg.h"
 #include "riscv_hw_if.h"
 #include "printf.h"
+#include "hmac.h"
 
 //
 // Run a dummy HMAC384 operation and write the result to a KV slot
-// with the specified dest_valid bits. Polls STATUS.VALID for completion.
+// with the specified dest_valid bits. Waits for the final KV write to complete
+// before returning, so a subsequent call can safely zeroize the engine.
 //
 void hmac_write_kv_slot(uint8_t slot, uint32_t dest_valid_mask) {
     uint32_t *reg;
+
+    // The previous call drained its KV write. Clear the mandatory-zeroize
+    // gate, which also survives a firmware-update / core-only reset.
+    hmac_zeroize();
 
     // Wait for HMAC ready
     while ((lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) &
@@ -73,6 +79,11 @@ void hmac_write_kv_slot(uint8_t slot, uint32_t dest_valid_mask) {
     // Poll for HMAC completion (STATUS.VALID)
     while ((lsu_read_32(CLP_HMAC_REG_HMAC512_STATUS) &
             HMAC_REG_HMAC512_STATUS_VALID_MASK) == 0);
+
+    // Core completion precedes the KV write; do not let the next call
+    // zeroize or reprogram the engine while that write is still in flight.
+    while ((lsu_read_32(CLP_HMAC_REG_HMAC512_KV_WR_STATUS) &
+            HMAC_REG_HMAC512_KV_WR_STATUS_VALID_MASK) == 0);
 
     VPRINTF(LOW, "  KV slot %d populated (dest_valid_mask=0x%x)\n",
             slot, dest_valid_mask);
