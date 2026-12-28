@@ -1054,13 +1054,13 @@ In this architecture, the SHA512 interface and controller are implemented in har
 
 | Operation             | Cycle count \[CCs\] | Time \[us\] @ 400 MHz | Throughput \[op/s\] |
 | :-------------------- | :------------------ | :-------------------- | :------------------ |
-| Data_In transmission  |                     | 0.08                  |                     |
-| Process               | 87                  | 0.22                  |                     |
+| Data_In transmission  | 33                  | 0.08                  |                     |
+| Process               | 82                  | 0.21                  |                     |
 | Data_Out transmission | 16                  | 0.04                  |                     |
-| Single block          | 136                 | 0.34                  | 2,941,176           |
-| Double block          | 224                 | 0.56                  | 1,785,714           |
-| 1 KiB message         | 840                 | 2.10                  | 476,190             |
-| 128 KiB message       | 17,632              | 44.08                 | 22,686              |
+| Single block          | 131                 | 0.33                  | 3,053,435           |
+| Double block          | 214                 | 0.54                  | 1,869,159           |
+| 1 KiB message         | 795                 | 1.99                  | 503,145             |
+| 128 KiB message       | 85,123              | 212.81                | 4,699               |
 
 #### Hardware/software architecture
 
