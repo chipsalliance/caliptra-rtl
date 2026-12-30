@@ -386,9 +386,7 @@ module ecc_montgomerymultiplier #(
     assign push_reg_eq_zero = push_reg == 'b0;
     assign ready_o  = push_reg_eq_zero & ~push_reg_eq_zero_ff;
     assign accept_o = ready_o;
-    // The last push writes padding when the output ends on a word boundary.
-    // Reduction still needs the final carry; full pipeline readiness is unchanged.
-    assign result_ready_o = (!reduce_reg && (REG_SIZE % RADIX == 0) && (S_NUM % 2 == 1)) ?
-                            push_reg[0] : ready_o;
+    // Overflow forces reduction even in raw mode, so every result needs the final carry.
+    assign result_ready_o = ready_o;
 
 endmodule
