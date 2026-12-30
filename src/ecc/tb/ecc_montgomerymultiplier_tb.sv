@@ -76,7 +76,6 @@ module ecc_montgomerymultiplier_tb #(
   operand_t   opb_i_tb;
   operand_t   n_i_tb;
   word_t      n_prime_i_tb;
-  logic       reduce_i_tb;
   operand_t   p_o_tb;
   logic       ready_tb;
   logic       result_ready_tb;
