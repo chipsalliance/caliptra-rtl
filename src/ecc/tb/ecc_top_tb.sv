@@ -1485,7 +1485,6 @@ module ecc_top_tb
       end
       // An out-of-range verify vector leaves the error interrupt status set
       reset_dut();
-=======
     end
   endtask // ecc_test
 
