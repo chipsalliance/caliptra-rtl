@@ -341,7 +341,7 @@ module ecc_montgomerymultiplier_tb #(
       start_i_tb = 1;
       #CLK_PERIOD;
       start_i_tb = 0;
-      wait_ready();
+      wait_ready(1'b0);
 
       if (p_o_tb == operand_t'(big_d))
         $display("*** TC %0d overflow test successful (reduce_i=%0b).", tc_ctr, reduce);
